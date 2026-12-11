@@ -21,6 +21,20 @@ const store = createStore();
 const rooms = new Rooms();
 const app = express();
 app.set("trust proxy", true);
+app.disable("x-powered-by");
+// Browser security headers. HTTPS-only (HSTS) once a request arrives over HTTPS; pages can't be framed by other sites.
+app.use((req, res, next) => {
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
+  });
+  if ((req.headers["x-forwarded-proto"] || req.protocol) === "https") res.set("Strict-Transport-Security", "max-age=31536000");
+  next();
+});
 const auth = createAuth(store);
 auth.mount(app); // Better Auth needs the raw body, so it goes before the JSON parser
 app.use(express.json({ limit: "256kb" }));
