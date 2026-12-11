@@ -5,12 +5,16 @@
   "description": "Spicy Takes live game server: powers the Roku host, the browser host, phone controllers and the deck creator.",
   "main": "server/index.js",
   "type": "commonjs",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node server/index.js",
     "test": "node --test --test-force-exit server/test/*.test.js"
   },
   "dependencies": {
+    "@workos-inc/node": "^12.5.0",
+    "cookie-parser": "^1.4.7",
     "express": "^4.21.2",
     "pg": "^8.13.1",
     "qrcode": "^1.5.4",

@@ -15,7 +15,8 @@ class FileStore {
   constructor(file) {
     this.file = file;
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    this.data = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { decks: {}, votes: {} };
+    this.data = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+    for (const k of ["decks", "votes", "users", "schedules", "games"]) this.data[k] = this.data[k] || {};
   }
   async init() {}
   save() { fs.writeFileSync(this.file, JSON.stringify(this.data)); }
@@ -23,7 +24,7 @@ class FileStore {
     let code;
     do code = makeCode(6); while (this.data.decks[code]);
     const editToken = crypto.randomBytes(16).toString("hex");
-    this.data.decks[code] = { ...deck, code, editToken, plays: 0, createdAt: Date.now(), updatedAt: Date.now() };
+    this.data.decks[code] = { ...deck, ownerId: deck.ownerId || null, code, editToken, plays: 0, createdAt: Date.now(), updatedAt: Date.now() };
     this.save();
     return { code, editToken };
   }
@@ -36,6 +37,51 @@ class FileStore {
     return d;
   }
   async countPlay(code) { const d = this.data.decks[code]; if (d) { d.plays++; this.save(); } }
+  async deleteDeck(code) { delete this.data.decks[code]; this.save(); }
+  async decksByOwner(ownerId) {
+    return Object.values(this.data.decks).filter((d) => d.ownerId === ownerId).sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+  // ---------- accounts ----------
+  async upsertUser(u) {
+    const old = this.data.users[u.id] || { createdAt: Date.now() };
+    this.data.users[u.id] = { ...old, ...u, lastSeen: Date.now() };
+    this.save();
+    return this.data.users[u.id];
+  }
+  async getUser(id) { return this.data.users[id] || null; }
+  // ---------- scheduled games ----------
+  async createSchedule(sc) {
+    let id;
+    do id = makeCode(8); while (this.data.schedules[id]);
+    this.data.schedules[id] = { ...sc, id, roomCode: null, hostToken: null, createdAt: Date.now(), updatedAt: Date.now() };
+    this.save();
+    return this.data.schedules[id];
+  }
+  async getSchedule(id) { return this.data.schedules[id] || null; }
+  async updateSchedule(id, patch) {
+    const sc = this.data.schedules[id];
+    if (!sc) return null;
+    Object.assign(sc, patch, { updatedAt: Date.now() });
+    this.save();
+    return sc;
+  }
+  async deleteSchedule(id) { delete this.data.schedules[id]; this.save(); }
+  async schedulesByOwner(ownerId) {
+    return Object.values(this.data.schedules).filter((x) => x.ownerId === ownerId).sort((a, b) => a.startsAt - b.startsAt);
+  }
+  // ---------- finished games + recap videos ----------
+  async createGame(g) { this.data.games[g.id] = { ...g, playedAt: Date.now() }; this.save(); return this.data.games[g.id]; }
+  async getGame(id) { return this.data.games[id] || null; }
+  async updateGame(id, patch) {
+    const g = this.data.games[id];
+    if (!g) return null;
+    Object.assign(g, patch);
+    this.save();
+    return g;
+  }
+  async gamesByOwner(ownerId, limit = 30) {
+    return Object.values(this.data.games).filter((g) => g.ownerId === ownerId).sort((a, b) => b.playedAt - a.playedAt).slice(0, limit);
+  }
   async addVotes(rows) {
     for (const { takeId, agree, disagree } of rows) {
       const v = this.data.votes[takeId] || { a: 0, d: 0 };
@@ -63,18 +109,34 @@ class PgStore {
         takes JSONB NOT NULL, plays INT NOT NULL DEFAULT 0,
         created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
       CREATE TABLE IF NOT EXISTS take_votes (
-        take_id TEXT PRIMARY KEY, agree INT NOT NULL DEFAULT 0, disagree INT NOT NULL DEFAULT 0);`);
+        take_id TEXT PRIMARY KEY, agree INT NOT NULL DEFAULT 0, disagree INT NOT NULL DEFAULT 0);
+      ALTER TABLE decks ADD COLUMN IF NOT EXISTS owner_id TEXT;
+      CREATE INDEX IF NOT EXISTS decks_owner ON decks(owner_id);
+      CREATE TABLE IF NOT EXISTS users (
+        id TEXT PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, picture TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(), last_seen TIMESTAMPTZ NOT NULL DEFAULT now());
+      CREATE TABLE IF NOT EXISTS schedules (
+        id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, data JSONB NOT NULL,
+        starts_at TIMESTAMPTZ NOT NULL, room_code TEXT, host_token TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+      CREATE INDEX IF NOT EXISTS schedules_owner ON schedules(owner_id);
+      CREATE TABLE IF NOT EXISTS games (
+        id TEXT PRIMARY KEY, owner_id TEXT, schedule_id TEXT, room_code TEXT,
+        recap JSONB NOT NULL, video JSONB NOT NULL DEFAULT '{}'::jsonb,
+        played_at TIMESTAMPTZ NOT NULL DEFAULT now());
+      CREATE INDEX IF NOT EXISTS games_owner ON games(owner_id, played_at DESC);`);
   }
   row(r) {
-    return r && { code: r.code, editToken: r.edit_token, title: r.title, takes: r.takes, plays: r.plays };
+    return r && { code: r.code, editToken: r.edit_token, title: r.title, takes: r.takes, plays: r.plays, ownerId: r.owner_id,
+      createdAt: +r.created_at, updatedAt: +r.updated_at };
   }
   async createDeck(deck) {
     for (let i = 0; i < 5; i++) {
       const code = makeCode(6);
       const editToken = crypto.randomBytes(16).toString("hex");
       const res = await this.pool.query(
-        "INSERT INTO decks(code, edit_token, title, takes) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING code",
-        [code, editToken, deck.title, JSON.stringify(deck.takes)]);
+        "INSERT INTO decks(code, edit_token, title, takes, owner_id) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING code",
+        [code, editToken, deck.title, JSON.stringify(deck.takes), deck.ownerId || null]);
       if (res.rowCount) return { code, editToken };
     }
     throw new Error("Could not allocate a deck code");
@@ -90,6 +152,75 @@ class PgStore {
     return this.row(r.rows[0]);
   }
   async countPlay(code) { await this.pool.query("UPDATE decks SET plays=plays+1 WHERE code=$1", [code]); }
+  async deleteDeck(code) { await this.pool.query("DELETE FROM decks WHERE code=$1", [code]); }
+  async decksByOwner(ownerId) {
+    const r = await this.pool.query("SELECT * FROM decks WHERE owner_id=$1 ORDER BY updated_at DESC LIMIT 200", [ownerId]);
+    return r.rows.map((x) => this.row(x));
+  }
+  userRow(r) {
+    return r && { id: r.id, email: r.email, firstName: r.first_name, lastName: r.last_name, picture: r.picture, createdAt: +r.created_at };
+  }
+  async upsertUser(u) {
+    const r = await this.pool.query(
+      `INSERT INTO users(id, email, first_name, last_name, picture) VALUES($1,$2,$3,$4,$5)
+       ON CONFLICT (id) DO UPDATE SET email=$2, first_name=$3, last_name=$4, picture=$5, last_seen=now() RETURNING *`,
+      [u.id, u.email || null, u.firstName || null, u.lastName || null, u.picture || null]);
+    return this.userRow(r.rows[0]);
+  }
+  async getUser(id) { return this.userRow((await this.pool.query("SELECT * FROM users WHERE id=$1", [id])).rows[0]); }
+  schedRow(r) {
+    return r && { ...r.data, id: r.id, ownerId: r.owner_id, startsAt: +r.starts_at, roomCode: r.room_code, hostToken: r.host_token,
+      createdAt: +r.created_at, updatedAt: +r.updated_at };
+  }
+  splitSched(sc) {
+    const { id, ownerId, startsAt, roomCode, hostToken, createdAt, updatedAt, ...data } = sc;
+    return { data, startsAt, roomCode, hostToken };
+  }
+  async createSchedule(sc) {
+    const { data, startsAt } = this.splitSched(sc);
+    for (let i = 0; i < 5; i++) {
+      const id = makeCode(8);
+      const r = await this.pool.query(
+        "INSERT INTO schedules(id, owner_id, data, starts_at) VALUES($1,$2,$3,to_timestamp($4/1000.0)) ON CONFLICT DO NOTHING RETURNING *",
+        [id, sc.ownerId, JSON.stringify(data), startsAt]);
+      if (r.rowCount) return this.schedRow(r.rows[0]);
+    }
+    throw new Error("Could not allocate a schedule id");
+  }
+  async getSchedule(id) { return this.schedRow((await this.pool.query("SELECT * FROM schedules WHERE id=$1", [id])).rows[0]); }
+  async updateSchedule(id, patch) {
+    const cur = await this.getSchedule(id);
+    if (!cur) return null;
+    const { data, startsAt, roomCode, hostToken } = this.splitSched({ ...cur, ...patch });
+    const r = await this.pool.query(
+      "UPDATE schedules SET data=$2, starts_at=to_timestamp($3/1000.0), room_code=$4, host_token=$5, updated_at=now() WHERE id=$1 RETURNING *",
+      [id, JSON.stringify(data), startsAt, roomCode || null, hostToken || null]);
+    return this.schedRow(r.rows[0]);
+  }
+  async deleteSchedule(id) { await this.pool.query("DELETE FROM schedules WHERE id=$1", [id]); }
+  async schedulesByOwner(ownerId) {
+    const r = await this.pool.query("SELECT * FROM schedules WHERE owner_id=$1 ORDER BY starts_at ASC LIMIT 200", [ownerId]);
+    return r.rows.map((x) => this.schedRow(x));
+  }
+  gameRow(r) {
+    return r && { id: r.id, ownerId: r.owner_id, scheduleId: r.schedule_id, roomCode: r.room_code, recap: r.recap, video: r.video, playedAt: +r.played_at };
+  }
+  async createGame(g) {
+    const r = await this.pool.query(
+      "INSERT INTO games(id, owner_id, schedule_id, room_code, recap, video) VALUES($1,$2,$3,$4,$5,$6) RETURNING *",
+      [g.id, g.ownerId || null, g.scheduleId || null, g.roomCode || null, JSON.stringify(g.recap), JSON.stringify(g.video || {})]);
+    return this.gameRow(r.rows[0]);
+  }
+  async getGame(id) { return this.gameRow((await this.pool.query("SELECT * FROM games WHERE id=$1", [id])).rows[0]); }
+  async updateGame(id, patch) {
+    if (!patch.video) return this.getGame(id);
+    const r = await this.pool.query("UPDATE games SET video=$2 WHERE id=$1 RETURNING *", [id, JSON.stringify(patch.video)]);
+    return this.gameRow(r.rows[0]);
+  }
+  async gamesByOwner(ownerId, limit = 30) {
+    const r = await this.pool.query("SELECT * FROM games WHERE owner_id=$1 ORDER BY played_at DESC LIMIT $2", [ownerId, limit]);
+    return r.rows.map((x) => this.gameRow(x));
+  }
   async addVotes(rows) {
     for (const { takeId, agree, disagree } of rows) {
       await this.pool.query(

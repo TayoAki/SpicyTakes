@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your dashboard · Spicy Takes</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/site.css">
+</head>
+<body class="site">
+<main class="site-main">
+  <div class="dash-head">
+    <div><div class="kicker">Host dashboard</div><h1 id="hello">Your games</h1></div>
+    <div class="ctas">
+      <button class="btn primary" id="hostNow" type="button">Host now</button>
+      <a class="btn gold" href="/schedule">Schedule a game</a>
+      <a class="btn ghost" href="/create">New deck</a>
+    </div>
+  </div>
+
+  <section style="display:grid;gap:12px">
+    <div class="section-h"><h2>Coming up</h2></div>
+    <div class="list" id="upcoming"><div class="empty">Loading…</div></div>
+  </section>
+
+  <section style="display:grid;gap:12px">
+    <div class="section-h"><h2>Your decks</h2><span class="dim">Add any of these from the lobby, or by code on the Roku.</span></div>
+    <div class="list" id="decks"><div class="empty">Loading…</div></div>
+  </section>
+
+  <section style="display:grid;gap:12px">
+    <div class="section-h"><h2>Past games</h2><span class="dim">Games you hosted while signed in, with their recap videos.</span></div>
+    <div class="list" id="games"><div class="empty">Loading…</div></div>
+  </section>
+</main>
+<script src="/common.js"></script>
+<script src="/site-nav.js"></script>
+<script>
+const { h, api, toast, fmt, avatar } = ST;
+SITE.mount();
+SITE.me.then(({ user }) => { if (user) document.getElementById("hello").textContent = `Hi, ${user.firstName || "host"}`; });
+
+document.getElementById("hostNow").onclick = () => { sessionStorage.removeItem("st-host"); location.href = "/host"; };
+
+function fill(id, items, emptyMsg) {
+  const el = document.getElementById(id);
+  el.replaceChildren(...(items.length ? items : [h("div", { class: "empty" }, ...emptyMsg)]));
+}
+
+async function openRoom(id) {
+  try {
+    const r = await api("POST", `/api/schedules/${id}/open`);
+    sessionStorage.setItem("st-host", JSON.stringify({ code: r.code, token: r.hostToken }));
+    location.href = "/host";
+  } catch (e) { toast(e.message); }
+}
+
+async function loadUpcoming() {
+  const { schedules } = await api("GET", "/api/me/schedules");
+  const soon = schedules.filter((s) => s.startsAt > Date.now() - 6 * 3600e3 || s.live);
+  fill("upcoming", soon.map((s) => {
+    const d = new Date(s.startsAt);
+    return h("div", { class: "row" },
+      h("div", { class: "when" }, h("div", {}, h("b", {}, d.getDate()), h("span", {}, d.toLocaleString([], { month: "short" })))),
+      h("div", {}, h("div", { class: "t" }, s.title, " ", s.live ? h("span", { class: "tag live" }, `Live · ${s.live.code}`) : null),
+        h("div", { class: "s" }, `${SITE.when(s.startsAt)} · ${s.rounds} takes · ${s.deckCount} deck${s.deckCount === 1 ? "" : "s"} · guests see ${{ hidden: "only the time", decks: "the decks", takes: "every take" }[s.preview]}`)),
+      h("div", { class: "acts" },
+        h("button", { class: "btn sm primary", onclick: () => openRoom(s.id) }, s.live ? "Back to the room" : "Open the room"),
+        h("a", { class: "btn sm", href: `/g/${s.id}` }, "Invite page"),
+        h("a", { class: "btn sm ghost", href: `/schedule?id=${s.id}` }, "Edit")));
+  }), ["Nothing scheduled. ", h("a", { href: "/schedule" }, "Schedule a game"), " and send your guests one link."]);
+}
+
+async function loadDecks() {
+  const { decks } = await api("GET", "/api/me/decks");
+  fill("decks", decks.map((d) => h("div", { class: "row" },
+    h("div", { class: "when" }, h("div", {}, h("b", {}, d.count), h("span", {}, "takes"))),
+    h("div", {}, h("div", { class: "t" }, d.title), h("div", { class: "s" }, `Code ${d.code} · played ${d.plays} time${d.plays === 1 ? "" : "s"}`)),
+    h("div", { class: "acts" },
+      h("a", { class: "btn sm", href: `/create?deck=${d.code}` }, "Edit"),
+      h("button", { class: "btn sm ghost", onclick: async () => {
+        if (!confirm(`Delete “${d.title}”? Games already scheduled with it will skip it.`)) return;
+        try { await api("DELETE", `/api/decks/${d.code}`); loadDecks(); } catch (e) { toast(e.message); }
+      } }, "Delete")))), ["No decks yet. ", h("a", { href: "/create" }, "Make your first deck"), "."]);
+}
+
+async function loadGames() {
+  const { games } = await api("GET", "/api/me/games");
+  const tag = (v) => ({ ready: h("span", { class: "tag ready" }, "Video ready"), queued: h("span", { class: "tag" }, "Video queued"),
+    rendering: h("span", { class: "tag" }, "Rendering video"), failed: h("span", { class: "tag fail" }, "Video failed") })[v.status] || null;
+  fill("games", games.map((g) => h("div", { class: "row" },
+    h("div", { class: "faces" }, g.top.map((p) => avatar(p.avatar, 40))),
+    h("div", {}, h("div", { class: "t" }, g.title || `Room ${g.roomCode}`, " ", tag(g.video)),
+      h("div", { class: "s" }, `${SITE.ago(g.playedAt)} · ${g.players} players · ${g.rounds} takes · winner ${g.top[0] ? g.top[0].name + " (" + fmt(g.top[0].score) + ")" : "—"}`)),
+    h("div", { class: "acts" },
+      h("a", { class: "btn sm " + (g.video.status === "ready" ? "gold" : ""), href: `/recap/${g.id}` }, g.video.status === "ready" ? "▶ Watch recap" : "Recap"),
+      g.video.files && g.video.files.recap ? h("a", { class: "btn sm ghost", href: g.video.files.recap, download: "" }, "Download") : null,
+      g.video.status === "failed" ? h("button", { class: "btn sm ghost", onclick: async () => {
+        try { await api("POST", `/api/recaps/${g.id}/retry`); toast("Trying again…"); loadGames(); } catch (e) { toast(e.message); } } }, "Retry video") : null))),
+    ["Games you host while signed in show up here."]);
+}
+
+Promise.all([loadUpcoming(), loadDecks(), loadGames()]).catch((e) => toast(e.message));
+setInterval(() => { loadGames().catch(() => {}); loadUpcoming().catch(() => {}); }, 20000);
+</script>
+</body>
+</html>

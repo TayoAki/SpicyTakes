@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spicy Takes · Make a deck</title>
-<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/site.css">
 <style>
   .wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 120px; display: grid; gap: 20px; }
   header { display: flex; align-items: center; gap: 18px; }
@@ -41,11 +41,21 @@
 </main>
 <div class="bar2"><div class="in"><span class="dim grow" id="count" style="flex:1"></span><span class="err" id="err"></span><button class="btn primary" id="save">Save deck</button></div></div>
 <script src="/common.js"></script>
+<script src="/site-nav.js"></script>
 <script>
+SITE.mount();
 const { h, api, toast } = ST;
 const params = new URLSearchParams(location.search);
 const editToken = new URLSearchParams(location.hash.slice(1)).get("edit");
 let code = (params.get("deck") || "").toUpperCase();
+let canEdit = false, signedIn = false;
+SITE.me.then(({ user, accounts }) => {
+  signedIn = !!user;
+  const note = h("p", { class: "dim", style: "margin:0" });
+  if (user) note.append("Signed in: this deck is saved to your account and listed on your ", h("a", { href: "/dashboard" }, "dashboard"), ".");
+  else if (accounts) note.append(h("a", { href: "/login?next=" + encodeURIComponent(location.pathname + location.search) }, "Sign in"), " to keep your decks in one place and use them in scheduled games.");
+  document.querySelector("section.card").append(note);
+});
 const list = document.getElementById("takes"), title = document.getElementById("title");
 const IDEAS = ["Our group chat is too active.", "Board game night beats a night out.", "The best vacation is staying home.", "Leftovers are better the next day."];
 
@@ -65,7 +75,15 @@ function updateCount() { const n = takes().length; document.getElementById("coun
 document.getElementById("add").onclick = () => addTake().focus();
 document.getElementById("ideas").append(...IDEAS.map((t) => h("button", { class: "idea", type: "button", onclick: () => addTake(t) }, "+ " + t)));
 
+function showSavedAccount(c) {
+  document.getElementById("result").replaceChildren(h("div", { class: "saved" },
+    h("div", { class: "kicker" }, "Saved to your account. Deck code"), h("div", { class: "code" }, c),
+    h("p", { class: "muted", style: "margin:0" }, "Add it from the lobby on the web host, type the code on the Roku, or pick it when you schedule a game."),
+    h("div", { class: "row", style: "display:flex;gap:10px;flex-wrap:wrap" }, h("a", { class: "btn", href: "/dashboard" }, "Back to dashboard"), h("a", { class: "btn", href: "/schedule" }, "Schedule a game with it"))));
+  document.getElementById("result").scrollIntoView({ behavior: "smooth" });
+}
 function showSaved(c, tok) {
+  if (signedIn) return showSavedAccount(c);
   const share = `${location.origin}/create?deck=${c}`;
   const edit = `${share}#edit=${tok}`;
   const field = (v) => h("input", { class: "field", readonly: true, value: v, onclick: (e) => e.target.select() });
@@ -81,7 +99,7 @@ document.getElementById("save").onclick = async (e) => {
   const err = document.getElementById("err"); err.textContent = ""; e.target.disabled = true;
   try {
     const body = { title: title.value, takes: takes() };
-    if (code && editToken) { await api("PUT", `/api/decks/${code}`, body, { "x-edit-token": editToken }); toast("Deck updated"); showSaved(code, editToken); }
+    if (code && (editToken || canEdit)) { await api("PUT", `/api/decks/${code}`, body, editToken ? { "x-edit-token": editToken } : {}); toast("Deck updated"); showSaved(code, editToken); }
     else {
       const r = await api("POST", "/api/decks", body);
       code = r.code;
@@ -98,6 +116,7 @@ document.getElementById("save").onclick = async (e) => {
     try {
       const d = await api("GET", `/api/decks/${code}`, null, editToken ? { "x-edit-token": editToken } : {});
       title.value = d.title; d.takes.forEach((t) => addTake(t));
+      canEdit = d.canEdit;
       if (!d.canEdit) {
         document.getElementById("heading").textContent = `${d.title} (${code})`;
         document.getElementById("save").textContent = "Save as my own copy";

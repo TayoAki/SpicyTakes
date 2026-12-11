@@ -3,6 +3,7 @@
   <interface>
     <field id="data" type="assocarray" onChange="onData"/>
     <field id="action" type="assocarray"/>
+    <field id="recap" type="assocarray" onChange="onRecap"/>
   </interface>
   <script type="text/brightscript" uri="pkg:/components/common/Utils.brs"/>
   <script type="text/brightscript" uri="pkg:/components/views/FinalView.brs"/>

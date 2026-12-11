@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spicy Takes · The party game where you guess how the room splits</title>
+<meta name="description" content="Vote on spicy takes, then guess how the room voted. Play on a TV, a laptop or a projector, with everyone joining from their phone or computer.">
+<meta property="og:title" content="Spicy Takes">
+<meta property="og:description" content="Vote on spicy takes, then guess how the room voted. Host on a TV or computer; everyone plays from their phone or laptop.">
+<meta property="og:image" content="{{ORIGIN}}/link-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#240C20">
+<link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/site.css">
+</head>
+<body class="site">
+<main class="site-main">
+  <section class="hero">
+    <div>
+      <div class="kicker">The party game of strong opinions</div>
+      <h1>Pick a side.<br><em>Guess the split.</em></h1>
+      <p class="lead">Everyone votes Agree or Disagree on a spicy take, then guesses how the whole room voted. The closer your guess, the more points you get.</p>
+      <form class="joinbox" id="join" autocomplete="off">
+        <input class="field" id="code" maxlength="4" placeholder="Game code" aria-label="Game code" inputmode="text" autocapitalize="characters">
+        <button class="btn primary" type="submit">Join</button>
+      </form>
+      <div class="err" id="err" role="alert"></div>
+      <div class="ctas">
+        <a class="btn gold" href="/host">Host a game on this computer</a>
+        <a class="btn ghost" href="/create">Make a deck</a>
+      </div>
+    </div>
+    <img class="art" src="/art/hosts/crowned.png" alt="">
+  </section>
+
+  <section class="grid3" aria-label="How it works">
+    <div class="card step"><img src="/art/phone/join.png" alt=""><h3>1. Join</h3><p>The host puts the game on a TV, laptop or projector. Everyone else joins with the 4-letter code from their phone or computer. No app needed.</p></div>
+    <div class="card step"><img src="/art/phone/envelope-base.png" alt=""><h3>2. Vote and guess</h3><p>Agree or disagree, then slide to guess what share of the room agrees. On a computer, use the keyboard if you like.</p></div>
+    <div class="card step"><img src="/art/verdicts/lone-wolf.png" alt=""><h3>3. See the split</h3><p>The room's verdict is revealed: Hive Mind, Split Decision or Lone Wolf. After the game, everyone gets a recap video to share.</p></div>
+  </section>
+
+  <section style="display:grid;gap:16px">
+    <div class="section-h"><h2>Ways to play</h2></div>
+    <div class="ways">
+      <div class="card way"><div class="kicker">Computer or projector</div><h3>Host from a browser</h3><p>Open <b>Host a game</b> on any computer. Put it on a big screen or share it on a video call. Players join from anywhere.</p></div>
+      <div class="card way"><div class="kicker">Roku TV</div><h3>Host on the TV</h3><p>Open Spicy Takes on Roku and choose <b>Play with Phones</b>. Or pass one remote around with no phones at all.</p></div>
+      <div class="card way"><div class="kicker">Free account</div><h3>Plan it ahead</h3><p>Save your own decks, schedule a game night and send one link. Guests can see when it starts and what's on the menu before they arrive.</p></div>
+    </div>
+  </section>
+
+  <section class="card" id="acct" style="display:grid;gap:12px">
+    <h2 style="font-size:30px">Hosting a game night?</h2>
+    <p class="muted" style="margin:0;line-height:1.5">Create a free host account to keep your decks in one place, schedule games with a shareable invite page, and find every game's recap video afterward.</p>
+    <div class="ctas" id="acctCtas"></div>
+  </section>
+  <p class="foot">Spicy Takes · Play on Roku, computers, phones and tablets</p>
+</main>
+<script src="/common.js"></script>
+<script src="/site-nav.js"></script>
+<script>
+  const { h, api } = ST;
+  SITE.mount();
+  const code = document.getElementById("code"), err = document.getElementById("err");
+  code.addEventListener("input", () => { code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); err.textContent = ""; });
+  document.getElementById("join").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const c = code.value.trim();
+    if (c.length !== 4) { err.textContent = "Game codes are 4 letters. You'll find it on the host's screen."; return; }
+    try { await api("GET", `/api/rooms/${c}`); location.href = `/?room=${c}`; }
+    catch (x) { err.textContent = x.message; }
+  });
+  SITE.me.then(({ user, accounts }) => {
+    const box = document.getElementById("acctCtas");
+    if (user) box.append(h("a", { class: "btn primary", href: "/dashboard" }, "Go to your dashboard"), h("a", { class: "btn ghost", href: "/schedule" }, "Schedule a game"));
+    else if (accounts) box.append(h("a", { class: "btn primary", href: "/login?signup=1" }, "Create a free account"), h("a", { class: "btn ghost", href: "/login" }, "Sign in"));
+    else document.getElementById("acct").classList.add("hidden");
+  });
+</script>
+</body>
+</html>

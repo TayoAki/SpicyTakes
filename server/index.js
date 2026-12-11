@@ -9,6 +9,10 @@ const QRCode = require("qrcode");
 const { Rooms } = require("./game");
 const { DECKS, checkTake, isClean } = require("./content");
 const { createStore } = require("./store");
+const cookieParser = require("cookie-parser");
+const { createAuth } = require("./auth");
+const { createRecaps } = require("./recaps");
+const { createSite } = require("./site");
 
 const PORT = process.env.PORT || 8080;
 const ROOT = path.join(__dirname, "..");
@@ -16,7 +20,11 @@ const store = createStore();
 const rooms = new Rooms();
 const app = express();
 app.set("trust proxy", true);
-app.use(express.json({ limit: "64kb" }));
+app.use(express.json({ limit: "256kb" }));
+app.use(express.urlencoded({ extended: false, limit: "8kb" }));
+app.use(cookieParser());
+const auth = createAuth(store);
+const recaps = createRecaps({ store, rooms });
 if (process.env.LOG_REQUESTS) {
   app.use((req, res, next) => {
     const t = Date.now();
@@ -52,6 +60,7 @@ function attach(room) {
     for (const ws of sockets) if (ws.room === r) send(ws);
     const set = waiters.get(r.code);
     if (set) for (const w of [...set]) if (r.version > w.since) finishWait(r.code, w);
+    recaps.onRoomChange(r).catch((e) => console.error("recap hook failed", e.message));
     if (r.pendingVotes.length) {
       const rows = r.pendingVotes.splice(0);
       store.addVotes(rows).catch((e) => console.error("vote save failed", e.message));
@@ -106,8 +115,10 @@ async function handleAction(room, tok, msg) {
 app.get("/health", (req, res) => res.json({ ok: true, rooms: rooms.map.size }));
 app.get("/api/decks", (req, res) => res.json({ decks: DECKS.map(({ id, name, desc, color, takes }) => ({ id, name, desc, color, takes })) }));
 
-app.post("/api/rooms", limit("room", 20, 60000), (req, res) => {
-  const room = rooms.create({ hostType: req.body.hostType === "roku" ? "roku" : "web", settings: req.body.settings || {}, publicUrl: publicUrl(req) });
+app.post("/api/rooms", limit("room", 20, 60000), async (req, res) => {
+  const user = req.body.hostType === "roku" ? null : await auth.currentUser(req, res);
+  const room = rooms.create({ hostType: req.body.hostType === "roku" ? "roku" : "web", settings: req.body.settings || {}, publicUrl: publicUrl(req),
+    ownerId: user ? user.id : null });
   attach(room);
   res.json({ code: room.code, hostToken: room.hostToken, state: room.hostView() });
 });
@@ -187,19 +198,23 @@ function cleanDeck(body) {
 app.post("/api/decks", limit("deck", 10, 60000), async (req, res) => {
   const c = cleanDeck(req.body);
   if (c.error) return res.status(400).json({ error: c.error });
-  res.json(await store.createDeck(c.deck));
+  const user = await auth.currentUser(req, res);
+  res.json(await store.createDeck({ ...c.deck, ownerId: user ? user.id : null }));
 });
 app.get("/api/decks/:code", async (req, res) => {
   const d = await store.getDeck(String(req.params.code).toUpperCase());
   if (!d) return res.status(404).json({ error: "No deck with that code." });
-  const canEdit = req.get("x-edit-token") && req.get("x-edit-token") === d.editToken;
-  res.json({ code: d.code, title: d.title, takes: d.takes, plays: d.plays || 0, canEdit: !!canEdit });
+  const user = d.ownerId ? await auth.currentUser(req, res) : null;
+  const isOwner = !!(user && user.id === d.ownerId);
+  const canEdit = isOwner || (req.get("x-edit-token") && req.get("x-edit-token") === d.editToken);
+  res.json({ code: d.code, title: d.title, takes: d.takes, plays: d.plays || 0, canEdit: !!canEdit, isOwner });
 });
 app.put("/api/decks/:code", limit("deck", 30, 60000), async (req, res) => {
   const code = String(req.params.code).toUpperCase();
   const d = await store.getDeck(code);
   if (!d) return res.status(404).json({ error: "No deck with that code." });
-  if (req.get("x-edit-token") !== d.editToken) return res.status(403).json({ error: "This link can't edit that deck." });
+  const user = d.ownerId ? await auth.currentUser(req, res) : null;
+  if (req.get("x-edit-token") !== d.editToken && !(user && user.id === d.ownerId)) return res.status(403).json({ error: "This link can't edit that deck." });
   const c = cleanDeck(req.body);
   if (c.error) return res.status(400).json({ error: c.error });
   await store.updateDeck(code, c.deck);
@@ -214,13 +229,28 @@ app.get("/qr/:code.png", async (req, res) => {
   res.type("png").set("Cache-Control", "public, max-age=3600").send(png);
 });
 
+app.get("/qr/recap/:id.png", async (req, res) => {
+  const id = String(req.params.id).replace(/[^A-Za-z0-9]/g, "").slice(0, 32);
+  const png = await QRCode.toBuffer(`${publicUrl(req)}/recap/${id}`, { width: 360, margin: 4, color: { dark: "#250E23", light: "#FFFFFF" } });
+  res.type("png").set("Cache-Control", "public, max-age=86400").send(png);
+});
+
+// ---------- accounts, scheduled games, recap pages ----------
+auth.routes(app, publicUrl);
+recaps.routes(app, auth.requireUser);
+createSite({ app, store, rooms, auth, attach, publicUrl, limit, prefetchCrowd });
+
 // ---------- static web apps + shared art ----------
 app.use("/img", express.static(path.join(ROOT, "images"), { maxAge: "7d" }));
 app.use("/fonts", express.static(path.join(ROOT, "fonts"), { maxAge: "30d" }));
 // Join page: fill in the absolute site address for link previews (og:image needs a full URL).
 const fs = require("fs");
-const indexHtml = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
-app.get(["/", "/index.html"], (req, res) => res.type("html").send(indexHtml.replaceAll("{{ORIGIN}}", publicUrl(req))));
+// "/" is the website; "/?room=CODE" (what the QR codes encode) and "/play" are the player controller.
+const page = (f) => fs.readFileSync(path.join(__dirname, "public", f), "utf8");
+const playHtml = page("index.html");
+const homeHtml = page("home.html");
+app.get(["/", "/index.html"], (req, res) => res.type("html").send((req.query.room ? playHtml : homeHtml).replaceAll("{{ORIGIN}}", publicUrl(req))));
+app.get("/play", (req, res) => res.type("html").send(playHtml.replaceAll("{{ORIGIN}}", publicUrl(req))));
 app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"] }));
 
 // ---------- WebSocket for web clients ----------
@@ -268,7 +298,7 @@ setInterval(() => {
 }, 30000).unref();
 
 store.init().then(() => {
-  server.listen(PORT, () => console.log(`Spicy Takes server on :${PORT} (${process.env.DATABASE_URL ? "postgres" : "file store"})`));
+  server.listen(PORT, () => console.log(`Spicy Takes server on :${PORT} (${process.env.DATABASE_URL ? "postgres" : "file store"}; accounts ${auth.configured ? "WorkOS" : auth.devMode ? "dev" : "off"}; recap videos ${recaps.enabled ? "on" : "off"})`));
 }).catch((e) => { console.error("store init failed", e); process.exit(1); });
 
 module.exports = { app, server, rooms };

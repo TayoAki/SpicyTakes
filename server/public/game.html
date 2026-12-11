@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:image" content="{{ORIGIN}}/link-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/site.css">
+</head>
+<body class="site">
+<main class="site-main" id="main"><div class="empty">Loading…</div></main>
+<script src="/common.js"></script>
+<script src="/site-nav.js"></script>
+<script>
+const { h, api, toast } = ST;
+SITE.mount();
+const id = location.pathname.split("/").pop();
+const isNew = new URLSearchParams(location.search).get("new");
+let g = null, tick = null;
+
+function clock(ms) {
+  const box = h("div", { class: "clock", "aria-live": "off" });
+  const draw = () => {
+    let s = Math.max(0, Math.floor((ms - Date.now()) / 1000));
+    const parts = [["days", Math.floor(s / 86400)], ["hrs", Math.floor(s / 3600) % 24], ["min", Math.floor(s / 60) % 60], ["sec", s % 60]];
+    box.replaceChildren(...parts.filter(([u, v], i) => i > 0 || v > 0).map(([u, v]) => h("div", {}, h("b", {}, String(v).padStart(2, "0")), h("span", {}, u))));
+  };
+  draw(); clearInterval(tick); tick = setInterval(draw, 1000);
+  return box;
+}
+
+function gcalUrl() {
+  const f = (ms) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const q = new URLSearchParams({ action: "TEMPLATE", text: `Spicy Takes: ${g.title}`, dates: `${f(g.startsAt)}/${f(g.startsAt + 45 * 60000)}`,
+    details: `${g.note ? g.note + "\n\n" : ""}Join from your phone or computer: ${location.origin}/g/${g.id}` });
+  return "https://calendar.google.com/calendar/render?" + q;
+}
+
+async function share() {
+  const url = `${location.origin}/g/${g.id}`;
+  if (navigator.share) { try { await navigator.share({ title: g.title, text: `Spicy Takes game night: ${g.title}`, url }); return; } catch {} }
+  try { await navigator.clipboard.writeText(url); toast("Invite link copied"); } catch { prompt("Copy this link", url); }
+}
+
+async function openRoom() {
+  try {
+    const r = await api("POST", `/api/schedules/${g.id}/open`);
+    sessionStorage.setItem("st-host", JSON.stringify({ code: r.code, token: r.hostToken }));
+    location.href = "/host";
+  } catch (e) { toast(e.message); }
+}
+
+function deckBlock() {
+  if (!g.decks) return h("div", { class: "card" }, h("h3", {}, "The decks are a surprise"), h("p", { class: "muted", style: "margin:6px 0 0" }, "The host is keeping the takes under wraps until the game starts."));
+  const blocks = g.decks.map((d) => d.takes
+    ? h("details", { style: `--c:${d.color || "var(--violet)"}` }, h("summary", {}, h("span", {}, d.name), h("span", { class: "dim" }, `${d.count} takes ▾`)),
+        d.desc ? h("p", { class: "dim", style: "margin:8px 0 0" }, d.desc) : null, h("ol", {}, d.takes.map((t) => h("li", {}, t))))
+    : h("details", { style: `--c:${d.color || "var(--violet)"}` }, h("summary", {}, h("span", {}, d.name), h("span", { class: "dim" }, `${d.count} takes`)),
+        h("p", { class: "dim", style: "margin:8px 0 0" }, d.desc || "A custom deck from your host.")));
+  if (g.settings.writeRound) blocks.push(h("details", { style: "--c:var(--gold)" }, h("summary", {}, h("span", {}, "Your takes"), h("span", { class: "dim" }, `${g.settings.writeCount} each`)),
+    h("p", { class: "dim", style: "margin:8px 0 0" }, "Before the first vote, everyone writes their own takes. They're mixed in anonymously.")));
+  const lead = g.isOwner ? "You can read every take here. " + { hidden: "Guests only see the time.", decks: "Guests see deck names, not the takes.", takes: "Guests can read the takes too." }[g.preview]
+    : g.decks.some((d) => d.takes) ? "Read ahead if you like. Your vote is still yours on the night." : "";
+  return h("section", { class: "deckprev" }, h("h2", { style: "font-size:28px" }, "What's on the menu"), lead ? h("p", { class: "dim", style: "margin:0" }, lead) : null, ...blocks);
+}
+
+function draw() {
+  const started = g.startsAt <= Date.now();
+  const when = SITE.when(g.startsAt, { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  const side = [];
+  if (g.live && g.live.joinable) {
+    side.push(h("div", { class: "livebox pop" }, h("div", { class: "kicker", style: "color:var(--ink)" }, "The room is open"),
+      h("div", { class: "code" }, g.live.code), h("div", {}, `${g.live.players} player${g.live.players === 1 ? "" : "s"} in`),
+      h("a", { class: "btn block", href: `/?room=${g.live.code}` }, g.isOwner ? "Join as a player" : "Join the game")));
+  } else if (g.live) {
+    side.push(h("div", { class: "card" }, h("b", {}, "This game just finished."), h("p", { class: "muted", style: "margin:6px 0 0" }, "Ask the host if there's another round.")));
+  } else {
+    side.push(h("div", { class: "card", style: "display:grid;gap:12px" }, h("div", { class: "kicker" }, started ? "Starting any minute" : "Starts in"),
+      started ? h("p", { class: "muted", style: "margin:0" }, "The host hasn't opened the room yet. This page updates by itself.") : clock(g.startsAt),
+      h("p", { class: "dim", style: "margin:0" }, "When the host opens the room, a Join button appears here.")));
+  }
+  if (g.isOwner) {
+    side.push(h("div", { class: "card", style: "display:grid;gap:10px" }, h("div", { class: "kicker" }, "You're hosting"),
+      h("button", { class: "btn primary block", onclick: openRoom }, g.live ? "Back to the host screen" : "Open the room"),
+      h("p", { class: "dim", style: "margin:0;font-size:14px" }, "Opens the host screen on this computer. Put it on a TV or share it on a call. You can open it early."),
+      h("a", { class: "btn block", href: `/schedule?id=${g.id}` }, "Edit game")));
+  }
+  side.push(h("div", { class: "card", style: "display:grid;gap:10px" }, h("div", { class: "kicker" }, "Invite & remind"),
+    h("button", { class: "btn gold block", onclick: share }, "Share invite link"),
+    h("a", { class: "btn block", href: gcalUrl(), target: "_blank", rel: "noopener" }, "Add to Google Calendar"),
+    h("a", { class: "btn block", href: `/api/schedules/${g.id}.ics` }, "Apple / Outlook calendar (.ics)")));
+
+  document.getElementById("main").replaceChildren(...[
+    isNew && g.isOwner ? h("div", { class: "card pop", style: "border:2px solid var(--agree)" }, h("b", {}, "Your game is scheduled. "),
+      "Share this page with your guests. It shows the time in their time zone and turns into a Join button when you open the room.") : null,
+    h("div", { class: "gamepage" },
+      h("div", { style: "display:grid;gap:22px" },
+        h("div", {}, h("div", { class: "kicker" }, `${g.hostName} invites you to Spicy Takes`), h("h1", {}, g.title)),
+        h("ul", { class: "facts" },
+          h("li", {}, "🗓  ", h("b", {}, when)),
+          h("li", {}, "🎯  ", h("b", {}, `${g.settings.rounds} takes`), `, ${g.settings.timer} seconds to vote on each`),
+          h("li", {}, "📱  Play from your phone or computer. No app, no account.")),
+        g.note ? h("div", { class: "card" }, h("div", { class: "kicker" }, "From the host"), h("p", { style: "margin:6px 0 0;font-size:18px" }, g.note)) : null,
+        deckBlock(),
+        h("div", { class: "card", style: "display:grid;gap:8px" }, h("h3", {}, "How to play"),
+          h("p", { class: "muted", style: "margin:0;line-height:1.5" }, "Each round shows a take. Vote Agree or Disagree, then guess what percent of the room agrees. The closer your guess, the more points. A minority vote doesn't cost you anything: it earns you the Unpopular title."))),
+      h("aside", { style: "display:grid;gap:16px" }, ...side))].filter(Boolean));
+}
+
+async function load() {
+  try { g = await api("GET", `/api/schedules/${id}`); draw(); }
+  catch (e) { document.getElementById("main").replaceChildren(h("div", { class: "card" }, h("h1", { style: "font-size:36px" }, "Game not found"), h("p", { class: "muted" }, e.message), h("a", { class: "btn primary", href: "/" }, "Go to Spicy Takes"))); }
+}
+load();
+// Refresh the room status often around start time, rarely otherwise.
+setInterval(() => { if (g && Math.abs(g.startsAt - Date.now()) < 3 * 3600e3 && !document.hidden) api("GET", `/api/schedules/${id}`).then((x) => {
+  const changed = JSON.stringify(x.live) !== JSON.stringify(g.live); g = x; if (changed) draw(); }).catch(() => {}); }, 10000);
+</script>
+</body>
+</html>

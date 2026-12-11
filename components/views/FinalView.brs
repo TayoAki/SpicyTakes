@@ -15,6 +15,38 @@ sub onData()
     updateFocus()
 end sub
 
+' Recap video status (live mode): a "making it" note, then a QR code that opens the recap page.
+sub onRecap()
+    v = m.top.recap
+    if v = invalid or v.status = invalid then return
+    if m.recapStatus = v.status then return
+    m.recapStatus = v.status
+    if m.recapBox <> invalid then m.top.removeChild(m.recapBox)
+    m.recapBox = invalid
+    if v.status = "off" or v.status = "failed" then return
+    g = m.top.createChild("Group")
+    g.id = "recapBox"
+    g.translation = [1560, 40]
+    m.recapBox = g
+    if v.status = "ready"
+        UO_Panel(g, 0, 0, 320, 380, m.t.surface, "pkg:/images/rr16.9.png")
+        qr = g.createChild("Poster")
+        qr.uri = v.qrUrl
+        qr.width = 240
+        qr.height = 240
+        qr.translation = [40, 28]
+        UO_Label(g, "Scan for your", 26, m.t.text, 0, 284, 320, 0, "center", "bold")
+        UO_Label(g, "recap video", 26, m.t.gold, 0, 320, 320, 0, "center", "bold")
+        g.scaleRotateCenter = [160, 190]
+        UO_Motion(m.top, "recapBox", "scale", [0, 0.55, 0.8, 1], [[0.45, 0.45], [1.17, 1.17], [0.96, 0.96], [1, 1]], 0.4)
+        UO_Cue("lock-in")
+    else
+        UO_Panel(g, 0, 0, 320, 120, m.t.surface, "pkg:/images/rr16.9.png")
+        UO_Label(g, "Making your", 24, m.t.muted, 0, 22, 320, 0, "center", "bold")
+        UO_Label(g, "recap video...", 24, m.t.text, 0, 60, 320, 0, "center", "bold")
+    end if
+end sub
+
 sub confetti()
     colors = [m.t.primary, m.t.agree, m.t.gold, m.t.violet, m.t.disagree]
     for i = 0 to 40

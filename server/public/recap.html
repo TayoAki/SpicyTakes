@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:image" content="{{POSTER}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/site.css">
+</head>
+<body class="site">
+<main class="site-main" id="main"><div class="empty">Loading…</div></main>
+<script src="/common.js"></script>
+<script src="/site-nav.js"></script>
+<script>
+const { h, api, toast, fmt, avatar } = ST;
+SITE.mount();
+const id = location.pathname.split("/").pop();
+let r = null, shownStatus = null;
+
+function stampFor(v) { return { "HIVE MIND": "hive-mind", "SPLIT DECISION": "split-decision", "LONE WOLF": "lone-wolf", "UNPOPULAR TAKE": "unpopular" }[v]; }
+
+function videoBox() {
+  const v = r.video;
+  if (v.status === "ready" && v.files.recap) {
+    return h("div", { style: "display:grid;gap:10px" },
+      h("div", { class: "vid" }, h("video", { src: v.files.recap, poster: v.files.poster || "", controls: true, playsinline: true, preload: "metadata" })),
+      h("div", { class: "ctas" },
+        h("a", { class: "btn gold", href: v.files.recap, download: `spicy-takes-recap-${r.roomCode}.mp4` }, "Download video"),
+        v.files.social ? h("a", { class: "btn", href: v.files.social, download: `spicy-takes-clip-${r.roomCode}.mp4` }, "9-second clip") : null,
+        h("button", { class: "btn ghost", onclick: share }, "Share")));
+  }
+  if (v.status === "queued" || v.status === "rendering") {
+    return h("div", { class: "vid" }, h("div", { class: "wait" }, h("div", { class: "spin" }), h("b", { style: "color:var(--text)" }, v.status === "queued" ? "In line to render…" : "Rendering your recap…"),
+      "This page updates by itself. It usually takes a minute or two."));
+  }
+  if (v.status === "failed") return h("div", { class: "vid" }, h("div", { class: "wait" }, h("b", { style: "color:var(--text)" }, "The video didn't render this time."), "The full results are here, and the host can retry from their dashboard."));
+  return h("div", { class: "vid" }, h("div", { class: "wait" }, h("img", { src: "/art/hosts/crowned.png", alt: "", style: "width:160px" }), "Recap videos aren't switched on for this game, but here's how it went."));
+}
+
+async function share() {
+  try {
+    if (navigator.share) { await navigator.share({ title: "Our Spicy Takes recap", url: location.href }); return; }
+    await navigator.clipboard.writeText(location.href); toast("Link copied");
+  } catch {}
+}
+
+function draw() {
+  shownStatus = r.video.status;
+  const top = r.players.slice(0, 3);
+  const pod = [top[1], top[0], top[2]].filter(Boolean);
+  document.getElementById("main").replaceChildren(...[
+    h("div", { class: "recap-top" },
+      videoBox(),
+      h("div", { style: "display:grid;gap:20px" },
+        h("div", {}, h("div", { class: "kicker" }, `Game recap · ${SITE.when(r.playedAt)}`), h("h1", { style: "font-size:44px" }, r.title || "How the room split")),
+        h("div", { class: "pod" }, pod.map((p) => h("div", { class: "p" + (p.rank === 1 ? " first" : "") }, avatar(p.avatar, 64), h("b", {}, p.name),
+          h("span", {}, `#${p.rank} · ${fmt(p.score)}`)))),
+        r.awards.length ? h("div", { class: "list" }, r.awards.map((a) => h("div", { class: "row", style: "grid-template-columns:auto 1fr" },
+          h("img", { src: `/art/awards/${a.title.toLowerCase().replace(/ /g, "-")}.png`, alt: "", width: 56, height: 56 }),
+          h("div", {}, h("div", { class: "t" }, `${a.title}: ${a.name}`), h("div", { class: "s" }, a.detail))))) : null,
+        r.players.length > 3 ? h("p", { class: "muted", style: "margin:0" }, "Also played: ", r.players.slice(3).map((p) => `${p.name} (${fmt(p.score)})`).join(", ")) : null)),
+    h("section", { class: "rounds" }, h("h2", { style: "font-size:28px" }, "Every take"),
+      r.rounds.map((x, i) => h("div", { class: "rnd" },
+        h("div", { style: "display:flex;justify-content:space-between;gap:12px;align-items:center" },
+          h("b", { style: "font-size:18px" }, `${i + 1}. “${x.take}”`),
+          stampFor(x.verdict) ? h("img", { src: `/art/verdicts/${stampFor(x.verdict)}.png`, alt: x.verdict, style: "height:40px" }) : h("span", { class: "tag" }, x.verdict)),
+        h("div", { class: "split", role: "img", "aria-label": `${x.actualPct}% agreed` }, h("i", { style: `width:${x.actualPct}%` })),
+        h("div", { class: "dim", style: "font-size:14px" }, `${x.actualPct}% agreed · the room guessed ${x.avgPredict}% on average${x.fromRoom ? " · written by a player" : ""}`))))].filter(Boolean));
+}
+
+async function load() {
+  try {
+    r = await api("GET", `/api/recaps/${id}`);
+    if (r.video.status !== shownStatus) draw();
+  } catch (e) {
+    document.getElementById("main").replaceChildren(h("div", { class: "card" }, h("h1", { style: "font-size:36px" }, "Recap not found"), h("p", { class: "muted" }, e.message)));
+    return;
+  }
+  if (r.video.status === "queued" || r.video.status === "rendering") setTimeout(load, 5000);
+}
+load();
+</script>
+</body>
+</html>

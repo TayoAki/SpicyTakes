@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="/app.css">
 <style>
   body { min-height: 100dvh; }
+  .keyhint { font-size: 13px; margin: 0; }
   .wrap { max-width: 480px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 18px 28px; min-height: 100dvh; display: flex; flex-direction: column; gap: 16px; }
   .brand { width: 240px; max-width: 70%; margin: 8px auto 0; display: block; }
   .code { text-transform: uppercase; letter-spacing: .4em; text-align: center; font-family: Archivo; font-size: 34px; }
@@ -112,7 +113,7 @@ function play(code, token) {
     state = s; offset = off;
     // Only redraw when something this phone shows has changed, so typing and the slider aren't interrupted.
     const key = [s.phase, s.round, !!s.myAnswer, (s.myTakes || []).length, s.you.score, s.you.rank,
-      s.phase === "lobby" ? s.playerCount : "", s.result ? s.result.verdict : ""].join("|");
+      s.phase === "lobby" ? s.playerCount : "", s.result ? s.result.verdict : "", s.recapVideo ? s.recapVideo.status : ""].join("|");
     if (key !== lastKey) { lastKey = key; render(); }
   }, (msg) => {
     localStorage.removeItem("st-player");
@@ -201,14 +202,38 @@ function renderQuestion() {
     if (r.error) { err.textContent = r.error; lock.disabled = false; }
     else { cue("lock-in"); buzz(25); }
   };
+  // Keyboard play for computers: A/← disagree, D/→ agree, ↑/↓ or 0–9 set the guess, Enter locks in.
+  keys = {
+    vote: (v) => { draft.vote = v; renderQuestion(); },
+    nudge: (d) => { draft.predict = Math.max(0, Math.min(100, draft.predict + d)); renderQuestion(); },
+    set: (n) => { draft.predict = n; renderQuestion(); },
+    lock: () => { if (!lock.disabled) lock.click(); },
+  };
+  const hint = finePointer ? h("p", { class: "center dim keyhint" }, "Keys: A / D to vote · ↑ ↓ or 0–9 to guess · Enter to lock in") : null;
   screen(header(), timerBar(),
     h("div", { class: "card" }, h("div", { class: "kicker" }, `Take ${s.round} of ${s.total}`), h("p", { class: "take" }, `“${s.take.text}”`)),
     h("div", {}, h("div", { class: "kicker", style: "margin:4px 0 10px" }, "1 · What do you really think?"), vote),
     h("div", { class: "card" + (draft.vote ? "" : " dim"), style: "display:grid;gap:8px" },
       h("div", { class: "kicker" }, "2 · Read the room: what % agrees?"), pct, slider,
       h("div", { class: "scale" }, h("span", {}, "Nobody"), h("span", {}, "Half"), h("span", {}, "Everyone"))),
-    err, lock);
+    err, lock, hint);
 }
+let keys = null;
+const finePointer = matchMedia("(pointer: fine)").matches;
+document.addEventListener("keydown", (e) => {
+  if (!keys || !state || state.phase !== "question" || state.myAnswer) return;
+  if (e.target.closest && e.target.closest("input[type=text], textarea")) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === "a" || k === "arrowleft") keys.vote("disagree");
+  else if (k === "d" || k === "arrowright") keys.vote("agree");
+  else if (k === "arrowup" || k === "w") keys.nudge(5);
+  else if (k === "arrowdown" || k === "s") keys.nudge(-5);
+  else if (/^[0-9]$/.test(k)) keys.set(Number(k) * 10);
+  else if (k === "enter") keys.lock();
+  else return;
+  e.preventDefault();
+});
 
 function moveChip(y) {
   const d = (y.prevRank || y.rank) - y.rank;
@@ -256,7 +281,17 @@ function renderPodium() {
       h("img", { src: `/art/awards/${a.title.toLowerCase().replace(/ /g, "-")}.png`, alt: "", width: 56, height: 56 }),
       h("b", { style: "color:var(--gold)" }, `${a.title}: ${a.detail}`))),
     null),
-    h("p", { class: "center dim" }, "The host can start another round from the TV."));
+    recapCard(s.recapVideo),
+    h("p", { class: "center dim" }, "The host can start another round from the big screen."));
+}
+function recapCard(v) {
+  if (!v) return null;
+  if (v.status === "ready") return h("a", { class: "btn gold block pop", href: v.page, target: "_blank", rel: "noopener" }, "▶ Watch your recap video");
+  if (v.status === "queued" || v.status === "rendering")
+    return h("div", { class: "card center", style: "display:grid;gap:6px" }, h("b", {}, "Making your recap video…"),
+      h("span", { class: "dim" }, "It takes a minute or two. Stay here, or open the recap page later."),
+      h("a", { href: v.page, target: "_blank", rel: "noopener" }, "Open the recap page"));
+  return h("a", { class: "btn block", href: v.page, target: "_blank", rel: "noopener" }, "See the game recap");
 }
 
 // ---------- boot ----------

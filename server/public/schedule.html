@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schedule a game · Spicy Takes</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/site.css">
+</head>
+<body class="site">
+<main class="site-main" style="max-width:900px">
+  <div><div class="kicker" id="kick">Schedule a game</div><h1 style="font-size:44px" id="head">Plan your game night</h1>
+    <p class="muted" style="margin:6px 0 0">You'll get an invite page to share. Guests see when it starts and, if you like, the decks and takes ahead of time.</p></div>
+  <form class="form card" id="f" novalidate>
+    <fieldset>
+      <legend>When</legend>
+      <label class="lbl">Name<input class="field" id="title" maxlength="60" placeholder="Friday Night Takes" required></label>
+      <div class="two">
+        <label class="lbl">Date<input class="field" id="date" type="date" required></label>
+        <label class="lbl">Start time<input class="field" id="time" type="time" required></label>
+      </div>
+      <div class="dim" id="tz"></div>
+      <label class="lbl">Note for guests (optional)<input class="field" id="note" maxlength="280" placeholder="Bring snacks. Loser picks the next deck."></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Decks</legend>
+      <div class="choices" id="builtin"></div>
+      <div id="mineWrap" class="hidden" style="display:grid;gap:10px"><div class="lbl">Your decks</div><div class="choices" id="mine"></div></div>
+      <div class="lbl">Add a deck by code</div>
+      <div class="addcode"><input class="field" id="code" maxlength="6" placeholder="ABC123"><button class="btn" type="button" id="addCode">Add</button></div>
+      <div class="choices" id="extra"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Game settings</legend>
+      <div class="two">
+        <label class="lbl">Takes per game<select class="field" id="rounds"></select></label>
+        <label class="lbl">Seconds to vote<select class="field" id="timer"></select></label>
+      </div>
+      <label class="choice"><input type="checkbox" id="write"><div><div class="t">Players write takes too</div><div class="s">Before the game, everyone writes takes on their phone. They're mixed into the decks anonymously.</div></div></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>What guests see before the game</legend>
+      <div class="choices" id="preview"></div>
+    </fieldset>
+
+    <div class="err" id="err" role="alert"></div>
+    <div class="savebar">
+      <button class="btn primary" type="submit" id="save">Schedule it</button>
+      <a class="btn ghost" href="/dashboard">Cancel</a>
+      <button class="btn ghost hidden" type="button" id="del" style="margin-left:auto">Cancel this game</button>
+    </div>
+  </form>
+</main>
+<script src="/common.js"></script>
+<script src="/site-nav.js"></script>
+<script>
+const { h, api, toast } = ST;
+SITE.mount();
+const $ = (id) => document.getElementById(id);
+const editId = new URLSearchParams(location.search).get("id");
+const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+$("tz").textContent = `Times are in your time zone (${tz}). Guests see the time in theirs.`;
+const extra = new Map(); // code -> title
+
+const opt = (sel, vals, cur, fmt) => sel.replaceChildren(...vals.map((v) => h("option", { value: v, selected: v === cur }, fmt ? fmt(v) : v)));
+function choice(type, name, value, title, sub, checked) {
+  return h("label", { class: "choice" }, h("input", { type, name, value, checked }), h("div", {}, h("div", { class: "t" }, title), sub ? h("div", { class: "s" }, sub) : null));
+}
+const PREVIEWS = [
+  ["hidden", "Just the time", "Keep it a surprise. Guests see the name, time and your note."],
+  ["decks", "The decks", "Guests see which decks you picked, but not the takes."],
+  ["takes", "Every take", "Guests can read all the takes ahead of time."],
+];
+
+function drawExtra() {
+  $("extra").replaceChildren(...[...extra].map(([code, title]) => h("label", { class: "choice" },
+    h("input", { type: "checkbox", name: "custom", value: code, checked: true }), h("div", {}, h("div", { class: "t" }, title), h("div", { class: "s" }, `Code ${code}`)))));
+}
+
+async function init() {
+  const [{ decks }, mine] = await Promise.all([api("GET", "/api/decks"), api("GET", "/api/me/decks").catch(() => ({ decks: [] }))]);
+  let sc = null;
+  if (editId) {
+    sc = await api("GET", `/api/schedules/${editId}`);
+    if (!sc.isOwner) throw new Error("You can only edit games you scheduled.");
+    $("kick").textContent = "Edit scheduled game"; $("head").textContent = sc.title; $("save").textContent = "Save changes";
+    $("del").classList.remove("hidden");
+  }
+  const st = sc ? sc.settings : { rounds: 8, timer: 30, decks: ["classic", "food"], customDecks: [], writeRound: false };
+  $("builtin").replaceChildren(...decks.map((d) => choice("checkbox", "deck", d.id, d.name, `${d.desc} · ${typeof d.takes === "number" ? d.takes : d.takes.length} takes`, st.decks.includes(d.id))));
+  const mineCodes = new Set(mine.decks.map((d) => d.code));
+  if (mine.decks.length) {
+    $("mineWrap").classList.remove("hidden");
+    $("mine").replaceChildren(...mine.decks.map((d) => choice("checkbox", "custom", d.code, d.title, `${d.count} takes · code ${d.code}`, st.customDecks.includes(d.code))));
+  }
+  if (sc) for (const d of sc.decks || []) if (d.kind === "custom" && !mineCodes.has(d.code)) extra.set(d.code, d.name);
+  drawExtra();
+  opt($("rounds"), [5, 8, 10, 12, 15, 20], st.rounds);
+  opt($("timer"), [15, 20, 30, 45, 60], st.timer, (v) => `${v} seconds`);
+  $("write").checked = !!st.writeRound;
+  $("preview").replaceChildren(...PREVIEWS.map(([v, t, s]) => choice("radio", "preview", v, t, s, (sc ? sc.preview : "decks") === v)));
+  const start = sc ? new Date(sc.startsAt) : nextFriday();
+  const pad = (n) => String(n).padStart(2, "0");
+  $("date").value = `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}`;
+  $("time").value = `${pad(start.getHours())}:${pad(start.getMinutes())}`;
+  $("title").value = sc ? sc.title : "";
+  $("note").value = sc ? sc.note : "";
+}
+function nextFriday() {
+  const d = new Date(); d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7)); d.setHours(20, 0, 0, 0); return d;
+}
+
+$("code").addEventListener("input", (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
+$("addCode").onclick = async () => {
+  const code = $("code").value;
+  if (!code) return;
+  try { const d = await api("GET", `/api/decks/${code}`); extra.set(d.code, d.title); drawExtra(); $("code").value = ""; toast(`Added “${d.title}”`); }
+  catch (e) { $("err").textContent = e.message; }
+};
+
+$("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("err").textContent = "";
+  const [y, m, d] = $("date").value.split("-").map(Number);
+  const [hh, mm] = $("time").value.split(":").map(Number);
+  if (!y || hh === undefined || Number.isNaN(hh)) { $("err").textContent = "Pick a date and time."; return; }
+  const checked = (name) => [...document.querySelectorAll(`input[name=${name}]:checked`)].map((x) => x.value);
+  const body = {
+    title: $("title").value, note: $("note").value, timeZone: tz,
+    startsAt: new Date(y, m - 1, d, hh, mm).getTime(),
+    preview: (document.querySelector("input[name=preview]:checked") || {}).value,
+    settings: { decks: checked("deck"), customDecks: [...new Set(checked("custom"))], rounds: +$("rounds").value, timer: +$("timer").value, writeRound: $("write").checked },
+  };
+  $("save").disabled = true;
+  try {
+    const r = editId ? await api("PUT", `/api/schedules/${editId}`, body) : await api("POST", "/api/schedules", body);
+    location.href = `/g/${r.id}${editId ? "" : "?new=1"}`;
+  } catch (x) { $("err").textContent = x.message; $("save").disabled = false; }
+});
+$("del").onclick = async () => {
+  if (!confirm("Cancel this game? The invite page will stop working.")) return;
+  try { await api("DELETE", `/api/schedules/${editId}`); location.href = "/dashboard"; } catch (e) { toast(e.message); }
+};
+init().catch((e) => { $("f").replaceChildren(h("p", { class: "err" }, e.message)); });
+</script>
+</body>
+</html>

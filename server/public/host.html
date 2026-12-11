@@ -71,6 +71,11 @@
   .stampimg { width: 560px; animation: slam .4s 1.2s both cubic-bezier(.2,1.6,.4,1); }
   .lb .r .av { width: 62px; height: 62px; }
   .rankb { width: 56px; height: 62px; object-fit: contain; }
+  .recapq { position: fixed; top: 96px; right: 28px; width: 250px; display: grid; gap: 10px; justify-items: center; text-align: center; z-index: 5; }
+  .recapq img { width: 200px; height: 200px; border-radius: 12px; }
+  .recapq .bold { font-size: 20px; } .recapq .muted { font-size: 15px; }
+  .spinner { width: 54px; height: 54px; border-radius: 50%; border: 6px solid var(--surface2); border-top-color: var(--primary); animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
@@ -88,7 +93,7 @@ function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stag
 addEventListener("resize", fit); fit();
 
 let conn, state, offset = 0, room, decks = [], lastKey = "";
-const show = (...k) => scr.replaceChildren(...k);
+const show = (...k) => scr.replaceChildren(...k.filter((x) => x != null && x !== false));
 const primary = (label, fn, extra = {}) => h("button", { class: "btn primary", onclick: fn, ...extra }, label);
 async function act(a) { const r = await conn.act(a); if (r.error) toast(r.error); return r; }
 function next() { if (state && ["question", "write", "reveal", "leaderboard"].includes(state.phase)) act({ type: "next" }); }
@@ -98,8 +103,10 @@ addEventListener("keydown", (e) => {
     if (state.phase === "lobby") act({ type: "start" }); else if (state.phase === "podium") act({ type: "again" }); else next(); }
 });
 
+let myDecks = [];
 async function boot() {
   decks = (await api("GET", "/api/decks")).decks;
+  try { myDecks = (await api("GET", "/api/me/decks")).decks; } catch { myDecks = []; } // signed-in hosts only
   room = JSON.parse(sessionStorage.getItem("st-host") || "null");
   if (room) { try { await api("GET", `/api/rooms/${room.code}`); } catch { room = null; } }
   if (!room) {
@@ -113,7 +120,8 @@ async function boot() {
 function draw() {
   const s = state;
   // keep lobby inputs stable: redraw lobby only when players/settings change
-  const key = s.phase === "question" ? `q${s.round}` : s.phase === "write" ? "w" : s.phase === "lobby" ? "l" + JSON.stringify([s.players, s.settings, s.customDecks]) : s.phase + s.round;
+  const key = s.phase === "question" ? `q${s.round}` : s.phase === "write" ? "w" : s.phase === "lobby" ? "l" + JSON.stringify([s.players, s.settings, s.customDecks])
+    : s.phase === "podium" ? "p" + s.round + (s.recapVideo ? s.recapVideo.status : "") : s.phase + s.round;
   if (key === lastKey && s.phase !== "question" && s.phase !== "write") return;
   const fresh = key !== lastKey; lastKey = key;
   document.getElementById("hint").textContent = { lobby: "Enter: start", question: "Enter: end voting", write: "Enter: start playing", reveal: "Enter: leaderboard", leaderboard: "Enter: next take", podium: "Enter: play again" }[s.phase] || "";
@@ -144,6 +152,9 @@ function lobby() {
     onclick: () => act({ type: "settings", settings: { decks: st.decks.includes(d.id) ? st.decks.filter((x) => x !== d.id) : [...st.decks, d.id] } }) }, d.name));
   const custom = s.customDecks.map((d) => h("button", { class: "tog", "aria-pressed": "true", title: "Remove", onclick: () => act({ type: "removeDeck", code: d.code }) }, `${d.title} (${d.takes}) ✕`));
   const codeIn = h("input", { class: "field", placeholder: "Deck code", maxlength: 6, size: 9, style: "text-transform:uppercase" });
+  const inRoom = new Set(s.customDecks.map((d) => d.code));
+  const mine = myDecks.filter((d) => !inRoom.has(d.code)).slice(0, 6).map((d) => h("button", { class: "tog", title: "Add your deck",
+    onclick: async () => { const r = await act({ type: "addDeck", code: d.code }); if (r.ok) toast(`Added “${r.title}”`); } }, `+ ${d.title}`));
   const sel = (label, val, opts, key) => h("label", { class: "row" }, h("span", { class: "muted" }, label),
     h("select", { class: "field", onchange: (e) => act({ type: "settings", settings: { [key]: Number(e.target.value) } }) },
       opts.map((o) => h("option", { value: o, selected: o === val }, key === "timer" ? `${o}s` : o))));
@@ -153,13 +164,15 @@ function lobby() {
         h("img", { class: "qrimg", src: s.qrUrl, alt: "QR code to join" }), h("img", { class: "scan", src: "/art/lobby/scan-me.png", alt: "" })),
       h("div", { style: "display:flex;flex-direction:column;justify-content:center;gap:10px" },
         h("img", { src: "/img/brand.png", alt: "Spicy Takes", style: "width:260px" }),
-        h("div", { class: "kicker" }, "Join on your phone"),
+        s.title ? h("div", { class: "bold", style: "font-size:30px" }, s.title) : null,
+        h("div", { class: "kicker" }, "Join on your phone or computer"),
         h("div", { class: "url" }, s.joinHost),
         h("div", { class: "row" }, h("span", { class: "muted", style: "font-size:30px" }, "Game code"), h("span", { class: "code" }, s.code)))),
     h("div", { class: "row", style: "align-items:flex-start;gap:36px" },
       h("div", { class: "grow" }, h("div", { class: "kicker", style: "margin-bottom:14px" }, `${s.players.length} player${s.players.length === 1 ? "" : "s"} · click a name to remove`), chips(false)),
       h("div", { class: "card opts", style: "width:760px" },
         h("div", { class: "row" }, ...deckToggles, ...custom),
+        mine.length ? h("div", { class: "row" }, h("span", { class: "muted" }, "Your decks"), ...mine) : null,
         h("div", { class: "row" }, codeIn, h("button", { class: "tog", onclick: async () => { const r = await act({ type: "addDeck", code: codeIn.value }); if (r.ok) toast(`Added “${r.title}”`); } }, "Add deck")),
         h("div", { class: "row" }, sel("Takes", st.rounds, [5, 8, 10, 12, 15], "rounds"), sel("Timer", st.timer, [15, 20, 30, 45, 60], "timer"),
           h("button", { class: "tog", "aria-pressed": st.writeRound, onclick: () => act({ type: "settings", settings: { writeRound: !st.writeRound } }) }, "Players write takes")),
@@ -276,8 +289,20 @@ function podium() {
         h("div", {}, h("div", { class: "bold", style: "font-size:30px" }, a.name), h("div", { class: "muted", style: "font-size:22px" }, a.detail)))))),
     h("div", { class: "row", style: "justify-content:center" }, primary("Play again", () => act({ type: "again" })),
       h("button", { class: "btn", onclick: () => { act({ type: "end" }); sessionStorage.removeItem("st-host"); location.reload(); } }, "New room"),
-      h("a", { class: "btn", href: `/api/rooms/${room.code}/recap?token=${encodeURIComponent(room.token)}`, download: "" }, "Recap data")));
+      s.recapVideo ? h("a", { class: "btn", href: s.recapVideo.page, target: "_blank", rel: "noopener" }, "Recap page")
+        : h("a", { class: "btn", href: `/api/rooms/${room.code}/recap?token=${encodeURIComponent(room.token)}`, download: "" }, "Recap data")),
+    recapCorner(s.recapVideo));
   if (!cheered) { cheered = true; cue("fanfare"); }
+}
+
+// Recap video status, top-right of the podium: a QR code once the video is ready.
+function recapCorner(v) {
+  if (!v || v.status === "off") return null;
+  const box = h("div", { class: "card recapq pop" });
+  if (v.status === "ready") box.append(h("img", { src: v.qrUrl, alt: "QR code for the recap video" }), h("div", { class: "bold" }, "Scan for your recap video"));
+  else if (v.status === "failed") box.append(h("div", { class: "bold" }, "The recap video didn't render"), h("div", { class: "muted" }, "The recap page still has the results."));
+  else box.append(h("div", { class: "spinner" }), h("div", { class: "bold" }, "Making your recap video…"), h("div", { class: "muted" }, "A QR code appears here when it's ready."));
+  return box;
 }
 
 boot().catch((e) => show(h("div", { class: "card" }, h("h2", {}, "Couldn't start a game"), h("p", { class: "muted" }, e.message))));

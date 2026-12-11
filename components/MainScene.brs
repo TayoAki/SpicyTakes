@@ -640,4 +640,5 @@ sub onLiveState(evt as Object)
         ' live updates (players joining, votes coming in) without rebuilding the screen
         m.current.data = data
     end if
+    if name = "FinalView" and s.recapVideo <> invalid then m.current.recap = s.recapVideo
 end sub

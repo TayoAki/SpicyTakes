@@ -36,8 +36,12 @@ function scoreAnswer(predict, actualPct, answeredAt, startedAt, endsAt) {
 }
 
 class Room {
-  constructor({ hostType = "web", settings = {}, decks = {}, publicUrl = "" }) {
+  constructor({ hostType = "web", settings = {}, decks = {}, publicUrl = "", ownerId = null, scheduleId = null, title = "" }) {
     this.code = null;
+    this.ownerId = ownerId;       // host account (null for anonymous hosts)
+    this.scheduleId = scheduleId; // set when opened from a scheduled game
+    this.title = title;
+    this.recapVideo = null;       // {id, status: queued|rendering|ready|failed|off, page}
     this.hostToken = token();
     this.hostType = hostType;
     this.publicUrl = publicUrl;
@@ -311,6 +315,7 @@ class Room {
     this.clearTimers();
     this.phase = "lobby";
     this.queue = []; this.round = 0; this.current = null; this.results = null;
+    this.recapVideo = null;
     for (const p of this.players.values()) { p.score = 0; p.lastPoints = 0; }
     this.bump();
     return { ok: true };
@@ -348,6 +353,8 @@ class Room {
       round: this.round + 1, total: this.queue.length || this.settings.rounds,
       take: t ? { text: t.text, deckName: t.deckName, deckColor: t.deckColor, fromRoom: t.source === "room" } : null,
       endsAt: this.phase === "question" ? this.current.endsAt : this.phase === "write" ? this.writeEndsAt : null,
+      title: this.title || undefined,
+      recapVideo: this.phase === "podium" && this.recapVideo ? this.recapVideo : undefined,
     };
   }
 
