@@ -28,7 +28,7 @@ async def main():
         code = await host.inner_text(".code")
         await host.fill("input[placeholder='Deck code']", deck_code)
         await host.click("text=Add deck"); await host.wait_for_timeout(500)
-        await host.click("text=Players write takes"); await host.wait_for_timeout(300)
+        await host.click("text=Players write takes"); await host.wait_for_selector("button[aria-pressed]:has-text('Players write takes')", timeout=5000)
         await host.select_option("select >> nth=0", "5")
         phones = []
         for i, n in enumerate(NAMES):

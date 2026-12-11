@@ -91,7 +91,8 @@ async function renderJob(job) {
 function pump() {
   if (!ready) return;
   while (running < JOBS) {
-    const job = queue.find((j) => !active.has(j.id));
+    // A job that failed before waits its turn (backoff) and then runs alone, since most failures are resource limits.
+    const job = queue.find((j) => !active.has(j.id) && (!j.notBefore || j.notBefore <= Date.now()) && (!j.tries || running === 0));
     if (!job) return;
     active.add(job.id);
     running++;
@@ -105,7 +106,12 @@ async function runJob(job) {
     lastError = e.message;
     console.error("[worker] render failed", job.id, e);
     job.tries = (job.tries || 0) + 1;
-    if (job.tries < 2) { saveQueue(); return; } // stays in the queue for one retry
+    if (job.tries < 3) { // stays in the queue: retried after a pause, on its own
+      job.notBefore = Date.now() + 10000 * job.tries;
+      saveQueue();
+      setTimeout(pump, 10000 * job.tries + 100);
+      return;
+    }
     await notify(job.id, { status: "failed", error: e.message.slice(0, 200) });
   }
   queue = queue.filter((j) => j !== job);
