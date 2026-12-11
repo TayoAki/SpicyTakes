@@ -1,5 +1,6 @@
 // Pitch decks: prebuilt slides per dealable take, and "Make it mine" slides from a presenter's three answers.
-// With ANTHROPIC_API_KEY set, Claude writes the personalised slides (fixed schema, checked, 20 s timeout);
+// With OPENROUTER_API_KEY (preferred) or ANTHROPIC_API_KEY set, an AI model writes the personalised slides
+// (fixed schema, checked, 20 s timeout);
 // otherwise, or on any failure, a template merges the answers into the prebuilt deck. Either way the
 // result is plain slide JSON rendered as HTML on the big screen: nothing is rendered to video.
 const fs = require("fs");
@@ -9,8 +10,13 @@ const { OPINIONS, isClean } = require("./content");
 const PREBUILT = JSON.parse(fs.readFileSync(path.join(__dirname, "pitch_decks.json"), "utf8"));
 const LAYOUTS = ["title", "statement", "points", "story", "objection", "ask"];
 const TONES = ["funny", "serious", "unhinged"];
-const API_KEY = process.env.ANTHROPIC_API_KEY || "";
-const MODEL = process.env.PITCH_MODEL || "claude-sonnet-5-5";
+const OPENROUTER_KEY = process.env.OPENROUTER_API_KEY || "";
+const OPENROUTER_URL = (process.env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1").replace(/\/$/, "");
+const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY || "";
+const PROVIDER = OPENROUTER_KEY ? "openrouter" : ANTHROPIC_KEY ? "anthropic" : null;
+// OpenRouter's "~anthropic/claude-sonnet-latest" always points at the newest Claude Sonnet.
+const MODEL = process.env.PITCH_MODEL || (PROVIDER === "openrouter" ? "~anthropic/claude-sonnet-latest" : "claude-sonnet-5-5");
+const PUBLIC_URL = process.env.PUBLIC_URL || "https://spicy-takes-server-production.up.railway.app";
 
 // Takes a presenter can be dealt: the side most rooms disagree with, so there is room to swing.
 const DEALABLE = OPINIONS.filter((o) => o.crowd < 50 && PREBUILT[o.id]);
@@ -71,6 +77,31 @@ function validDeck(take, data) {
   return slides;
 }
 
+// One prompt in, the model's text out, through whichever provider is configured.
+async function complete(prompt) {
+  if (PROVIDER === "openrouter") {
+    const r = await fetch(`${OPENROUTER_URL}/chat/completions`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${OPENROUTER_KEY}`, "HTTP-Referer": PUBLIC_URL, "X-Title": "Spicy Takes" },
+      body: JSON.stringify({ model: MODEL, max_tokens: 1500, temperature: 0.8, messages: [{ role: "user", content: prompt }] }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!r.ok) throw new Error(`OpenRouter said ${r.status}`);
+    const j = await r.json();
+    const c = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+    return Array.isArray(c) ? c.map((x) => x.text || "").join("") : String(c || "");
+  }
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-api-key": ANTHROPIC_KEY, "anthropic-version": "2023-06-01" },
+    body: JSON.stringify({ model: MODEL, max_tokens: 1500, messages: [{ role: "user", content: prompt }] }),
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!r.ok) throw new Error(`Anthropic said ${r.status}`);
+  const j = await r.json();
+  return (j.content || []).map((c) => c.text || "").join("");
+}
+
 async function claudeDeck(takeId, answers) {
   const base = prebuilt(takeId);
   const prompt = [
@@ -84,15 +115,7 @@ async function claudeDeck(takeId, answers) {
     "Each slide gets a one-sentence speaker note telling the presenter how to deliver it.",
     'Reply with JSON only: {"slides":[{"layout":"title","kicker":"...","headline":"...","body":["..."],"note":"..."}]}',
   ].join("\n");
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-api-key": API_KEY, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({ model: MODEL, max_tokens: 1500, messages: [{ role: "user", content: prompt }] }),
-    signal: AbortSignal.timeout(20000),
-  });
-  if (!r.ok) throw new Error(`model said ${r.status}`);
-  const j = await r.json();
-  const text = (j.content || []).map((c) => c.text || "").join("");
+  const text = await complete(prompt);
   const m = text.match(/\{[\s\S]*\}/);
   const slides = validDeck(base.take, m ? JSON.parse(m[0]) : null);
   if (!slides) throw new Error("model output failed checks");
@@ -103,11 +126,11 @@ async function claudeDeck(takeId, answers) {
 async function makeItMine(takeId, rawAnswers) {
   const c = checkAnswers(rawAnswers);
   if (c.error) return { error: c.error };
-  if (API_KEY) {
+  if (PROVIDER) {
     try { return { deck: await claudeDeck(takeId, c.answers) }; }
     catch (e) { console.warn("[pitch] AI slides failed, using template:", e.message); }
   }
   return { deck: templateDeck(takeId, c.answers) };
 }
 
-module.exports = { DEALABLE, prebuilt, makeItMine, checkAnswers, templateDeck, LAYOUTS, aiEnabled: !!API_KEY };
+module.exports = { DEALABLE, prebuilt, makeItMine, checkAnswers, templateDeck, LAYOUTS, aiEnabled: !!PROVIDER, provider: PROVIDER, model: MODEL };

@@ -317,7 +317,7 @@ setInterval(() => {
 }, 30000).unref();
 
 store.init().then(() => {
-  server.listen(PORT, () => console.log(`Spicy Takes server on :${PORT} (${process.env.DATABASE_URL ? "postgres" : "file store"}; accounts ${auth.configured ? "WorkOS" : auth.devMode ? "dev" : "off"}; recap videos ${recaps.enabled ? "on" : "off"})`));
+  server.listen(PORT, () => console.log(`Spicy Takes server on :${PORT} (${process.env.DATABASE_URL ? "postgres" : "file store"}; accounts ${auth.configured ? "WorkOS" : auth.devMode ? "dev" : "off"}; recap videos ${recaps.enabled ? "on" : "off"}; pitch AI ${require("./pitch").provider || "off (template slides)"})`));
 }).catch((e) => { console.error("store init failed", e); process.exit(1); });
 
 module.exports = { app, server, rooms };

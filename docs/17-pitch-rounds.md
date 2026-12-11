@@ -34,9 +34,11 @@ Only people who voted both times count.
 
 - **Ready-made:** 58 decks, one for every take with crowd support under 50%. Each has 6 slides (title, statement, three reasons, story, objection with comeback, closing ask) plus speaker notes. The source text is in `tools/pitch_content.py`. Run `python3 tools/make_pitch_decks.py` to rebuild `server/pitch_decks.json`.
 - **Make it mine:**
-  - With `ANTHROPIC_API_KEY` set on the server, Claude writes the slides. The model is `PITCH_MODEL`, default `claude-sonnet-5-5`. The reply must use a fixed schema, has a 20-second timeout, and goes through the word filter.
-  - Without the key, or if anything fails, a template merges the answers into the ready-made deck: your reason first, your story, and tone-specific framing lines.
-  - Answers are length-limited and filtered either way.
+  - With `OPENROUTER_API_KEY` set on the server, an AI model writes the slides through OpenRouter. The default model is `~anthropic/claude-sonnet-latest`, which always points at the newest Claude Sonnet; set `PITCH_MODEL` to use another OpenRouter model ID.
+  - `ANTHROPIC_API_KEY` also works, calling Anthropic directly; OpenRouter is used when both are set.
+  - The reply must use a fixed schema, has a 20-second timeout, and goes through the word filter.
+  - Without a key, or if anything fails (an error, a timeout, or a reply that fails the checks), a template merges the answers into the ready-made deck: your reason first, your story, and tone-specific framing lines.
+  - The server's startup log line shows `pitch AI openrouter` once the key is in place.
 - Slides are HTML (`ST.slide()` in `common.js`). The big screen and the phone use the same renderer at different sizes, and nothing is rendered to video.
 
 ## Recap
