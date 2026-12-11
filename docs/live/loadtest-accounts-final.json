@@ -1,0 +1,400 @@
+{
+  "people": 100,
+  "durationS": 63,
+  "checks": {
+    "auth: dashboard needs sign-in": {
+      "ok": 10,
+      "bad": 0
+    },
+    "auth: signed in": {
+      "ok": 10,
+      "bad": 0
+    },
+    "auth: /api/me knows the host": {
+      "ok": 10,
+      "bad": 0
+    },
+    "site: dashboard page": {
+      "ok": 10,
+      "bad": 0
+    },
+    "deck: saved to account": {
+      "ok": 10,
+      "bad": 0
+    },
+    "deck: listed on dashboard": {
+      "ok": 10,
+      "bad": 0
+    },
+    "deck: owner edits without link": {
+      "ok": 10,
+      "bad": 0
+    },
+    "schedule: past time refused": {
+      "ok": 10,
+      "bad": 0
+    },
+    "schedule: created": {
+      "ok": 10,
+      "bad": 0
+    },
+    "schedule: edited": {
+      "ok": 10,
+      "bad": 0
+    },
+    "schedule: host sees every take": {
+      "ok": 10,
+      "bad": 0
+    },
+    "schedule: on dashboard": {
+      "ok": 10,
+      "bad": 0
+    },
+    "invite: page with link-preview title": {
+      "ok": 90,
+      "bad": 0
+    },
+    "invite: data": {
+      "ok": 90,
+      "bad": 0
+    },
+    "invite: guest is not owner": {
+      "ok": 90,
+      "bad": 0
+    },
+    "preview: takes shows every take": {
+      "ok": 27,
+      "bad": 0
+    },
+    "preview: decks shows names, not takes": {
+      "ok": 27,
+      "bad": 0
+    },
+    "preview: hidden keeps decks secret": {
+      "ok": 36,
+      "bad": 0
+    },
+    "invite: calendar file": {
+      "ok": 30,
+      "bad": 0
+    },
+    "security: other hosts can't touch it": {
+      "ok": 6,
+      "bad": 0
+    },
+    "security: anonymous can't edit/open/delete": {
+      "ok": 10,
+      "bad": 0
+    },
+    "schedule: room opened": {
+      "ok": 10,
+      "bad": 0
+    },
+    "schedule: reopening returns the same room": {
+      "ok": 10,
+      "bad": 0
+    },
+    "room: title from schedule": {
+      "ok": 10,
+      "bad": 0
+    },
+    "room: account deck loaded": {
+      "ok": 10,
+      "bad": 0
+    },
+    "invite: room shows as open": {
+      "ok": 90,
+      "bad": 0
+    },
+    "join: connected": {
+      "ok": 89,
+      "bad": 0
+    },
+    "room: started": {
+      "ok": 10,
+      "bad": 0
+    },
+    "answer: accepted": {
+      "ok": 267,
+      "bad": 0
+    },
+    "join: only the 13th guest of a full room is turned away": {
+      "ok": 1,
+      "bad": 0
+    },
+    "podium: recap entry exists": {
+      "ok": 89,
+      "bad": 0
+    },
+    "recap: page opens": {
+      "ok": 9,
+      "bad": 0
+    },
+    "dashboard: game listed in past games": {
+      "ok": 10,
+      "bad": 0
+    },
+    "invite: shows not live after the room closes": {
+      "ok": 10,
+      "bad": 0
+    },
+    "auth: sign out": {
+      "ok": 10,
+      "bad": 0
+    },
+    "auth: signed out for real": {
+      "ok": 10,
+      "bad": 0
+    }
+  },
+  "problems": [],
+  "ack": {
+    "n": 337,
+    "p50": 1,
+    "p95": 3
+  },
+  "http": {
+    "GET /api/schedules/:id": {
+      "n": 674,
+      "p50": 1,
+      "p95": 2,
+      "max": 6,
+      "status": {
+        "200": 674
+      }
+    },
+    "GET /g/:id": {
+      "n": 90,
+      "p50": 2,
+      "p95": 3,
+      "max": 13,
+      "status": {
+        "200": 90
+      }
+    },
+    "POST /api/rooms/:code/join": {
+      "n": 90,
+      "p50": 2,
+      "p95": 4,
+      "max": 12,
+      "status": {
+        "200": 89,
+        "400": 1
+      }
+    },
+    "POST /api/schedules/:id/open": {
+      "n": 36,
+      "p50": 1,
+      "p95": 4,
+      "max": 6,
+      "status": {
+        "200": 20,
+        "401": 10,
+        "404": 6
+      }
+    },
+    "GET /api/schedules/:id.ics": {
+      "n": 30,
+      "p50": 1,
+      "p95": 3,
+      "max": 4,
+      "status": {
+        "200": 30
+      }
+    },
+    "PUT /api/schedules/:id": {
+      "n": 26,
+      "p50": 1,
+      "p95": 2,
+      "max": 3,
+      "status": {
+        "200": 10,
+        "401": 10,
+        "404": 6
+      }
+    },
+    "GET /dashboard": {
+      "n": 20,
+      "p50": 2,
+      "p95": 29,
+      "max": 29,
+      "status": {
+        "200": 10,
+        "302": 10
+      }
+    },
+    "GET /api/me/decks": {
+      "n": 20,
+      "p50": 1,
+      "p95": 2,
+      "max": 2,
+      "status": {
+        "200": 10,
+        "401": 10
+      }
+    },
+    "POST /api/schedules": {
+      "n": 20,
+      "p50": 1,
+      "p95": 3,
+      "max": 3,
+      "status": {
+        "200": 10,
+        "400": 10
+      }
+    },
+    "POST /dev-login": {
+      "n": 16,
+      "p50": 2,
+      "p95": 10,
+      "max": 10,
+      "status": {
+        "303": 16
+      }
+    },
+    "GET /api/me": {
+      "n": 10,
+      "p50": 1,
+      "p95": 2,
+      "max": 2,
+      "status": {
+        "200": 10
+      }
+    },
+    "POST /api/decks": {
+      "n": 10,
+      "p50": 2,
+      "p95": 3,
+      "max": 3,
+      "status": {
+        "200": 10
+      }
+    },
+    "PUT /api/decks/:code": {
+      "n": 10,
+      "p50": 2,
+      "p95": 2,
+      "max": 2,
+      "status": {
+        "200": 10
+      }
+    },
+    "GET /api/me/schedules": {
+      "n": 10,
+      "p50": 1,
+      "p95": 1,
+      "max": 1,
+      "status": {
+        "200": 10
+      }
+    },
+    "DELETE /api/schedules/:id": {
+      "n": 10,
+      "p50": 1,
+      "p95": 4,
+      "max": 4,
+      "status": {
+        "401": 10
+      }
+    },
+    "GET /api/me/games": {
+      "n": 10,
+      "p50": 2,
+      "p95": 3,
+      "max": 3,
+      "status": {
+        "200": 10
+      }
+    },
+    "POST /logout": {
+      "n": 10,
+      "p50": 2,
+      "p95": 5,
+      "max": 5,
+      "status": {
+        "303": 10
+      }
+    },
+    "DELETE /api/decks/:code": {
+      "n": 6,
+      "p50": 1,
+      "p95": 2,
+      "max": 2,
+      "status": {
+        "404": 6
+      }
+    },
+    "GET /recap/kTxbfNsxRqcqaTJS": {
+      "n": 2,
+      "p50": 3,
+      "p95": 3,
+      "max": 3,
+      "status": {
+        "200": 2
+      }
+    },
+    "GET /recap/e4KLwtRFn7xReRMV": {
+      "n": 1,
+      "p50": 4,
+      "p95": 4,
+      "max": 4,
+      "status": {
+        "200": 1
+      }
+    },
+    "GET /recap/JzUjkcFPdG9sC7DB": {
+      "n": 1,
+      "p50": 2,
+      "p95": 2,
+      "max": 2,
+      "status": {
+        "200": 1
+      }
+    },
+    "GET /recap/eVZDu6zYdFXNMW3N": {
+      "n": 1,
+      "p50": 2,
+      "p95": 2,
+      "max": 2,
+      "status": {
+        "200": 1
+      }
+    },
+    "GET /recap/5sitjaiDw8keNMNr": {
+      "n": 1,
+      "p50": 2,
+      "p95": 2,
+      "max": 2,
+      "status": {
+        "200": 1
+      }
+    },
+    "GET /recap/3SuAREhxBcBuKzpt": {
+      "n": 1,
+      "p50": 2,
+      "p95": 2,
+      "max": 2,
+      "status": {
+        "200": 1
+      }
+    },
+    "GET /recap/phZbU9CAsAiN4kFr": {
+      "n": 1,
+      "p50": 5,
+      "p95": 5,
+      "max": 5,
+      "status": {
+        "200": 1
+      }
+    },
+    "GET /recap/eKMTzAYNckqJ7bAL": {
+      "n": 1,
+      "p50": 2,
+      "p95": 2,
+      "max": 2,
+      "status": {
+        "200": 1
+      }
+    }
+  }
+}

@@ -58,6 +58,7 @@ flowchart LR
 | 13 | [Live mode screens](13-live-screens.md) | Phone controller, Roku and browser hosts, deck creator (with Kahoot/Mentimeter references) | `server/public/`, `views/Live*View.*` |
 | 14 | [Motion, sound and recap videos](14-motion-and-recaps.md) | Motion kit across Roku, web host and phones, plus Remotion recaps from real games | `recap/`, `art/motion-kit/` |
 | 15 | [Website, accounts, scheduling, auto recaps](15-website-accounts-scheduling.md) | Landing, dashboard, scheduled games with invite pages, WorkOS AuthKit, recap worker | `server/site.js`, `server/auth.js`, `server/recaps.js`, `recap/worker.mjs` |
+| 16 | [100-user load test](16-load-test.md) | Results, what broke, what changed | `tools/loadtest.js`, `tools/loadtest_accounts.js` |
 
 ## Game rules in one paragraph
 

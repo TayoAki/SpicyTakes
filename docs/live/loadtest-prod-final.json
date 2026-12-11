@@ -1,0 +1,650 @@
+{
+  "base": "https://spicy-takes-server-production.up.railway.app",
+  "durationS": 392,
+  "people": {
+    "hosts": 10,
+    "players": 75,
+    "deckMakers": 5,
+    "visitors": 10,
+    "total": 100
+  },
+  "http": {
+    "GET /api/rooms/:code": {
+      "n": 230,
+      "p50": 73,
+      "p95": 106,
+      "p99": 226,
+      "max": 410,
+      "status": {
+        "404": 230
+      }
+    },
+    "GET /qr/:code.png": {
+      "n": 194,
+      "p50": 98,
+      "p95": 125,
+      "p99": 181,
+      "max": 197,
+      "status": {
+        "200": 194
+      }
+    },
+    "GET /create": {
+      "n": 151,
+      "p50": 76,
+      "p95": 105,
+      "p99": 368,
+      "max": 631,
+      "status": {
+        "200": 151
+      }
+    },
+    "GET /play": {
+      "n": 150,
+      "p50": 74,
+      "p95": 94,
+      "p99": 318,
+      "max": 491,
+      "status": {
+        "200": 150
+      }
+    },
+    "GET /": {
+      "n": 146,
+      "p50": 73,
+      "p95": 104,
+      "p99": 545,
+      "max": 726,
+      "status": {
+        "200": 146
+      }
+    },
+    "GET /api/me": {
+      "n": 145,
+      "p50": 74,
+      "p95": 105,
+      "p99": 442,
+      "max": 597,
+      "status": {
+        "200": 145
+      }
+    },
+    "GET /art/avatars/disco.png": {
+      "n": 144,
+      "p50": 78,
+      "p95": 142,
+      "p99": 301,
+      "max": 735,
+      "status": {
+        "200": 144
+      }
+    },
+    "GET /img/bg.jpg": {
+      "n": 141,
+      "p50": 77,
+      "p95": 92,
+      "p99": 160,
+      "max": 354,
+      "status": {
+        "200": 141
+      }
+    },
+    "GET /site.css": {
+      "n": 138,
+      "p50": 75,
+      "p95": 105,
+      "p99": 394,
+      "max": 638,
+      "status": {
+        "200": 138
+      }
+    },
+    "GET /common.js": {
+      "n": 137,
+      "p50": 75,
+      "p95": 92,
+      "p99": 152,
+      "max": 183,
+      "status": {
+        "200": 137
+      }
+    },
+    "GET /api/decks": {
+      "n": 135,
+      "p50": 73,
+      "p95": 94,
+      "p99": 172,
+      "max": 670,
+      "status": {
+        "200": 135
+      }
+    },
+    "GET /health": {
+      "n": 134,
+      "p50": 73,
+      "p95": 119,
+      "p99": 245,
+      "max": 1128,
+      "status": {
+        "200": 134
+      }
+    },
+    "GET /link-preview.jpg": {
+      "n": 133,
+      "p50": 79,
+      "p95": 99,
+      "p99": 136,
+      "max": 276,
+      "status": {
+        "200": 133
+      }
+    },
+    "GET /host": {
+      "n": 133,
+      "p50": 75,
+      "p95": 96,
+      "p99": 115,
+      "max": 147,
+      "status": {
+        "200": 133
+      }
+    },
+    "GET /fonts/Poppins-Bold.ttf": {
+      "n": 131,
+      "p50": 79,
+      "p95": 111,
+      "p99": 196,
+      "max": 427,
+      "status": {
+        "200": 131
+      }
+    },
+    "GET /app.css": {
+      "n": 110,
+      "p50": 75,
+      "p95": 110,
+      "p99": 173,
+      "max": 256,
+      "status": {
+        "200": 110
+      }
+    },
+    "GET /g/:id": {
+      "n": 100,
+      "p50": 77,
+      "p95": 114,
+      "p99": 248,
+      "max": 248,
+      "status": {
+        "404": 100
+      }
+    },
+    "POST /api/rooms/:code/join": {
+      "n": 79,
+      "p50": 76,
+      "p95": 103,
+      "p99": 298,
+      "max": 298,
+      "status": {
+        "200": 75,
+        "400": 4
+      }
+    },
+    "GET /recap/:id": {
+      "n": 12,
+      "p50": 77,
+      "p95": 84,
+      "p99": 84,
+      "max": 84,
+      "status": {
+        "200": 12
+      }
+    },
+    "GET /api/recaps/:id": {
+      "n": 12,
+      "p50": 77,
+      "p95": 85,
+      "p99": 85,
+      "max": 85,
+      "status": {
+        "200": 12
+      }
+    },
+    "POST /api/rooms": {
+      "n": 10,
+      "p50": 80,
+      "p95": 126,
+      "p99": 126,
+      "max": 126,
+      "status": {
+        "200": 10
+      }
+    },
+    "POST /api/decks": {
+      "n": 10,
+      "p50": 94,
+      "p95": 126,
+      "p99": 126,
+      "max": 126,
+      "status": {
+        "200": 5,
+        "400": 5
+      }
+    },
+    "PUT /api/decks/:code": {
+      "n": 10,
+      "p50": 83,
+      "p95": 181,
+      "p99": 181,
+      "max": 181,
+      "status": {
+        "200": 5,
+        "403": 5
+      }
+    },
+    "GET /api/decks/:code": {
+      "n": 5,
+      "p50": 80,
+      "p95": 90,
+      "p99": 90,
+      "max": 90,
+      "status": {
+        "200": 5
+      }
+    }
+  },
+  "ws": {
+    "connects": 95,
+    "connectP50": 268,
+    "connectP95": 292,
+    "errors": 0,
+    "unexpectedDrops": 1,
+    "ackN": 596,
+    "ackP50": 65,
+    "ackP95": 71,
+    "ackP99": 94,
+    "ackMax": 538,
+    "fanoutN": 897,
+    "fanoutP50": 64,
+    "fanoutP95": 70,
+    "fanoutP99": 76,
+    "fanoutMax": 102
+  },
+  "reconnects": {
+    "tried": 10,
+    "ok": 10
+  },
+  "games": [
+    {
+      "room": "G6TQ",
+      "plan": 9,
+      "game": 1,
+      "players": 3,
+      "rounds": 4,
+      "startedAt": 1797020159679,
+      "fanoutSamples": 0,
+      "finishedAt": 1797020233748,
+      "durationS": 74,
+      "finalPlayers": 3
+    },
+    {
+      "room": "5WK9",
+      "plan": 5,
+      "game": 1,
+      "players": 6,
+      "rounds": 5,
+      "startedAt": 1797020156855,
+      "fanoutSamples": 0,
+      "finishedAt": 1797020261198,
+      "durationS": 104,
+      "finalPlayers": 7
+    },
+    {
+      "room": "LQFP",
+      "plan": 1,
+      "game": 1,
+      "players": 9,
+      "rounds": 6,
+      "startedAt": 1797020165720,
+      "fanoutSamples": 0,
+      "finishedAt": 1797020274474,
+      "durationS": 109,
+      "finalPlayers": 9
+    },
+    {
+      "room": "XW9T",
+      "plan": 0,
+      "game": 1,
+      "players": 11,
+      "rounds": 5,
+      "startedAt": 1797020164113,
+      "fanoutSamples": 0,
+      "finishedAt": 1797020278109,
+      "durationS": 114,
+      "finalPlayers": 11
+    },
+    {
+      "room": "MN6L",
+      "plan": 7,
+      "game": 1,
+      "players": 6,
+      "rounds": 5,
+      "startedAt": 1797020164743,
+      "fanoutSamples": 0,
+      "finishedAt": 1797020278137,
+      "durationS": 113,
+      "finalPlayers": 6
+    },
+    {
+      "room": "W2P6",
+      "plan": 2,
+      "game": 1,
+      "players": 8,
+      "rounds": 5,
+      "startedAt": 1797020158833,
+      "fanoutSamples": 0,
+      "finishedAt": 1797020284005,
+      "durationS": 125,
+      "finalPlayers": 8
+    },
+    {
+      "room": "TCDD",
+      "plan": 4,
+      "game": 1,
+      "players": 7,
+      "rounds": 5,
+      "startedAt": 1797020166335,
+      "fanoutSamples": 0,
+      "finishedAt": 1797020287395,
+      "durationS": 121,
+      "finalPlayers": 7
+    },
+    {
+      "room": "F34P",
+      "plan": 6,
+      "game": 1,
+      "players": 6,
+      "rounds": 6,
+      "startedAt": 1797020163039,
+      "fanoutSamples": 0,
+      "finishedAt": 1797020316022,
+      "durationS": 153,
+      "finalPlayers": 7
+    },
+    {
+      "room": "SF6C",
+      "plan": 8,
+      "game": 1,
+      "players": 5,
+      "rounds": 5,
+      "startedAt": 1797020156548,
+      "fanoutSamples": 0,
+      "finishedAt": 1797020332686,
+      "durationS": 176,
+      "finalPlayers": 5
+    },
+    {
+      "room": "NCP3",
+      "plan": 3,
+      "game": 1,
+      "players": 7,
+      "rounds": 8,
+      "startedAt": 1797020166704,
+      "fanoutSamples": 0,
+      "finishedAt": 1797020376447,
+      "durationS": 210,
+      "finalPlayers": 7
+    },
+    {
+      "room": "LQFP",
+      "plan": 1,
+      "game": 2,
+      "players": 9,
+      "rounds": 3,
+      "startedAt": 1797020316549,
+      "fanoutSamples": 0,
+      "finishedAt": 1797020397724,
+      "durationS": 81,
+      "finalPlayers": 9
+    },
+    {
+      "room": "F34P",
+      "plan": 6,
+      "game": 2,
+      "players": 7,
+      "rounds": 3,
+      "startedAt": 1797020423724,
+      "fanoutSamples": 0,
+      "finishedAt": 1797020492510,
+      "durationS": 69,
+      "finalPlayers": 7
+    }
+  ],
+  "recap": [
+    {
+      "room": "G6TQ",
+      "game": 1,
+      "podiumAt": 1797020236249,
+      "status": "ready",
+      "readyAt": 1797020264649,
+      "waitS": 28,
+      "id": "tZhnHihhiXf9GSYR"
+    },
+    {
+      "room": "5WK9",
+      "game": 1,
+      "podiumAt": 1797020263698,
+      "status": "ready",
+      "readyAt": 1797020298324,
+      "waitS": 35,
+      "id": "8vTUJN5BwpgVFNy4"
+    },
+    {
+      "room": "LQFP",
+      "game": 1,
+      "podiumAt": 1797020276975,
+      "status": "ready",
+      "readyAt": 1797020309273,
+      "waitS": 32,
+      "id": "nYA5pggXZzqMf6Mw"
+    },
+    {
+      "room": "XW9T",
+      "game": 1,
+      "podiumAt": 1797020280610,
+      "status": "ready",
+      "readyAt": 1797020316697,
+      "waitS": 36,
+      "id": "UAgtfzWzKaLAh3PC"
+    },
+    {
+      "room": "MN6L",
+      "game": 1,
+      "podiumAt": 1797020280637,
+      "status": "ready",
+      "readyAt": 1797020355913,
+      "waitS": 75,
+      "id": "wXft2uxyPDzFNRYc"
+    },
+    {
+      "room": "W2P6",
+      "game": 1,
+      "podiumAt": 1797020286505,
+      "status": "ready",
+      "readyAt": 1797020367472,
+      "waitS": 81,
+      "id": "nMrE6txTRjC5uiG3"
+    },
+    {
+      "room": "TCDD",
+      "game": 1,
+      "podiumAt": 1797020289896,
+      "status": "ready",
+      "readyAt": 1797020378954,
+      "waitS": 89,
+      "id": "eR4czuKk5qvWRpxT"
+    },
+    {
+      "room": "F34P",
+      "game": 1,
+      "podiumAt": 1797020318522,
+      "status": "ready",
+      "readyAt": 1797020417258,
+      "waitS": 99,
+      "id": "54MpHCZHNvLdZNWc"
+    },
+    {
+      "room": "SF6C",
+      "game": 1,
+      "podiumAt": 1797020335186,
+      "status": "ready",
+      "readyAt": 1797020427369,
+      "waitS": 92,
+      "id": "iBizgWPHMKgBxunw"
+    },
+    {
+      "room": "NCP3",
+      "game": 1,
+      "podiumAt": 1797020378947,
+      "status": "ready",
+      "readyAt": 1797020433457,
+      "waitS": 55,
+      "id": "hj4eaqtRueqyeRcr"
+    },
+    {
+      "room": "LQFP",
+      "game": 2,
+      "podiumAt": 1797020400224,
+      "status": "ready",
+      "readyAt": 1797020468586,
+      "waitS": 68,
+      "id": "8QVrUwijhNC43QGh"
+    },
+    {
+      "room": "F34P",
+      "game": 2,
+      "podiumAt": 1797020495010,
+      "status": "ready",
+      "readyAt": 1797020525295,
+      "waitS": 30,
+      "id": "vS9ewp8FK5Y4XzhD"
+    }
+  ],
+  "checks": {
+    "host: room created": {
+      "ok": 10,
+      "bad": 0
+    },
+    "visitor: page loads": {
+      "ok": 1927,
+      "bad": 0
+    },
+    "visitor: wrong code is a clean 404": {
+      "ok": 230,
+      "bad": 0
+    },
+    "visitor: QR renders": {
+      "ok": 194,
+      "bad": 0
+    },
+    "host: connected": {
+      "ok": 10,
+      "bad": 0
+    },
+    "deck: invalid take rejected": {
+      "ok": 5,
+      "bad": 0
+    },
+    "deck: created": {
+      "ok": 5,
+      "bad": 0
+    },
+    "deck: owner can edit": {
+      "ok": 5,
+      "bad": 0
+    },
+    "deck: wrong edit token refused": {
+      "ok": 5,
+      "bad": 0
+    },
+    "deck: edited": {
+      "ok": 5,
+      "bad": 0
+    },
+    "player: connected": {
+      "ok": 75,
+      "bad": 0
+    },
+    "host: custom deck added": {
+      "ok": 5,
+      "bad": 0
+    },
+    "host: unknown deck code refused": {
+      "ok": 5,
+      "bad": 0
+    },
+    "visitor: missing invite page 404": {
+      "ok": 100,
+      "bad": 0
+    },
+    "join: empty name refused": {
+      "ok": 3,
+      "bad": 0
+    },
+    "host: game started": {
+      "ok": 12,
+      "bad": 0
+    },
+    "answer: accepted": {
+      "ok": 347,
+      "bad": 0
+    },
+    "answer: invalid vote refused": {
+      "ok": 19,
+      "bad": 0
+    },
+    "write: overlong take refused": {
+      "ok": 4,
+      "bad": 0
+    },
+    "write: take accepted": {
+      "ok": 62,
+      "bad": 0
+    },
+    "reconnect: back in the game": {
+      "ok": 10,
+      "bad": 0
+    },
+    "join: accepted": {
+      "ok": 1,
+      "bad": 0
+    },
+    "leave: player removed": {
+      "ok": 5,
+      "bad": 0
+    },
+    "podium: score matches host": {
+      "ok": 85,
+      "bad": 0
+    },
+    "player: recap link shown": {
+      "ok": 85,
+      "bad": 0
+    },
+    "recap: page + data": {
+      "ok": 12,
+      "bad": 0
+    },
+    "recap: video file served": {
+      "ok": 12,
+      "bad": 0
+    },
+    "host: play again": {
+      "ok": 2,
+      "bad": 0
+    }
+  },
+  "problems": [
+    "ws closed by server: Quinn "
+  ]
+}
