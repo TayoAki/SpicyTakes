@@ -33,6 +33,11 @@
   .opts .row { gap: 14px; flex-wrap: wrap; }
   .tog { border: 3px solid var(--surface2); background: transparent; border-radius: 999px; padding: 10px 22px; font-family: PopB; font-size: 24px; cursor: pointer; color: var(--muted); }
   .tog[aria-pressed="true"] { background: var(--text); color: var(--ink); border-color: var(--text); }
+  .scr.tight { padding-top: 44px; padding-bottom: 36px; gap: 20px; }
+  .scr.tight .qrwrap { width: 270px; height: 270px; } .scr.tight .qrwrap .qrimg { left: 28px; top: 28px; width: 214px; height: 214px; }
+  .scr.tight .qrwrap .scan { width: 170px; left: 50px; bottom: -28px; } .scr.tight .join { grid-template-columns: 270px 1fr; }
+  .scr.tight .code { font-size: 96px; } .scr.tight .join img[alt="Spicy Takes"] { width: 200px !important; }
+  .scr.tighter .opts { gap: 10px; padding: 18px 24px; } .scr.tighter .btn { min-height: 76px; padding: 14px 36px; }
   select.field, input.field { font-size: 24px; padding: 10px 16px; width: auto; }
   /* question */
   .take { font-family: PopB; font-size: 80px; line-height: 1.2; text-align: center; }
@@ -94,7 +99,7 @@ function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stag
 addEventListener("resize", fit); fit();
 
 let conn, state, offset = 0, room, decks = [], lastKey = "";
-const show = (...k) => scr.replaceChildren(...k.filter((x) => x != null && x !== false));
+const show = (...k) => { scr.classList.remove("tight", "tighter"); scr.replaceChildren(...k.filter((x) => x != null && x !== false)); };
 const primary = (label, fn, extra = {}) => h("button", { class: "btn primary", onclick: fn, ...extra }, label);
 async function act(a) { const r = await conn.act(a); if (r.error) toast(r.error); return r; }
 function next() { if (state && ["question", "write", "reveal", "leaderboard", ...PITCH_PHASES].includes(state.phase)) act({ type: "next" }); }
@@ -213,6 +218,13 @@ function lobby() {
           ps.on ? null : h("button", { class: "tog", "aria-pressed": st.writeRound, onclick: () => act({ type: "settings", settings: { writeRound: !st.writeRound } }) }, "Players write takes")),
         pitchRow,
         Object.assign(primary(s.players.length < (ps.on ? 3 : 2) ? "Waiting for players…" : "Start game", () => act({ type: "start" }), { disabled: s.players.length < (ps.on ? 3 : 2) }), { id: "startBtn" }))));
+  fitLobby();
+}
+// The lobby grows with a scheduled title, extra decks and pitch settings; shrink it so Start never falls off the 1080 stage.
+function fitLobby() {
+  scr.classList.remove("tight", "tighter");
+  if (scr.scrollHeight > 1080) scr.classList.add("tight");
+  if (scr.scrollHeight > 1080) scr.classList.add("tighter");
 }
 
 function writeScreen() {
