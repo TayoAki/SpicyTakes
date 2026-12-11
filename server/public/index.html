@@ -151,6 +151,7 @@ function render() {
   if (s.phase === "podium") return renderPodium();
 }
 
+let writeDraft = "";
 function renderWrite() {
   const s = state;
   const left = s.writeCount - s.myTakes.length;
@@ -161,15 +162,25 @@ function renderWrite() {
       h("p", { class: "muted" }, "Nobody will know they're yours. Watch the TV."), list));
   }
   const ta = h("textarea", { class: "field", maxlength: 120, placeholder: "Pineapple belongs on everything.", "aria-label": "Your take" });
-  const count = h("span", { class: "dim" }, "0/120");
-  ta.addEventListener("input", () => (count.textContent = `${ta.value.length}/120`));
+  ta.value = writeDraft; // a redraw never throws away what you were typing
+  const count = h("span", { class: "dim" }, `${ta.value.length}/120`);
+  ta.addEventListener("input", () => { writeDraft = ta.value; count.textContent = `${ta.value.length}/120`; });
   const err = h("div", { class: "err" });
   const send = h("button", { class: "btn primary block" }, left > 1 ? `Submit (${left} left)` : "Submit");
   send.onclick = async () => {
     send.disabled = true;
-    const r = await conn.act({ type: "write", text: ta.value });
-    if (r.error) { err.textContent = r.error; send.disabled = false; }
-    else { cue("lock-in"); buzz(25); }
+    const text = ta.value;
+    writeDraft = ""; // cleared before the server's update redraws the screen
+    const r = await conn.act({ type: "write", text });
+    if (r.error) {
+      writeDraft = text;
+      const live = document.querySelector("textarea");
+      if (live && !live.value) live.value = text;
+      const e2 = document.querySelector(".card .err") || err;
+      e2.textContent = r.error;
+      const b2 = [...document.querySelectorAll("button.btn.primary")].pop() || send;
+      b2.disabled = false;
+    } else { cue("lock-in"); buzz(25); }
   };
   screen(header(), timerBar(), h("div", { class: "card", style: "display:grid;gap:12px" },
     h("div", { class: "kicker" }, "Write a hot take"), h("p", { class: "muted", style: "margin:0" }, "The room votes on it. Your name stays secret."),

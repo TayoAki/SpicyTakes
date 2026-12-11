@@ -83,7 +83,7 @@ class Conn {
         else if (m.type === "error") { if (first) { first = false; resolve(false); } this.fatal = m.error; }
       });
       ws.on("error", () => { M.wsErrors++; if (first) { first = false; resolve(false); } });
-      ws.on("close", () => { if (!this.closed && !this.dropping) M.wsDrops++; this.dropping = false; if (first) { first = false; resolve(false); } });
+      ws.on("close", () => { if (!this.closed && !this.dropping) { M.wsDrops++; M.unexpected.push(`ws closed by server: ${this.label} ${this.fatal || ""}`); } this.dropping = false; if (first) { first = false; resolve(false); } });
     });
   }
   act(action) {
@@ -394,7 +394,7 @@ async function player(plan, room, idx, kind) {
     }
   });
   // one extra person tries to join the full 12-player room (counts toward the 100? no: it's one of room 0's guests below)
-  if (!QUICK) gameTasks.push((async () => { await rooms[0].host?.waitFor?.((s) => s.players.length >= 12, 300000); await sleep(1000); await player(roomPlans[0], rooms[0], 99, "overflow"); M.people.players--; })());
+  if (!QUICK) gameTasks.push((async () => { await rooms[0].ready; await rooms[0].host.waitFor((s) => s.players.length >= 12, 300000); await sleep(1000); await player(roomPlans[0], rooms[0], 99, "overflow"); M.people.players--; })());
   await Promise.all(gameTasks);
   allDone = true;
   await Promise.all(tasks);

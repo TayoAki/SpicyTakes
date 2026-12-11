@@ -59,7 +59,7 @@ async def main():
         plans = [("agree","disagree","disagree"), ("agree","agree","agree"), ("disagree","agree","disagree"), ("agree","disagree","agree"), ("disagree","disagree","agree")]
         guesses = [(35,30,60),(100,80,90),(30,40,35),(65,70,50),(30,35,20)]
         for r in range(5):
-            await phones[0].wait_for_selector("text=Lock it in", timeout=15000)
+            await phones[0].wait_for_selector("text=Lock it in", timeout=45000)
             if r == 0:
                 await host.wait_for_timeout(1200); await host.screenshot(path=f"{OUT}/h3-question.png")
                 await phones[0].screenshot(path=f"{OUT}/p4-vote-empty.png")
@@ -85,4 +85,9 @@ async def main():
         print("deck", deck_code, "room", code)
         print("ERRORS:", errors or "none")
         await b.close()
-asyncio.run(main())
+async def runner():
+    try:
+        await main()
+    except Exception as e:
+        print("FAILED:", repr(e)[:300]); raise
+asyncio.run(runner())

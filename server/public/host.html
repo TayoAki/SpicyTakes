@@ -123,6 +123,16 @@ function draw() {
   const key = s.phase === "question" ? `q${s.round}` : s.phase === "write" ? "w" : s.phase === "lobby" ? "l" + JSON.stringify([s.players, s.settings, s.customDecks])
     : s.phase === "podium" ? "p" + s.round + (s.recapVideo ? s.recapVideo.status : "") : s.phase + s.round;
   if (key === lastKey && s.phase !== "question" && s.phase !== "write") return;
+  // Lobby: when only the player list changed, update it in place so a host's click or typing isn't lost to a redraw.
+  if (s.phase === "lobby" && lastKey.startsWith("l") && lobbySettingsKey === JSON.stringify([s.settings, s.customDecks, s.title]) && document.getElementById("chips")) {
+    lastKey = key;
+    document.getElementById("chips").replaceWith(chips(false));
+    const pc = document.getElementById("pcount");
+    if (pc) pc.textContent = `${s.players.length} player${s.players.length === 1 ? "" : "s"} · click a name to remove`;
+    const sb = document.getElementById("startBtn");
+    if (sb) { sb.disabled = s.players.length < 2; sb.textContent = s.players.length < 2 ? "Waiting for players…" : "Start game"; }
+    return;
+  }
   const fresh = key !== lastKey; lastKey = key;
   document.getElementById("hint").textContent = { lobby: "Enter: start", question: "Enter: end voting", write: "Enter: start playing", reveal: "Enter: leaderboard", leaderboard: "Enter: next take", podium: "Enter: play again" }[s.phase] || "";
   if (s.phase === "lobby") { cheered = false; lastOrder = []; return lobby(); }
@@ -145,8 +155,10 @@ function chips(withStatus) {
       avatar(p.avatar, 56), p.name)));
 }
 
+let lobbySettingsKey = "";
 function lobby() {
   const s = state, st = s.settings;
+  lobbySettingsKey = JSON.stringify([s.settings, s.customDecks, s.title]);
   localStorage.setItem("st-host-settings", JSON.stringify({ rounds: st.rounds, timer: st.timer, decks: st.decks, writeRound: st.writeRound }));
   const deckToggles = decks.map((d) => h("button", { class: "tog", "aria-pressed": st.decks.includes(d.id), style: st.decks.includes(d.id) ? `background:${d.color};border-color:${d.color};color:var(--ink)` : "",
     onclick: () => act({ type: "settings", settings: { decks: st.decks.includes(d.id) ? st.decks.filter((x) => x !== d.id) : [...st.decks, d.id] } }) }, d.name));
@@ -169,14 +181,14 @@ function lobby() {
         h("div", { class: "url" }, s.joinHost),
         h("div", { class: "row" }, h("span", { class: "muted", style: "font-size:30px" }, "Game code"), h("span", { class: "code" }, s.code)))),
     h("div", { class: "row", style: "align-items:flex-start;gap:36px" },
-      h("div", { class: "grow" }, h("div", { class: "kicker", style: "margin-bottom:14px" }, `${s.players.length} player${s.players.length === 1 ? "" : "s"} · click a name to remove`), chips(false)),
+      h("div", { class: "grow" }, h("div", { class: "kicker", id: "pcount", style: "margin-bottom:14px" }, `${s.players.length} player${s.players.length === 1 ? "" : "s"} · click a name to remove`), chips(false)),
       h("div", { class: "card opts", style: "width:760px" },
         h("div", { class: "row" }, ...deckToggles, ...custom),
         mine.length ? h("div", { class: "row" }, h("span", { class: "muted" }, "Your decks"), ...mine) : null,
         h("div", { class: "row" }, codeIn, h("button", { class: "tog", onclick: async () => { const r = await act({ type: "addDeck", code: codeIn.value }); if (r.ok) toast(`Added “${r.title}”`); } }, "Add deck")),
         h("div", { class: "row" }, sel("Takes", st.rounds, [5, 8, 10, 12, 15], "rounds"), sel("Timer", st.timer, [15, 20, 30, 45, 60], "timer"),
           h("button", { class: "tog", "aria-pressed": st.writeRound, onclick: () => act({ type: "settings", settings: { writeRound: !st.writeRound } }) }, "Players write takes")),
-        primary(s.players.length < 2 ? "Waiting for players…" : "Start game", () => act({ type: "start" }), { disabled: s.players.length < 2 }))));
+        Object.assign(primary(s.players.length < 2 ? "Waiting for players…" : "Start game", () => act({ type: "start" }), { disabled: s.players.length < 2 }), { id: "startBtn" }))));
 }
 
 function writeScreen() {
