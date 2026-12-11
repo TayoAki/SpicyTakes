@@ -1,0 +1,6 @@
+{
+  "rootDir": "./",
+  "files": ["manifest", "source/**/*", "components/**/*", "images/**/*", "fonts/**/*.ttf", "data/**/*"],
+  "createPackage": false,
+  "stagingDir": "/tmp/bsc-staging"
+}

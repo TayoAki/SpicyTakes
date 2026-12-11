@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spicy Takes · Make a deck</title>
+<link rel="stylesheet" href="/app.css">
+<style>
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 120px; display: grid; gap: 20px; }
+  header { display: flex; align-items: center; gap: 18px; }
+  header img { width: 150px; }
+  header h1 { font-size: 40px; }
+  .takes { display: grid; gap: 12px; counter-reset: t; }
+  .take { display: grid; grid-template-columns: 42px 1fr auto; gap: 12px; align-items: start; background: var(--surface); border-radius: 18px; padding: 14px; }
+  .take::before { counter-increment: t; content: counter(t); font-family: Archivo; font-size: 22px; color: var(--dim); padding-top: 14px; text-align: center; }
+  .take textarea { min-height: 64px; resize: vertical; font-size: 18px; line-height: 1.35; }
+  .take .meta { display: flex; justify-content: space-between; font-size: 13px; margin-top: 4px; }
+  .x { background: transparent; border: 0; color: var(--dim); font-size: 26px; cursor: pointer; padding: 10px; }
+  .x:hover { color: var(--disagree); }
+  .bar2 { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(36,12,32,.96); border-top: 2px solid var(--surface2); padding: 14px 20px; }
+  .bar2 .in { max-width: 860px; margin: 0 auto; display: flex; gap: 14px; align-items: center; }
+  .saved { background: var(--surface2); border-radius: 22px; padding: 22px; display: grid; gap: 10px; }
+  .saved .code { font-family: Archivo; font-size: 56px; letter-spacing: .12em; color: var(--gold); }
+  .copy { display: flex; gap: 10px; } .copy input { flex: 1; font-size: 15px; }
+  .ideas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .idea { background: transparent; border: 2px dashed var(--surface2); border-radius: 999px; padding: 8px 14px; color: var(--muted); cursor: pointer; font-family: PopB; font-size: 14px; }
+</style>
+</head>
+<body class="stage">
+<main class="wrap">
+  <header><a href="/"><img src="/img/brand.png" alt="Spicy Takes home"></a><div><div class="kicker">Deck creator</div><h1 id="heading">Make your own deck</h1></div></header>
+  <section class="card" style="display:grid;gap:12px">
+    <label class="muted" for="title">Deck title</label>
+    <input id="title" class="field" maxlength="40" placeholder="Office Wars, Family Feuds, Road Trip…">
+    <p class="dim" style="margin:0">Write opinions people will argue about. Players say Agree or Disagree, then guess how the room voted. 3 to 100 takes, up to 120 characters each.</p>
+    <div class="ideas" id="ideas"></div>
+  </section>
+  <section class="takes" id="takes" aria-label="Takes"></section>
+  <button class="btn" id="add" type="button">+ Add a take</button>
+  <section id="result"></section>
+</main>
+<div class="bar2"><div class="in"><span class="dim grow" id="count" style="flex:1"></span><span class="err" id="err"></span><button class="btn primary" id="save">Save deck</button></div></div>
+<script src="/common.js"></script>
+<script>
+const { h, api, toast } = ST;
+const params = new URLSearchParams(location.search);
+const editToken = new URLSearchParams(location.hash.slice(1)).get("edit");
+let code = (params.get("deck") || "").toUpperCase();
+const list = document.getElementById("takes"), title = document.getElementById("title");
+const IDEAS = ["Our group chat is too active.", "Board game night beats a night out.", "The best vacation is staying home.", "Leftovers are better the next day."];
+
+function addTake(text = "") {
+  const ta = h("textarea", { class: "field", maxlength: 120, placeholder: "Type a hot take…", "aria-label": "Take" });
+  ta.value = text;
+  const n = h("span", { class: "dim" }, `${text.length}/120`);
+  ta.addEventListener("input", () => { n.textContent = `${ta.value.length}/120`; updateCount(); });
+  const row = h("div", { class: "take" }, h("div", {}, ta, h("div", { class: "meta" }, h("span"), n)),
+    h("button", { class: "x", type: "button", "aria-label": "Remove take", onclick: () => { row.remove(); updateCount(); } }, "×"));
+  list.append(row);
+  updateCount();
+  return ta;
+}
+function takes() { return [...list.querySelectorAll("textarea")].map((t) => t.value.trim()).filter(Boolean); }
+function updateCount() { const n = takes().length; document.getElementById("count").textContent = `${n} take${n === 1 ? "" : "s"}${n < 3 ? " · need at least 3" : ""}`; }
+document.getElementById("add").onclick = () => addTake().focus();
+document.getElementById("ideas").append(...IDEAS.map((t) => h("button", { class: "idea", type: "button", onclick: () => addTake(t) }, "+ " + t)));
+
+function showSaved(c, tok) {
+  const share = `${location.origin}/create?deck=${c}`;
+  const edit = `${share}#edit=${tok}`;
+  const field = (v) => h("input", { class: "field", readonly: true, value: v, onclick: (e) => e.target.select() });
+  const copyBtn = (v) => h("button", { class: "btn", type: "button", onclick: () => navigator.clipboard.writeText(v).then(() => toast("Copied")) }, "Copy");
+  document.getElementById("result").replaceChildren(h("div", { class: "saved" },
+    h("div", { class: "kicker" }, "Saved! Your deck code"), h("div", { class: "code" }, c),
+    h("p", { class: "muted", style: "margin:0" }, "On the TV or the web host, choose Add deck and type this code."),
+    h("label", { class: "bold" }, "Private edit link (keep this, it's the only way to edit)"), h("div", { class: "copy" }, field(edit), copyBtn(edit))));
+  document.getElementById("result").scrollIntoView({ behavior: "smooth" });
+}
+
+document.getElementById("save").onclick = async (e) => {
+  const err = document.getElementById("err"); err.textContent = ""; e.target.disabled = true;
+  try {
+    const body = { title: title.value, takes: takes() };
+    if (code && editToken) { await api("PUT", `/api/decks/${code}`, body, { "x-edit-token": editToken }); toast("Deck updated"); showSaved(code, editToken); }
+    else {
+      const r = await api("POST", "/api/decks", body);
+      code = r.code;
+      localStorage.setItem("st-deck-" + r.code, r.editToken);
+      history.replaceState(null, "", `/create?deck=${r.code}#edit=${r.editToken}`);
+      showSaved(r.code, r.editToken);
+    }
+  } catch (x) { err.textContent = x.message; }
+  e.target.disabled = false;
+};
+
+(async () => {
+  if (code) {
+    try {
+      const d = await api("GET", `/api/decks/${code}`, null, editToken ? { "x-edit-token": editToken } : {});
+      title.value = d.title; d.takes.forEach((t) => addTake(t));
+      if (!d.canEdit) {
+        document.getElementById("heading").textContent = `${d.title} (${code})`;
+        document.getElementById("save").textContent = "Save as my own copy";
+        code = "";
+      } else document.getElementById("heading").textContent = `Editing ${code}`;
+      return;
+    } catch (x) { toast(x.message); code = ""; }
+  }
+  for (let i = 0; i < 3; i++) addTake();
+})();
+</script>
+</body>
+</html>

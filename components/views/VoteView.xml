@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component name="VoteView" extends="Group">
+  <interface>
+    <field id="data" type="assocarray" onChange="onData"/>
+    <field id="action" type="assocarray"/>
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/common/Utils.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/views/VoteView.brs"/>
+</component>

@@ -1,0 +1,518 @@
+{
+ "version": 1,
+ "note": "crowd = editorial seed estimate of % who agree; blended with on-device votes at runtime",
+ "decks": [
+  {
+   "id": "classic",
+   "name": "Everyday Takes",
+   "desc": "Socks, mornings, small talk.",
+   "color": "0xFF5A36FF"
+  },
+  {
+   "id": "food",
+   "name": "Food Fights",
+   "desc": "Pizza crimes and breakfast heresy.",
+   "color": "0xFFD23FFF"
+  },
+  {
+   "id": "pop",
+   "name": "Pop Culture & Tech",
+   "desc": "Screens, sequels and spoilers.",
+   "color": "0x8B6CFFFF"
+  },
+  {
+   "id": "life",
+   "name": "Life & Work",
+   "desc": "Meetings, money and adulting.",
+   "color": "0x2ED3A6FF"
+  },
+  {
+   "id": "spicy",
+   "name": "Extra Spicy",
+   "desc": "Bolder takes for brave rooms.",
+   "color": "0xFF3D7FFF"
+  }
+ ],
+ "opinions": [
+  {
+   "id": "classic-01",
+   "deck": "classic",
+   "text": "Socks with sandals is a perfectly valid look.",
+   "crowd": 22
+  },
+  {
+   "id": "classic-02",
+   "deck": "classic",
+   "text": "Mornings are better than nights.",
+   "crowd": 41
+  },
+  {
+   "id": "classic-03",
+   "deck": "classic",
+   "text": "Cats are better pets than dogs.",
+   "crowd": 38
+  },
+  {
+   "id": "classic-04",
+   "deck": "classic",
+   "text": "It's fine to recline your seat on a plane.",
+   "crowd": 47
+  },
+  {
+   "id": "classic-05",
+   "deck": "classic",
+   "text": "Texting is better than calling. Always.",
+   "crowd": 72
+  },
+  {
+   "id": "classic-06",
+   "deck": "classic",
+   "text": "Board games are more fun than video games.",
+   "crowd": 44
+  },
+  {
+   "id": "classic-07",
+   "deck": "classic",
+   "text": "Summer is the most overrated season.",
+   "crowd": 33
+  },
+  {
+   "id": "classic-08",
+   "deck": "classic",
+   "text": "Making your bed every day is a waste of time.",
+   "crowd": 36
+  },
+  {
+   "id": "classic-09",
+   "deck": "classic",
+   "text": "Beach vacations are boring.",
+   "crowd": 28
+  },
+  {
+   "id": "classic-10",
+   "deck": "classic",
+   "text": "It's okay to leave a party without saying goodbye.",
+   "crowd": 63
+  },
+  {
+   "id": "classic-11",
+   "deck": "classic",
+   "text": "Rain is the best weather.",
+   "crowd": 39
+  },
+  {
+   "id": "classic-12",
+   "deck": "classic",
+   "text": "Being early is just as rude as being late.",
+   "crowd": 24
+  },
+  {
+   "id": "classic-13",
+   "deck": "classic",
+   "text": "Birthdays stop mattering after 25.",
+   "crowd": 31
+  },
+  {
+   "id": "classic-14",
+   "deck": "classic",
+   "text": "Cold showers beat hot showers.",
+   "crowd": 14
+  },
+  {
+   "id": "classic-15",
+   "deck": "classic",
+   "text": "Bowling is the best group outing.",
+   "crowd": 42
+  },
+  {
+   "id": "classic-16",
+   "deck": "classic",
+   "text": "Flip-flops are not real shoes.",
+   "crowd": 45
+  },
+  {
+   "id": "food-01",
+   "deck": "food",
+   "text": "Pineapple belongs on pizza.",
+   "crowd": 52
+  },
+  {
+   "id": "food-02",
+   "deck": "food",
+   "text": "Cereal is a soup.",
+   "crowd": 18
+  },
+  {
+   "id": "food-03",
+   "deck": "food",
+   "text": "Ketchup on eggs is elite.",
+   "crowd": 35
+  },
+  {
+   "id": "food-04",
+   "deck": "food",
+   "text": "Brunch is just an expensive breakfast.",
+   "crowd": 58
+  },
+  {
+   "id": "food-05",
+   "deck": "food",
+   "text": "A hot dog is a sandwich.",
+   "crowd": 27
+  },
+  {
+   "id": "food-06",
+   "deck": "food",
+   "text": "Coffee tastes bad and people just pretend.",
+   "crowd": 23
+  },
+  {
+   "id": "food-07",
+   "deck": "food",
+   "text": "Well-done is the best way to eat a steak.",
+   "crowd": 15
+  },
+  {
+   "id": "food-08",
+   "deck": "food",
+   "text": "Cilantro ruins every dish it touches.",
+   "crowd": 37
+  },
+  {
+   "id": "food-09",
+   "deck": "food",
+   "text": "Leftover pizza is better cold.",
+   "crowd": 54
+  },
+  {
+   "id": "food-10",
+   "deck": "food",
+   "text": "Breakfast for dinner beats dinner for dinner.",
+   "crowd": 66
+  },
+  {
+   "id": "food-11",
+   "deck": "food",
+   "text": "Raisins in cookies are a betrayal.",
+   "crowd": 61
+  },
+  {
+   "id": "food-12",
+   "deck": "food",
+   "text": "Candy corn is actually delicious.",
+   "crowd": 34
+  },
+  {
+   "id": "food-13",
+   "deck": "food",
+   "text": "Sushi is overrated.",
+   "crowd": 30
+  },
+  {
+   "id": "food-14",
+   "deck": "food",
+   "text": "Milk goes in the bowl before the cereal.",
+   "crowd": 12
+  },
+  {
+   "id": "food-15",
+   "deck": "food",
+   "text": "Tipping should be replaced with higher menu prices.",
+   "crowd": 57
+  },
+  {
+   "id": "food-16",
+   "deck": "food",
+   "text": "Fruit doesn't count as dessert.",
+   "crowd": 49
+  },
+  {
+   "id": "pop-01",
+   "deck": "pop",
+   "text": "The movie is often better than the book.",
+   "crowd": 46
+  },
+  {
+   "id": "pop-02",
+   "deck": "pop",
+   "text": "Reality TV is better than scripted TV.",
+   "crowd": 26
+  },
+  {
+   "id": "pop-03",
+   "deck": "pop",
+   "text": "Superhero movies have run their course.",
+   "crowd": 55
+  },
+  {
+   "id": "pop-04",
+   "deck": "pop",
+   "text": "Spoilers don't actually ruin anything.",
+   "crowd": 29
+  },
+  {
+   "id": "pop-05",
+   "deck": "pop",
+   "text": "Vinyl sounds no better than streaming.",
+   "crowd": 48
+  },
+  {
+   "id": "pop-06",
+   "deck": "pop",
+   "text": "Award shows should be cancelled.",
+   "crowd": 51
+  },
+  {
+   "id": "pop-07",
+   "deck": "pop",
+   "text": "Rewatching a show beats starting a new one.",
+   "crowd": 62
+  },
+  {
+   "id": "pop-08",
+   "deck": "pop",
+   "text": "Phones were better with physical keyboards.",
+   "crowd": 33
+  },
+  {
+   "id": "pop-09",
+   "deck": "pop",
+   "text": "Musicals are the best movie genre.",
+   "crowd": 25
+  },
+  {
+   "id": "pop-10",
+   "deck": "pop",
+   "text": "Smart homes are more annoying than helpful.",
+   "crowd": 44
+  },
+  {
+   "id": "pop-11",
+   "deck": "pop",
+   "text": "Group chats need a daily message limit.",
+   "crowd": 38
+  },
+  {
+   "id": "pop-12",
+   "deck": "pop",
+   "text": "Most sequels are better than the original.",
+   "crowd": 16
+  },
+  {
+   "id": "pop-13",
+   "deck": "pop",
+   "text": "Playing games on easy mode is the right way to play.",
+   "crowd": 40
+  },
+  {
+   "id": "pop-14",
+   "deck": "pop",
+   "text": "Dark mode is overrated.",
+   "crowd": 21
+  },
+  {
+   "id": "pop-15",
+   "deck": "pop",
+   "text": "Laugh tracks made sitcoms funnier.",
+   "crowd": 13
+  },
+  {
+   "id": "pop-16",
+   "deck": "pop",
+   "text": "Movie theaters should allow talking.",
+   "crowd": 11
+  },
+  {
+   "id": "life-01",
+   "deck": "life",
+   "text": "Working from home is less productive than the office.",
+   "crowd": 36
+  },
+  {
+   "id": "life-02",
+   "deck": "life",
+   "text": "Meetings should never run longer than 15 minutes.",
+   "crowd": 74
+  },
+  {
+   "id": "life-03",
+   "deck": "life",
+   "text": "A four-day work week would never work.",
+   "crowd": 27
+  },
+  {
+   "id": "life-04",
+   "deck": "life",
+   "text": "Gym memberships are a waste of money.",
+   "crowd": 41
+  },
+  {
+   "id": "life-05",
+   "deck": "life",
+   "text": "Renting is smarter than buying a home.",
+   "crowd": 45
+  },
+  {
+   "id": "life-06",
+   "deck": "life",
+   "text": "Saying 'per my last email' is totally fine.",
+   "crowd": 43
+  },
+  {
+   "id": "life-07",
+   "deck": "life",
+   "text": "You don't need a college degree to be successful.",
+   "crowd": 71
+  },
+  {
+   "id": "life-08",
+   "deck": "life",
+   "text": "Weddings should be small or skipped entirely.",
+   "crowd": 53
+  },
+  {
+   "id": "life-09",
+   "deck": "life",
+   "text": "Inbox zero is a myth.",
+   "crowd": 64
+  },
+  {
+   "id": "life-10",
+   "deck": "life",
+   "text": "Morning routines are mostly hype.",
+   "crowd": 48
+  },
+  {
+   "id": "life-11",
+   "deck": "life",
+   "text": "A daily nap is the sign of a great life.",
+   "crowd": 69
+  },
+  {
+   "id": "life-12",
+   "deck": "life",
+   "text": "Small talk is actually important.",
+   "crowd": 52
+  },
+  {
+   "id": "life-13",
+   "deck": "life",
+   "text": "Splitting the bill evenly is always fair.",
+   "crowd": 37
+  },
+  {
+   "id": "life-14",
+   "deck": "life",
+   "text": "Retiring early sounds boring.",
+   "crowd": 32
+  },
+  {
+   "id": "life-15",
+   "deck": "life",
+   "text": "Paper planners beat any app.",
+   "crowd": 42
+  },
+  {
+   "id": "life-16",
+   "deck": "life",
+   "text": "Voicemail should be retired forever.",
+   "crowd": 77
+  },
+  {
+   "id": "spicy-01",
+   "deck": "spicy",
+   "text": "Most people's pets are not as cute as they think.",
+   "crowd": 39
+  },
+  {
+   "id": "spicy-02",
+   "deck": "spicy",
+   "text": "All baby photos look basically the same.",
+   "crowd": 47
+  },
+  {
+   "id": "spicy-03",
+   "deck": "spicy",
+   "text": "Couples shouldn't have to share a bed.",
+   "crowd": 19
+  },
+  {
+   "id": "spicy-04",
+   "deck": "spicy",
+   "text": "Destination weddings are selfish.",
+   "crowd": 46
+  },
+  {
+   "id": "spicy-05",
+   "deck": "spicy",
+   "text": "It's okay to regift a gift.",
+   "crowd": 68
+  },
+  {
+   "id": "spicy-06",
+   "deck": "spicy",
+   "text": "Kids' menus should be banned.",
+   "crowd": 20
+  },
+  {
+   "id": "spicy-07",
+   "deck": "spicy",
+   "text": "Ghosting is kinder than an awkward goodbye.",
+   "crowd": 26
+  },
+  {
+   "id": "spicy-08",
+   "deck": "spicy",
+   "text": "Throwing away a book is fine.",
+   "crowd": 34
+  },
+  {
+   "id": "spicy-09",
+   "deck": "spicy",
+   "text": "Golf isn't a real sport.",
+   "crowd": 49
+  },
+  {
+   "id": "spicy-10",
+   "deck": "spicy",
+   "text": "Cruises are just floating malls.",
+   "crowd": 51
+  },
+  {
+   "id": "spicy-11",
+   "deck": "spicy",
+   "text": "Sharing a streaming password is fair game.",
+   "crowd": 63
+  },
+  {
+   "id": "spicy-12",
+   "deck": "spicy",
+   "text": "Parents should stop posting their kids online.",
+   "crowd": 58
+  },
+  {
+   "id": "spicy-13",
+   "deck": "spicy",
+   "text": "Matching couple outfits are cute.",
+   "crowd": 22
+  },
+  {
+   "id": "spicy-14",
+   "deck": "spicy",
+   "text": "Talking to your plants is weird.",
+   "crowd": 35
+  },
+  {
+   "id": "spicy-15",
+   "deck": "spicy",
+   "text": "Reading the last page of a book first is fine.",
+   "crowd": 18
+  },
+  {
+   "id": "spicy-16",
+   "deck": "spicy",
+   "text": "Gift cards are a lazy present.",
+   "crowd": 44
+  }
+ ]
+}

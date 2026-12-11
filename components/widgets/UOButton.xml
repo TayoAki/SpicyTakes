@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pill button with focus ring. Focus is driven by the parent view (isFocused). -->
+<component name="UOButton" extends="Group">
+  <interface>
+    <field id="text" type="string" value="" onChange="render"/>
+    <field id="style" type="string" value="ghost" onChange="render"/>
+    <field id="isFocused" type="boolean" value="false" onChange="render"/>
+    <field id="isEnabled" type="boolean" value="true" onChange="render"/>
+    <field id="btnWidth" type="float" value="520" onChange="render"/>
+    <field id="btnHeight" type="float" value="96" onChange="render"/>
+    <field id="fontSize" type="integer" value="0" onChange="render"/>
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/common/Utils.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/widgets/UOButton.brs"/>
+</component>

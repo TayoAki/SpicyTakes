@@ -1,0 +1,42 @@
+/* Spicy Takes web: shared styles for phone controller, browser host and deck creator.
+   Palette and fonts match the Roku channel (components/common/Utils.brs). */
+@font-face { font-family: "Archivo"; src: url(/fonts/ArchivoBlack-Regular.ttf); font-display: swap; }
+@font-face { font-family: "PopB"; src: url(/fonts/Poppins-Bold.ttf); font-display: swap; }
+@font-face { font-family: "PopM"; src: url(/fonts/Poppins-Medium.ttf); font-display: swap; }
+:root {
+  --bg: #240C20; --surface: #391D36; --surface2: #53304E; --primary: #FF7948; --agree: #82E0A9;
+  --disagree: #FF6690; --gold: #FFCC54; --violet: #BB95FF; --text: #FFF1D6; --muted: #E8CAD7; --dim: #C9AAC2; --ink: #250E23;
+  --r: 22px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: PopM, system-ui, sans-serif; }
+body.stage { background: var(--bg) url(/img/bg.jpg) center / cover fixed no-repeat; }
+h1, h2, h3, .display { font-family: Archivo, Impact, sans-serif; font-weight: 400; letter-spacing: .01em; margin: 0; }
+b, strong, .bold { font-family: PopB, system-ui, sans-serif; font-weight: 700; }
+button, input, textarea, select { font: inherit; color: inherit; }
+a { color: var(--gold); }
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+.dim { color: var(--dim); }
+.kicker { font-family: PopB; letter-spacing: .08em; text-transform: uppercase; font-size: 14px; color: var(--primary); }
+.card { background: var(--surface); border-radius: var(--r); padding: 22px; }
+.btn {
+  appearance: none; border: 0; border-radius: 999px; padding: 16px 26px; font-family: PopB; font-size: 18px;
+  background: var(--surface2); color: var(--text); cursor: pointer; transition: transform .08s, box-shadow .12s, opacity .12s;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; text-decoration: none;
+}
+.btn:active { transform: scale(.97); }
+.btn:focus-visible { outline: 4px solid var(--text); outline-offset: 4px; }
+.btn.primary { background: var(--primary); color: var(--ink); }
+.btn.gold { background: var(--gold); color: var(--ink); }
+.btn.block { width: 100%; }
+.btn[disabled] { opacity: .4; pointer-events: none; }
+.field { width: 100%; background: var(--surface2); border: 2px solid transparent; border-radius: 16px; padding: 16px 18px; font-size: 20px; outline: none; }
+.field:focus { border-color: var(--gold); }
+.err { color: var(--disagree); font-family: PopB; min-height: 1.4em; }
+.badge { width: 44px; height: 44px; border-radius: 50%; display: inline-grid; place-items: center; font-family: Archivo; color: var(--ink); flex: none; }
+.pill { display: inline-block; padding: 6px 14px; border-radius: 999px; font-family: PopB; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: var(--ink); padding: 12px 20px; border-radius: 999px; font-family: PopB; z-index: 50; }
+.bar { height: 14px; border-radius: 999px; background: var(--surface2); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--gold); transition: width .3s linear; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

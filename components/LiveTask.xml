@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Background connection to the Spicy Takes live server.
+     Creates a room, then long-polls its state; sends host actions on request. -->
+<component name="LiveTask" extends="Task">
+  <interface>
+    <field id="apiBase" type="string"/>
+    <field id="settings" type="assocarray"/>
+    <field id="command" type="assocarray"/>
+    <field id="roomState" type="assocarray"/>
+    <field id="problem" type="assocarray"/>
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/LiveTask.brs"/>
+</component>

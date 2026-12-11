@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Coloured avatar circle with initial, optional name underneath. -->
+<component name="PlayerChip" extends="Group">
+  <interface>
+    <field id="name" type="string" value="" onChange="render"/>
+    <field id="color" type="string" value="0xFF5A36FF" onChange="render"/>
+    <field id="size" type="float" value="120" onChange="render"/>
+    <field id="showName" type="boolean" value="true" onChange="render"/>
+    <field id="nameColor" type="string" value="0xFFFFFFFF" onChange="render"/>
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/common/Utils.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/widgets/PlayerChip.brs"/>
+</component>

@@ -1,0 +1,107 @@
+' FINAL RESULTS: party = podium + awards; solo = unpopularity score + title
+sub init()
+    m.t = UO_Theme()
+    m.idx = 0
+    m.buttons = []
+end sub
+
+sub onData()
+    d = m.top.data
+    confetti()
+    if d.mode = "solo" then buildSolo(d) else buildParty(d)
+    m.buttons.push(UO_Button(m.top, "Play again", 610, 940, 340, 92, "primary"))
+    m.buttons.push(UO_Button(m.top, "Home", 970, 940, 340, 92, "ghost"))
+    updateFocus()
+end sub
+
+sub confetti()
+    colors = [m.t.primary, m.t.agree, m.t.gold, m.t.violet, m.t.disagree]
+    for i = 0 to 40
+        ' keep confetti in the side margins so it never crosses the headline
+        cx = Rnd(420) + 40
+        if i mod 2 = 1 then cx = Rnd(420) + 1440
+        r = UO_Rect(m.top, cx, Rnd(560) + 20, 14, 28, colors[i mod 5])
+        r.rotation = Rnd(314) / 100.0
+        r.opacity = 0.75
+    end for
+end sub
+
+sub buildParty(d as Object)
+    rows = d.rows
+    UO_Label(m.top, "GAME OVER", 30, m.t.primary, 0, 60, 1920, 0, "center", "bold")
+    winner = rows[0]
+    headline = winner.name + " is the most unpopular!"
+    if d.headline <> invalid then headline = d.headline
+    UO_Label(m.top, headline, 64, m.t.text, 0, 104, 1920, 0, "center", "display")
+    ' podium order: 2nd, 1st, 3rd
+    slots = [{ rank: 2, x: 570, h: 180 }, { rank: 1, x: 840, h: 250 }, { rank: 3, x: 1110, h: 130 }]
+    baseY = 650
+    for each s in slots
+        if s.rank <= rows.count()
+            r = rows[s.rank - 1]
+            g = m.top.createChild("Group")
+            g.id = "pod" + s.rank.ToStr()
+            colColor = m.t.surface2
+            if s.rank = 1 then colColor = m.t.gold
+            UO_Panel(g, 0, 0, 250, s.h, colColor, "pkg:/images/rr16.9.png")
+            if s.rank = 1 then UO_Icon(g, "pkg:/images/trophy.png", 80, 152, 90, 90, "0xFFFFFFFF")
+            fg = m.t.text
+            if s.rank = 1 then fg = m.t.ink
+            UO_Label(g, s.rank.ToStr(), 64, fg, 0, 16, 250, 0, "center", "display")
+            UO_Label(g, UO_Num(r.score) + " pts", 30, fg, 0, 104, 250, 0, "center", "bold")
+            UO_Chip(m.top, r.name, r.color, s.x + 65, baseY - s.h - 180, 120, true)
+            UO_Enter(m.top, g.id, baseY, baseY - s.h, s.x, (3 - s.rank) * 0.15)
+        end if
+    end for
+    ' awards
+    awards = d.awards
+    cw = 500
+    if awards.count() > 3 then cw = 390
+    x0 = 960 - (awards.count() * (cw + 20) - 20) / 2
+    for i = 0 to awards.count() - 1
+        a = awards[i]
+        x = x0 + i * (cw + 20)
+        UO_Panel(m.top, x, 680, cw, 220, m.t.surface)
+        UO_Label(m.top, UCase(a.title), 24, m.t.gold, x + 36, 710, cw - 60, 0, "left", "bold")
+        UO_Chip(m.top, a.name, a.color, x + 36, 762, 72, false)
+        UO_Label(m.top, a.name, 34, m.t.text, x + 126, 760, cw - 150, 0, "left", "bold")
+        dl = UO_Label(m.top, a.detail, 24, m.t.muted, x + 126, 806, cw - 150, 70, "left", "medium")
+        dl.wrap = true
+    end for
+end sub
+
+sub buildSolo(d as Object)
+    UO_Label(m.top, "YOUR UNPOPULARITY SCORE", 30, m.t.primary, 0, 110, 1920, 0, "center", "bold")
+    big = m.top.createChild("Group")
+    big.id = "bigPct"
+    UO_Label(big, d.pct.ToStr() + "%", 220, m.t.text, 0, 0, 1920, 0, "center", "display")
+    UO_Enter(m.top, "bigPct", 200, 160, 0, 0)
+    UO_Label(m.top, d.unpop.ToStr() + " of your " + d.takeCount.ToStr() + " takes went against the crowd.", 34, m.t.muted, 0, 470, 1920, 0, "center", "medium")
+    UO_Panel(m.top, 560, 560, 800, 300, m.t.surface)
+    UO_Icon(m.top, "pkg:/images/trophy.png", 1298, 511, 128, 128, "0xFFFFFFFF")
+    UO_Label(m.top, "YOU ARE A", 26, m.t.gold, 560, 600, 800, 0, "center", "bold")
+    UO_Label(m.top, d.title, 60, m.t.text, 560, 650, 800, 0, "center", "display")
+    desc = UO_Label(m.top, d.desc, 30, m.t.muted, 620, 745, 680, 110, "center", "medium")
+    desc.wrap = true
+end sub
+
+sub updateFocus()
+    for i = 0 to m.buttons.count() - 1
+        m.buttons[i].isFocused = (i = m.idx)
+    end for
+end sub
+
+function onKeyEvent(key as String, press as Boolean) as Boolean
+    if not press then return false
+    if key = "left"
+        m.idx = 0
+    else if key = "right"
+        m.idx = 1
+    else if key = "OK"
+        if m.idx = 0 then UO_Emit(m.top, { type: "again" }) else UO_Emit(m.top, { type: "home" })
+    else
+        return false
+    end if
+    updateFocus()
+    return true
+end function

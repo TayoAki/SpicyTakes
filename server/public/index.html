@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#240C20">
+<title>Spicy Takes · Join a game</title>
+<link rel="stylesheet" href="/app.css">
+<style>
+  body { min-height: 100dvh; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 18px 28px; min-height: 100dvh; display: flex; flex-direction: column; gap: 16px; }
+  .brand { width: 240px; max-width: 70%; margin: 8px auto 0; display: block; }
+  .code { text-transform: uppercase; letter-spacing: .4em; text-align: center; font-family: Archivo; font-size: 34px; }
+  .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .sw { aspect-ratio: 1; border-radius: 50%; border: 4px solid transparent; cursor: pointer; }
+  .sw[aria-pressed="true"] { border-color: var(--text); transform: scale(1.08); }
+  .links { margin-top: auto; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .links a { font-family: PopB; color: var(--muted); text-decoration: none; padding: 10px; }
+  /* controller */
+  .top { display: flex; align-items: center; gap: 12px; }
+  .top .name { font-family: PopB; font-size: 18px; flex: 1; }
+  .top .score { font-family: Archivo; font-size: 20px; color: var(--gold); }
+  .take { font-family: PopB; font-size: 24px; line-height: 1.3; }
+  .vote { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .vbtn { border: 0; border-radius: 26px; padding: 18px 8px 14px; min-height: 150px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+          font-family: Archivo; font-size: 22px; color: var(--ink); cursor: pointer; transition: transform .1s, opacity .15s, box-shadow .15s; }
+  .vbtn img { width: 84px; height: 84px; }
+  .vbtn.dis { background: var(--disagree); } .vbtn.agr { background: var(--agree); }
+  .vote.chosen .vbtn:not(.on) { opacity: .35; transform: scale(.96); }
+  .vbtn.on { box-shadow: 0 0 0 5px var(--text); }
+  .pct { font-family: Archivo; font-size: 72px; text-align: center; color: var(--gold); line-height: 1; }
+  input[type=range] { width: 100%; height: 44px; accent-color: var(--gold); }
+  .scale { display: flex; justify-content: space-between; font-family: PopB; color: var(--dim); font-size: 14px; }
+  .center { text-align: center; }
+  .sticker { width: 150px; height: 150px; display: block; margin: 8px auto; }
+  .big { font-family: Archivo; font-size: 56px; color: var(--gold); text-align: center; line-height: 1.05; }
+  .timer .bar > i { background: var(--primary); }
+  textarea.field { min-height: 110px; resize: none; line-height: 1.35; }
+  .mine li { margin: 6px 0; }
+</style>
+</head>
+<body class="stage">
+<main class="wrap" id="app" aria-live="polite"></main>
+<script src="/common.js"></script>
+<script>
+const { h, api, connect, toast, fmt, badge, countdown, COLORS } = ST;
+const app = document.getElementById("app");
+const params = new URLSearchParams(location.search);
+const saved = JSON.parse(localStorage.getItem("st-player") || "null");
+let conn = null, state = null, offset = 0, draft = { vote: null, predict: 50 }, draftRound = -1;
+
+function screen(...kids) { app.replaceChildren(...kids); }
+
+// ---------- join ----------
+function joinScreen(prefill, err) {
+  let color = Math.floor(Math.random() * COLORS.length);
+  const code = h("input", { class: "field code", maxlength: 4, autocomplete: "off", autocapitalize: "characters", placeholder: "CODE", "aria-label": "Game code", value: prefill || "" });
+  const name = h("input", { class: "field", maxlength: 12, placeholder: "Your name", "aria-label": "Your name", autocomplete: "nickname" });
+  const swatches = h("div", { class: "swatches", role: "radiogroup", "aria-label": "Pick your color" },
+    COLORS.map((c, i) => h("button", { class: "sw", type: "button", style: `background:${c}`, "aria-label": `Color ${i + 1}`, "aria-pressed": i === color,
+      onclick: (e) => { color = i; swatches.querySelectorAll(".sw").forEach((b, j) => b.setAttribute("aria-pressed", j === i)); } })));
+  const error = h("div", { class: "err" }, err || "");
+  const go = h("button", { class: "btn primary block", type: "submit" }, "Join game");
+  const form = h("form", { class: "card", style: "display:grid;gap:14px",
+    onsubmit: async (e) => {
+      e.preventDefault(); error.textContent = ""; go.disabled = true;
+      try {
+        const c = code.value.trim().toUpperCase();
+        const r = await api("POST", `/api/rooms/${c}/join`, { name: name.value, colorIndex: color });
+        localStorage.setItem("st-player", JSON.stringify({ code: c, token: r.token, id: r.playerId }));
+        history.replaceState(null, "", `/?room=${c}`);
+        play(c, r.token);
+      } catch (x) { error.textContent = x.message; go.disabled = false; }
+    } },
+    h("div", { class: "kicker" }, "Join a game"),
+    h("label", { class: "muted" }, "Game code from the TV"), code,
+    h("label", { class: "muted" }, "Your name"), name,
+    h("label", { class: "muted" }, "Your color"), swatches,
+    error, go);
+  screen(
+    h("img", { class: "brand", src: "/img/brand.png", alt: "Spicy Takes" }),
+    form,
+    h("nav", { class: "links" }, h("a", { href: "/host" }, "Host on this screen"), h("a", { href: "/create" }, "Make a deck")));
+  (prefill ? name : code).focus();
+}
+
+// ---------- controller ----------
+function play(code, token) {
+  conn && conn.close();
+  let lastKey = "";
+  conn = connect(code, token, (s, off) => {
+    state = s; offset = off;
+    // Only redraw when something this phone shows has changed, so typing and the slider aren't interrupted.
+    const key = [s.phase, s.round, !!s.myAnswer, (s.myTakes || []).length, s.you.score, s.you.rank,
+      s.phase === "lobby" ? s.playerCount : "", s.result ? s.result.verdict : ""].join("|");
+    if (key !== lastKey) { lastKey = key; render(); }
+  }, (msg) => {
+    localStorage.removeItem("st-player");
+    joinScreen(code, msg === "Not in this room." ? "You were removed from that game. Join again?" : "That game has ended.");
+  });
+}
+
+function header() {
+  const y = state.you;
+  return h("div", { class: "top" }, badge(y.name, y.color), h("span", { class: "name" }, y.name),
+    h("span", { class: "score", "aria-label": "Your score" }, fmt(y.score)));
+}
+function timerBar() {
+  const bar = h("i", { style: "width:100%" });
+  const wrap = h("div", { class: "timer" }, h("div", { class: "bar", role: "progressbar", "aria-label": "Time left" }, bar));
+  const total = state.phase === "question" ? (state.endsAt - state.serverNow) : (state.endsAt - state.serverNow);
+  wrap._onTick = (left) => { bar.style.width = (100 * left / Math.max(1, total)) + "%"; };
+  countdown(wrap, state.endsAt, offset, total);
+  return wrap;
+}
+
+function render() {
+  const s = state;
+  if (s.phase === "closed") return joinScreen("", "The host ended the game.");
+  if (s.phase === "lobby") {
+    return screen(header(), h("div", { class: "card center" },
+      h("img", { class: "sticker", src: "/img/mic.png", alt: "" }),
+      h("h2", {}, "You're in!"), h("p", { class: "muted" }, "Look for your name on the big screen. The game starts when the host is ready."),
+      h("p", { class: "dim" }, `${s.playerCount} player${s.playerCount === 1 ? "" : "s"} in the room`)));
+  }
+  if (s.phase === "write") return renderWrite();
+  if (s.phase === "question") return renderQuestion();
+  if (s.phase === "reveal" || s.phase === "leaderboard") return renderResult();
+  if (s.phase === "podium") return renderPodium();
+}
+
+function renderWrite() {
+  const s = state;
+  const left = s.writeCount - s.myTakes.length;
+  const list = h("ol", { class: "mine muted" }, s.myTakes.map((t) => h("li", {}, t)));
+  if (left <= 0) {
+    return screen(header(), timerBar(), h("div", { class: "card center" },
+      h("img", { class: "sticker", src: "/img/secret_ballot.png", alt: "" }), h("h2", {}, "Takes sealed!"),
+      h("p", { class: "muted" }, "Nobody will know they're yours. Watch the TV."), list));
+  }
+  const ta = h("textarea", { class: "field", maxlength: 120, placeholder: "Pineapple belongs on everything.", "aria-label": "Your take" });
+  const count = h("span", { class: "dim" }, "0/120");
+  ta.addEventListener("input", () => (count.textContent = `${ta.value.length}/120`));
+  const err = h("div", { class: "err" });
+  const send = h("button", { class: "btn primary block" }, left > 1 ? `Submit (${left} left)` : "Submit");
+  send.onclick = async () => {
+    send.disabled = true;
+    const r = await conn.act({ type: "write", text: ta.value });
+    if (r.error) { err.textContent = r.error; send.disabled = false; }
+  };
+  screen(header(), timerBar(), h("div", { class: "card", style: "display:grid;gap:12px" },
+    h("div", { class: "kicker" }, "Write a hot take"), h("p", { class: "muted", style: "margin:0" }, "The room votes on it. Your name stays secret."),
+    ta, h("div", { style: "display:flex;justify-content:space-between" }, err, count), send, list));
+  ta.focus();
+}
+
+function renderQuestion() {
+  const s = state;
+  if (draftRound !== s.round) { draft = { vote: null, predict: 50 }; draftRound = s.round; }
+  if (s.myAnswer) {
+    return screen(header(), timerBar(), h("div", { class: "card center" },
+      h("img", { class: "sticker", src: "/img/secret_ballot.png", alt: "" }), h("h2", {}, "Locked in"),
+      h("p", { class: "muted" }, `You said ${s.myAnswer.vote.toUpperCase()} and guessed ${s.myAnswer.predict}% agree.`),
+      h("p", { class: "dim" }, "Waiting for everyone else…")));
+  }
+  const vote = h("div", { class: "vote" + (draft.vote ? " chosen" : ""), role: "radiogroup", "aria-label": "Your opinion" },
+    h("button", { class: "vbtn dis" + (draft.vote === "disagree" ? " on" : ""), "aria-pressed": draft.vote === "disagree", onclick: () => { draft.vote = "disagree"; renderQuestion(); } },
+      h("img", { src: "/img/vote_disagree.png", alt: "" }), "DISAGREE"),
+    h("button", { class: "vbtn agr" + (draft.vote === "agree" ? " on" : ""), "aria-pressed": draft.vote === "agree", onclick: () => { draft.vote = "agree"; renderQuestion(); } },
+      h("img", { src: "/img/vote_agree.png", alt: "" }), "AGREE"));
+  const pct = h("div", { class: "pct" }, `${draft.predict}%`);
+  const slider = h("input", { type: "range", min: 0, max: 100, step: 5, value: draft.predict, "aria-label": "What percent of the room agrees?" });
+  slider.oninput = () => { draft.predict = Number(slider.value); pct.textContent = `${draft.predict}%`; };
+  const err = h("div", { class: "err" });
+  const lock = h("button", { class: "btn primary block", disabled: !draft.vote }, "Lock it in");
+  lock.onclick = async () => {
+    lock.disabled = true;
+    const r = await conn.act({ type: "answer", vote: draft.vote, predict: draft.predict });
+    if (r.error) { err.textContent = r.error; lock.disabled = false; }
+  };
+  screen(header(), timerBar(),
+    h("div", { class: "card" }, h("div", { class: "kicker" }, `Take ${s.round} of ${s.total}`), h("p", { class: "take" }, `“${s.take.text}”`)),
+    h("div", {}, h("div", { class: "kicker", style: "margin:4px 0 10px" }, "1 · What do you really think?"), vote),
+    h("div", { class: "card" + (draft.vote ? "" : " dim"), style: "display:grid;gap:8px" },
+      h("div", { class: "kicker" }, "2 · Read the room: what % agrees?"), pct, slider,
+      h("div", { class: "scale" }, h("span", {}, "Nobody"), h("span", {}, "Half"), h("span", {}, "Everyone"))),
+    err, lock);
+}
+
+function renderResult() {
+  const s = state, r = s.result, m = r && r.mine;
+  const lines = [];
+  if (!m || !m.vote) lines.push(h("h2", {}, "Too slow!"), h("p", { class: "muted" }, "No answer this round."));
+  else {
+    lines.push(h("div", { class: "big" }, `+${fmt(m.points)}`));
+    lines.push(h("p", { class: "muted" }, `The room: ${r.actualPct}% agree. You guessed ${m.predict}% (${m.error === 0 ? "perfect read!" : m.error + " off"}).`));
+    if (m.minority) lines.push(h("p", { class: "bold", style: "color:var(--disagree)" }, "Your take was UNPOPULAR. Respect."));
+  }
+  screen(header(), h("div", { class: "card center", style: "display:grid;gap:6px" },
+    h("div", { class: "kicker" }, r ? r.verdict : "Results"), ...lines,
+    h("p", { class: "bold" }, `You're #${s.you.rank} of ${s.playerCount}`)),
+    h("p", { class: "center dim" }, "Eyes on the big screen"));
+}
+
+function renderPodium() {
+  const s = state;
+  const aw = (s.awards || []).filter((a) => a.name === s.you.name);
+  screen(header(), h("div", { class: "card center", style: "display:grid;gap:8px" },
+    h("img", { class: "sticker", src: "/img/trophy.png", alt: "" }),
+    h("div", { class: "kicker" }, "Game over"), h("div", { class: "big" }, `#${s.you.rank}`),
+    h("p", { class: "muted" }, `${fmt(s.you.score)} points`),
+    aw.map((a) => h("p", { class: "bold", style: "color:var(--gold)" }, `${a.title}: ${a.detail}`))),
+    h("p", { class: "center dim" }, "The host can start another round from the TV."));
+}
+
+// ---------- boot ----------
+const roomParam = (params.get("room") || "").toUpperCase();
+if (saved && (!roomParam || roomParam === saved.code)) play(saved.code, saved.token);
+else joinScreen(roomParam);
+</script>
+</body>
+</html>

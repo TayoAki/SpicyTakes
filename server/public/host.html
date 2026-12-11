@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spicy Takes · Host</title>
+<link rel="stylesheet" href="/app.css">
+<style>
+  html, body { height: 100%; overflow: hidden; background: #000; }
+  /* Fixed 1920x1080 stage, scaled to fit the window (same coordinates as the Roku channel). */
+  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0;
+           background: var(--bg) url(/img/bg.jpg) center/cover; overflow: hidden; }
+  .scr { position: absolute; inset: 0; padding: 70px 150px; display: flex; flex-direction: column; gap: 28px; }
+  .row { display: flex; gap: 28px; align-items: center; }
+  .grow { flex: 1; }
+  .title { font-size: 72px; }
+  .kicker { font-size: 26px; }
+  .btn { font-size: 30px; padding: 20px 40px; min-height: 92px; }
+  .card { border-radius: 32px; padding: 36px; }
+  /* lobby */
+  .join { display: grid; grid-template-columns: 330px 1fr; gap: 40px; }
+  .qr { width: 330px; height: 330px; border-radius: 28px; background: var(--text); padding: 14px; }
+  .code { font-family: Archivo; font-size: 120px; letter-spacing: .08em; line-height: 1; color: var(--gold); }
+  .url { font-family: PopB; font-size: 40px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 18px; align-content: flex-start; }
+  .chip { display: flex; align-items: center; gap: 14px; background: var(--surface); border-radius: 999px; padding: 10px 26px 10px 10px;
+          font-family: PopB; font-size: 30px; border: 0; color: var(--text); cursor: pointer; animation: pop .35s ease-out; }
+  .chip.off { opacity: .4; } .chip.done { box-shadow: 0 0 0 4px var(--agree); }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+  .opts { display: grid; gap: 14px; font-size: 26px; padding: 26px 30px; }
+  .opts .row { gap: 14px; flex-wrap: wrap; }
+  .tog { border: 3px solid var(--surface2); background: transparent; border-radius: 999px; padding: 10px 22px; font-family: PopB; font-size: 24px; cursor: pointer; color: var(--muted); }
+  .tog[aria-pressed="true"] { background: var(--text); color: var(--ink); border-color: var(--text); }
+  select.field, input.field { font-size: 24px; padding: 10px 16px; width: auto; }
+  /* question */
+  .take { font-family: PopB; font-size: 80px; line-height: 1.2; text-align: center; }
+  .ring { width: 190px; height: 190px; border-radius: 50%; display: grid; place-items: center; font-family: Archivo; font-size: 80px;
+          background: conic-gradient(var(--primary) var(--p, 100%), var(--surface2) 0); position: relative; }
+  .ring::before { content: ""; position: absolute; inset: 16px; border-radius: 50%; background: var(--bg); }
+  .ring span { position: relative; }
+  /* reveal */
+  .split { height: 90px; border-radius: 22px; overflow: hidden; display: flex; background: var(--surface2); position: relative; }
+  .split .d { background: var(--disagree); width: 0; transition: width 1s cubic-bezier(.2,.8,.2,1) .3s; }
+  .split .a { background: var(--agree); width: 0; margin-left: auto; transition: width 1s cubic-bezier(.2,.8,.2,1) .3s; }
+  .marker { position: absolute; top: -18px; bottom: -18px; width: 6px; background: var(--gold); border-radius: 3px; transition: left 1s .3s; }
+  .verdict { font-family: Archivo; font-size: 96px; color: var(--gold); text-align: center; animation: slam .5s 1.2s both cubic-bezier(.2,1.6,.4,1); }
+  @keyframes slam { from { transform: scale(2.2) rotate(-6deg); opacity: 0; } }
+  table { border-collapse: collapse; width: 100%; font-size: 30px; }
+  td { padding: 10px 14px; } tr + tr td { border-top: 2px solid var(--surface2); }
+  .num { text-align: right; font-family: Archivo; }
+  .lb .r { display: grid; grid-template-columns: 80px 70px 1fr 160px 200px; align-items: center; gap: 16px; background: var(--surface);
+           border-radius: 18px; padding: 12px 24px; font-size: 36px; font-family: PopB; animation: rise .4s both; }
+  .lb .r.first { box-shadow: 0 0 0 4px var(--gold); }
+  @keyframes rise { from { transform: translateY(30px); opacity: 0; } }
+  .podium { display: flex; align-items: flex-end; justify-content: center; gap: 24px; height: 470px; }
+  .step { width: 280px; border-radius: 22px 22px 0 0; background: var(--surface2); text-align: center; padding-top: 18px; font-family: Archivo; font-size: 64px; animation: rise .6s both; }
+  .step.p1 { background: var(--gold); color: var(--ink); }
+  .who { display: flex; flex-direction: column; align-items: center; gap: 8px; font-family: PopB; font-size: 32px; margin-bottom: 14px; }
+  .awards { display: flex; gap: 24px; justify-content: center; }
+  .award { width: 400px; }
+  .hint { position: absolute; right: 40px; bottom: 26px; font-size: 22px; color: var(--dim); }
+</style>
+</head>
+<body>
+<div id="stage"><div id="scr" class="scr"></div><div class="hint" id="hint"></div></div>
+<script src="/common.js"></script>
+<script>
+const { h, api, connect, toast, fmt, badge, countdown } = ST;
+const stage = document.getElementById("stage"), scr = document.getElementById("scr");
+function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `scale(${s}) translate(-50%,-50%)`; stage.style.left = "50%"; stage.style.top = "50%";
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`; stage.style.transformOrigin = "center"; }
+addEventListener("resize", fit); fit();
+
+let conn, state, offset = 0, room, decks = [], lastKey = "";
+const show = (...k) => scr.replaceChildren(...k);
+const primary = (label, fn, extra = {}) => h("button", { class: "btn primary", onclick: fn, ...extra }, label);
+async function act(a) { const r = await conn.act(a); if (r.error) toast(r.error); return r; }
+function next() { if (state && ["question", "write", "reveal", "leaderboard"].includes(state.phase)) act({ type: "next" }); }
+addEventListener("keydown", (e) => {
+  if (e.target.matches("input,select,textarea")) return;
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault();
+    if (state.phase === "lobby") act({ type: "start" }); else if (state.phase === "podium") act({ type: "again" }); else next(); }
+});
+
+async function boot() {
+  decks = (await api("GET", "/api/decks")).decks;
+  room = JSON.parse(sessionStorage.getItem("st-host") || "null");
+  if (room) { try { await api("GET", `/api/rooms/${room.code}`); } catch { room = null; } }
+  if (!room) {
+    const r = await api("POST", "/api/rooms", { hostType: "web", settings: JSON.parse(localStorage.getItem("st-host-settings") || "{}") });
+    room = { code: r.code, token: r.hostToken };
+    sessionStorage.setItem("st-host", JSON.stringify(room));
+  }
+  conn = connect(room.code, room.token, (s, off) => { state = s; offset = off; draw(); }, () => { sessionStorage.removeItem("st-host"); location.reload(); });
+}
+
+function draw() {
+  const s = state;
+  // keep lobby inputs stable: redraw lobby only when players/settings change
+  const key = s.phase === "question" ? `q${s.round}` : s.phase === "write" ? "w" : s.phase === "lobby" ? "l" + JSON.stringify([s.players, s.settings, s.customDecks]) : s.phase + s.round;
+  if (key === lastKey && s.phase !== "question" && s.phase !== "write") return;
+  const fresh = key !== lastKey; lastKey = key;
+  document.getElementById("hint").textContent = { lobby: "Enter: start", question: "Enter: end voting", write: "Enter: start playing", reveal: "Enter: leaderboard", leaderboard: "Enter: next take", podium: "Enter: play again" }[s.phase] || "";
+  if (s.phase === "lobby") return lobby();
+  if (s.phase === "write") return fresh ? writeScreen() : updateProgress();
+  if (s.phase === "question") return fresh ? question() : updateProgress();
+  if (s.phase === "reveal") return reveal();
+  if (s.phase === "leaderboard") return leaderboard();
+  if (s.phase === "podium") return podium();
+  if (s.phase === "closed") { sessionStorage.removeItem("st-host"); location.reload(); }
+}
+
+function chips(withStatus) {
+  return h("div", { class: "chips", id: "chips" }, state.players.map((p) =>
+    h("button", { class: "chip" + (p.connected ? "" : " off") + (withStatus && (p.answered || (p.written > 0)) ? " done" : ""),
+      title: state.phase === "lobby" ? `Remove ${p.name}` : p.name,
+      onclick: () => { if (state.phase === "lobby" && confirm(`Remove ${p.name} from the game?`)) act({ type: "kick", playerId: p.id }); } },
+      badge(p.name, p.color, 56), p.name)));
+}
+
+function lobby() {
+  const s = state, st = s.settings;
+  localStorage.setItem("st-host-settings", JSON.stringify({ rounds: st.rounds, timer: st.timer, decks: st.decks, writeRound: st.writeRound }));
+  const deckToggles = decks.map((d) => h("button", { class: "tog", "aria-pressed": st.decks.includes(d.id), style: st.decks.includes(d.id) ? `background:${d.color};border-color:${d.color};color:var(--ink)` : "",
+    onclick: () => act({ type: "settings", settings: { decks: st.decks.includes(d.id) ? st.decks.filter((x) => x !== d.id) : [...st.decks, d.id] } }) }, d.name));
+  const custom = s.customDecks.map((d) => h("button", { class: "tog", "aria-pressed": "true", title: "Remove", onclick: () => act({ type: "removeDeck", code: d.code }) }, `${d.title} (${d.takes}) ✕`));
+  const codeIn = h("input", { class: "field", placeholder: "Deck code", maxlength: 6, size: 9, style: "text-transform:uppercase" });
+  const sel = (label, val, opts, key) => h("label", { class: "row" }, h("span", { class: "muted" }, label),
+    h("select", { class: "field", onchange: (e) => act({ type: "settings", settings: { [key]: Number(e.target.value) } }) },
+      opts.map((o) => h("option", { value: o, selected: o === val }, key === "timer" ? `${o}s` : o))));
+  show(
+    h("div", { class: "join" },
+      h("img", { class: "qr", src: s.qrUrl, alt: "QR code to join" }),
+      h("div", { style: "display:flex;flex-direction:column;justify-content:center;gap:10px" },
+        h("img", { src: "/img/brand.png", alt: "Spicy Takes", style: "width:260px" }),
+        h("div", { class: "kicker" }, "Join on your phone"),
+        h("div", { class: "url" }, s.joinHost),
+        h("div", { class: "row" }, h("span", { class: "muted", style: "font-size:30px" }, "Game code"), h("span", { class: "code" }, s.code)))),
+    h("div", { class: "row", style: "align-items:flex-start;gap:36px" },
+      h("div", { class: "grow" }, h("div", { class: "kicker", style: "margin-bottom:14px" }, `${s.players.length} player${s.players.length === 1 ? "" : "s"} · click a name to remove`), chips(false)),
+      h("div", { class: "card opts", style: "width:760px" },
+        h("div", { class: "row" }, ...deckToggles, ...custom),
+        h("div", { class: "row" }, codeIn, h("button", { class: "tog", onclick: async () => { const r = await act({ type: "addDeck", code: codeIn.value }); if (r.ok) toast(`Added “${r.title}”`); } }, "Add deck")),
+        h("div", { class: "row" }, sel("Takes", st.rounds, [5, 8, 10, 12, 15], "rounds"), sel("Timer", st.timer, [15, 20, 30, 45, 60], "timer"),
+          h("button", { class: "tog", "aria-pressed": st.writeRound, onclick: () => act({ type: "settings", settings: { writeRound: !st.writeRound } }) }, "Players write takes")),
+        primary(s.players.length < 2 ? "Waiting for players…" : "Start game", () => act({ type: "start" }), { disabled: s.players.length < 2 }))));
+}
+
+function writeScreen() {
+  const s = state;
+  show(h("div", { class: "row" }, h("div", { class: "grow" }, h("div", { class: "kicker" }, "Writing round"),
+      h("h1", { class: "title" }, "Write your hottest takes")), h("div", { class: "ring", id: "ring" }, h("span", { id: "secs" }, ""))),
+    h("p", { class: "muted", style: "font-size:40px;margin:0" }, `On your phone, write ${s.settings.writeCount} take${s.settings.writeCount > 1 ? "s" : ""}. They go into the game anonymously.`),
+    h("div", { class: "url", id: "progress" }, ""), chips(true),
+    h("div", { style: "margin-top:auto" }, primary("Start playing", next)));
+  startRing(); updateProgress();
+}
+function question() {
+  const s = state;
+  show(h("div", { class: "row" }, h("div", { class: "kicker grow" }, `Take ${s.round} of ${s.total}`),
+      h("span", { class: "pill", style: `background:${s.take.deckColor};font-size:22px` }, s.take.fromRoom ? "Written in this room" : s.take.deckName)),
+    h("div", { class: "card", style: "flex:1;display:grid;place-items:center;position:relative" },
+      h("img", { src: "/img/mic.png", alt: "", style: "position:absolute;right:30px;top:20px;width:130px" }),
+      h("div", { class: "take" }, `“${s.take.text}”`)),
+    h("div", { class: "row" }, h("div", { class: "ring", id: "ring" }, h("span", { id: "secs" }, "")),
+      h("div", { class: "grow" }, h("div", { class: "url", id: "progress" }, ""), h("div", { style: "margin-top:14px" }, chips(true))),
+      primary("End voting", next)));
+  startRing(); updateProgress();
+}
+function startRing() {
+  const ring = document.getElementById("ring"), secs = document.getElementById("secs");
+  const total = state.endsAt - state.serverNow;
+  ring._onTick = (left) => { ring.style.setProperty("--p", (100 * left / total) + "%"); secs.textContent = Math.ceil(left / 1000); };
+  countdown(ring, state.endsAt, offset, total);
+}
+function updateProgress() {
+  const s = state, el = document.getElementById("progress");
+  if (!el) return;
+  el.textContent = s.phase === "question" ? `${s.answeredCount} of ${s.players.length} locked in` : `${s.writtenCount} of ${s.writeTarget} takes written`;
+  document.getElementById("chips").replaceWith(chips(true));
+}
+
+function reveal() {
+  const s = state, r = s.results;
+  const agreeW = r.voters ? (100 * r.agree / r.voters) : 0;
+  const bar = h("div", { class: "split" }, h("i", { class: "d" }), h("i", { class: "a" }));
+  if (r.avgPredict !== null) bar.append(h("i", { class: "marker", style: "left:0", title: "Room's average guess" }));
+  const rows = r.perPlayer.slice().sort((a, b) => b.points - a.points).map((p) => h("tr", {},
+    h("td", {}, badge(p.name, p.color, 40)), h("td", { class: "bold" }, p.name),
+    h("td", { style: `color:${p.vote === "agree" ? "var(--agree)" : p.vote ? "var(--disagree)" : "var(--dim)"}` }, p.vote ? p.vote.toUpperCase() : "no answer"),
+    h("td", { class: "muted" }, p.vote ? `guessed ${p.predict}%` : ""), h("td", { class: "num", style: "color:var(--gold)" }, p.points ? `+${fmt(p.points)}` : "")));
+  show(h("div", { class: "row" }, h("div", { class: "kicker grow" }, `Take ${s.round} of ${s.total} · the verdict`)),
+    h("div", { class: "take", style: "font-size:46px;text-align:left" }, `“${s.take.text}”`),
+    h("div", { class: "row display", style: "font-size:48px" }, h("span", { style: "color:var(--disagree)" }, `DISAGREE ${r.disagree}`), h("span", { class: "grow" }),
+      h("span", { style: "color:var(--agree)" }, `${r.agree} AGREE · ${r.actualPct}%`)),
+    bar,
+    h("div", { class: "row" }, h("div", { class: "verdict grow", style: "text-align:left" }, r.verdict),
+      h("div", { class: "card", style: "width:620px;font-size:28px;display:grid;gap:8px" },
+        h("div", {}, h("span", { class: "muted" }, "Room guessed "), h("b", {}, r.avgPredict === null ? "-" : `${r.avgPredict}%`), h("span", { class: "muted" }, " (gold line)")),
+        r.closest.length ? h("div", {}, h("span", { class: "muted" }, "Best read: "), h("b", {}, r.closest.join(" & ")), h("span", { class: "muted" }, r.closestError === 0 ? " · perfect!" : ` · ${r.closestError} off`)) : null,
+        r.crowd !== null ? h("div", {}, h("span", { class: "muted" }, "Everyone who's played: "), h("b", {}, `${r.crowd}% agree`)) : null,
+        r.author ? h("div", { class: "dim" }, r.author) : null)),
+    h("div", { class: "card", style: "padding:14px 24px;max-height:300px;overflow:hidden" }, h("table", {}, rows)),
+    h("div", { style: "position:absolute;right:150px;bottom:70px" }, primary(s.round >= s.total ? "Final results" : "Leaderboard", next)));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    bar.querySelector(".d").style.width = (100 - agreeW) + "%";
+    bar.querySelector(".a").style.width = agreeW + "%";
+    const m = bar.querySelector(".marker"); if (m) m.style.left = `calc(${100 - r.avgPredict}% - 3px)`;
+  }));
+}
+
+function leaderboard() {
+  const s = state;
+  show(h("div", { class: "row" }, h("img", { src: "/img/trophy.png", alt: "", style: "width:110px" }), h("h1", { class: "title grow" }, "Leaderboard"), primary("Next take", next)),
+    h("div", { class: "kicker" }, `After take ${s.round} of ${s.total}`),
+    h("div", { class: "lb", style: "display:grid;gap:12px" }, s.players.slice(0, 8).map((p, i) => h("div", { class: "r" + (p.rank === 1 && p.score > 0 ? " first" : ""), style: `animation-delay:${i * 60}ms` },
+      h("span", { class: "display", style: "color:var(--dim)" }, p.rank), badge(p.name, p.color, 56), h("span", {}, p.name),
+      h("span", { class: "pill", style: `background:var(--gold);font-size:24px;visibility:${p.lastPoints ? "visible" : "hidden"}` }, `+${fmt(p.lastPoints)}`),
+      h("span", { class: "num", style: "font-size:44px" }, fmt(p.score))))));
+}
+
+function podium() {
+  const s = state, top = s.players.slice(0, 3);
+  const order = [top[1], top[0], top[2]].filter(Boolean);
+  const heights = { 1: 300, 2: 220, 3: 160 };
+  const winners = s.players.filter((p) => p.rank === 1).map((p) => p.name);
+  show(h("div", { class: "kicker", style: "text-align:center" }, "Game over"),
+    h("h1", { class: "title", style: "text-align:center" }, winners.length > 1 ? `${winners.join(" & ")} tie for the win!` : `${winners[0]} reads the room best!`),
+    h("div", { class: "podium" }, order.map((p) => h("div", {},
+      h("div", { class: "who" }, badge(p.name, p.color, 110), p.name),
+      h("div", { class: "step" + (p.rank === 1 ? " p1" : ""), style: `height:${heights[Math.min(p.rank, 3)]}px` }, p.rank,
+        h("div", { class: "bold", style: "font-size:28px" }, `${fmt(p.score)} pts`))))),
+    h("div", { class: "awards" }, (s.awards || []).map((a) => h("div", { class: "card award" },
+      h("div", { class: "kicker", style: "color:var(--gold)" }, a.title), h("div", { class: "row", style: "gap:14px;margin-top:10px" }, badge(a.name, a.color, 56),
+        h("div", {}, h("div", { class: "bold", style: "font-size:30px" }, a.name), h("div", { class: "muted", style: "font-size:22px" }, a.detail)))))),
+    h("div", { class: "row", style: "justify-content:center" }, primary("Play again", () => act({ type: "again" })),
+      h("button", { class: "btn", onclick: () => { act({ type: "end" }); sessionStorage.removeItem("st-host"); location.reload(); } }, "New room")));
+}
+
+boot().catch((e) => show(h("div", { class: "card" }, h("h2", {}, "Couldn't start a game"), h("p", { class: "muted" }, e.message))));
+</script>
+</body>
+</html>

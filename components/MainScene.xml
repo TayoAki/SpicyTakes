@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Root scene: owns game state, persistence, navigation between views and dialogs. -->
+<component name="MainScene" extends="Scene">
+  <script type="text/brightscript" uri="pkg:/components/common/Utils.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/MainScene.brs"/>
+</component>
