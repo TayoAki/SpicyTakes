@@ -21,7 +21,8 @@ const DATA = process.env.DATA_DIR || path.join(HERE, "data");
 const VIDEOS = path.join(DATA, "videos");
 const QUEUE_FILE = path.join(DATA, "queue.json");
 const FORMATS = (process.env.FORMATS || "Recap,Social").split(",").map((s) => s.trim()).filter(Boolean);
-const CONCURRENCY = Number(process.env.CONCURRENCY || 2);
+const CONCURRENCY = Number(process.env.CONCURRENCY || 2); // Chromium tabs per render
+const JOBS = Math.max(1, Number(process.env.JOBS || 1));      // games rendered at the same time
 const KEEP_DAYS = Number(process.env.KEEP_DAYS || 30);
 const BROWSER = process.env.BROWSER_EXECUTABLE || null; // local testing; Docker uses Remotion's own headless shell
 const FILE_KEY = { Recap: "recap", Social: "social" };
@@ -33,7 +34,8 @@ fs.mkdirSync(VIDEOS, { recursive: true });
 let queue = [];
 try { queue = JSON.parse(fs.readFileSync(QUEUE_FILE, "utf8")); } catch {}
 const saveQueue = () => fs.writeFileSync(QUEUE_FILE, JSON.stringify(queue));
-let busy = false, serveUrl = null, ready = false, lastError = null;
+let running = 0, serveUrl = null, ready = false, lastError = null, rendered = 0;
+const active = new Set();
 
 async function notify(id, body) {
   if (!CALLBACK) return;
@@ -49,48 +51,65 @@ async function notify(id, body) {
   }
 }
 
+async function renderOne(format, id, inputProps, files) {
+  const composition = await selectComposition({ serveUrl, id: format, inputProps, browserExecutable: BROWSER });
+  const name = `${id}-${FILE_KEY[format] || format.toLowerCase()}.mp4`;
+  const tmp = path.join(VIDEOS, "part-" + name);
+  await renderMedia({ composition, serveUrl, codec: "h264", outputLocation: tmp, inputProps, concurrency: CONCURRENCY,
+    crf: 23, x264Preset: "veryfast", audioCodec: "aac", browserExecutable: BROWSER });
+  fs.renameSync(tmp, path.join(VIDEOS, name));
+  files[FILE_KEY[format] || format.toLowerCase()] = `${PUBLIC}/videos/${name}`;
+  if (format === "Recap") {
+    // Poster: the podium scene, for link previews and the video player.
+    const poster = `${id}-poster.jpg`;
+    const frame = Math.max(0, composition.durationInFrames - 75);
+    await renderStill({ composition, serveUrl, output: path.join(VIDEOS, poster), inputProps, frame, imageFormat: "jpeg", jpegQuality: 82, browserExecutable: BROWSER });
+    files.poster = `${PUBLIC}/videos/${poster}`;
+  }
+}
+
+// The main recap goes out as soon as it's done (hosts are waiting on the podium); the social clip follows.
 async function renderJob(job) {
   const { id, game } = job;
   const t0 = Date.now();
   await notify(id, { status: "rendering" });
   const files = {};
   const inputProps = { ...game };
-  for (const format of FORMATS) {
-    const composition = await selectComposition({ serveUrl, id: format, inputProps, browserExecutable: BROWSER });
-    const name = `${id}-${FILE_KEY[format] || format.toLowerCase()}.mp4`;
-    const tmp = path.join(VIDEOS, "part-" + name);
-    await renderMedia({ composition, serveUrl, codec: "h264", outputLocation: tmp, inputProps, concurrency: CONCURRENCY,
-      crf: 23, x264Preset: "veryfast", audioCodec: "aac", browserExecutable: BROWSER });
-    fs.renameSync(tmp, path.join(VIDEOS, name));
-    files[FILE_KEY[format] || format.toLowerCase()] = `${PUBLIC}/videos/${name}`;
-    if (format === "Recap") {
-      // Poster: the podium scene, for link previews and the video player.
-      const poster = `${id}-poster.jpg`;
-      const frame = Math.max(0, composition.durationInFrames - 75);
-      await renderStill({ composition, serveUrl, output: path.join(VIDEOS, poster), inputProps, frame, imageFormat: "jpeg", jpegQuality: 82, browserExecutable: BROWSER });
-      files.poster = `${PUBLIC}/videos/${poster}`;
+  const order = [...FORMATS].sort((a, b) => (a === "Recap" ? -1 : b === "Recap" ? 1 : 0));
+  for (let i = 0; i < order.length; i++) {
+    await renderOne(order[i], id, inputProps, files);
+    if (i === 0) {
+      console.log(`[worker] ${id} ${order[0]} ready in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+      await notify(id, { status: "ready", files: { ...files } });
     }
   }
   console.log(`[worker] ${id} rendered ${Object.keys(files).join(", ")} in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
-  await notify(id, { status: "ready", files });
+  if (order.length > 1) await notify(id, { status: "ready", files });
+  rendered++;
 }
 
-async function pump() {
-  if (busy || !ready || !queue.length) return;
-  busy = true;
-  const job = queue[0];
-  try { await renderJob(job); }
-  catch (e) {
+function pump() {
+  if (!ready) return;
+  while (running < JOBS) {
+    const job = queue.find((j) => !active.has(j.id));
+    if (!job) return;
+    active.add(job.id);
+    running++;
+    runJob(job).finally(() => { running--; active.delete(job.id); setImmediate(pump); });
+  }
+}
+async function runJob(job) {
+  try {
+    await renderJob(job);
+  } catch (e) {
     lastError = e.message;
     console.error("[worker] render failed", job.id, e);
     job.tries = (job.tries || 0) + 1;
-    if (job.tries < 2) { queue.push(queue.shift()); saveQueue(); busy = false; return setTimeout(pump, 3000); }
+    if (job.tries < 2) { saveQueue(); return; } // stays in the queue for one retry
     await notify(job.id, { status: "failed", error: e.message.slice(0, 200) });
   }
   queue = queue.filter((j) => j !== job);
   saveQueue();
-  busy = false;
-  setImmediate(pump);
 }
 
 // ---------- cleanup of old videos ----------
@@ -108,7 +127,7 @@ function sweep() {
 // ---------- HTTP ----------
 const app = express();
 app.use(express.json({ limit: "1mb" }));
-app.get("/health", (req, res) => res.json({ ok: true, ready, queued: queue.length, busy, lastError }));
+app.get("/health", (req, res) => res.json({ ok: true, ready, queued: queue.length, running, jobs: JOBS, rendered, lastError }));
 app.post("/render", (req, res) => {
   if (req.get("x-recap-secret") !== SECRET) return res.status(403).json({ error: "forbidden" });
   const { id, game } = req.body || {};
@@ -122,7 +141,7 @@ app.post("/render", (req, res) => {
 app.use("/videos", express.static(VIDEOS, { maxAge: "7d", immutable: true, index: false, dotfiles: "deny",
   setHeaders: (res) => res.set("Access-Control-Allow-Origin", "*") }));
 
-app.listen(PORT, () => console.log(`[worker] listening on :${PORT}, formats ${FORMATS.join("+")}`));
+app.listen(PORT, () => console.log(`[worker] listening on :${PORT}, formats ${FORMATS.join("+")}, ${JOBS} job(s) at a time`));
 
 (async () => {
   const t0 = Date.now();
