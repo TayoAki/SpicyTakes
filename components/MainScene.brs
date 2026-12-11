@@ -214,7 +214,9 @@ sub onAction(evt as Object)
     else if name = "ScoreView"
         if t = "ok" then nextRound()
     else if name = "FinalView"
-        if t = "again"
+        if t = "exportRecap"
+            if m.mode = "party" then exportRecap()
+        else if t = "again"
             startGame()
         else if t = "home"
             goHome()
@@ -242,7 +244,7 @@ sub startGame()
             players.push({ name: m.playerNames[i], color: colors[i mod 8], score: 0, delta: 0, minority: 0, mind: 0, majority: 0 })
         end for
     end if
-    m.game = { queue: pool, round: 0, total: total, players: players, idx: 0, votes: [], soloUnpop: 0, soloCount: 0, op: invalid }
+    m.game = { queue: pool, round: 0, total: total, players: players, idx: 0, votes: [], recapRounds: [], soloUnpop: 0, soloCount: 0, op: invalid }
     startRound()
 end sub
 
@@ -273,6 +275,7 @@ sub showVote()
 end sub
 
 sub onVoteDone(a as Object)
+    UO_Cue("lock-in")
     g = m.game
     if m.mode = "solo"
         crowd = crowdPct(g.op)
@@ -310,6 +313,17 @@ end sub
 '   +1 Mind reader     - you guessed exactly how many players agreed (optional setting)
 sub showReveal()
     g = m.game
+    ' remember the order before scoring so the scoreboard can slide rows to their new rank
+    previous = sortedPlayers()
+    for i = 0 to previous.count() - 1
+        previous[i].previousRank = i
+    end for
+    ' ballots for the Remotion recap export (pass-the-remote rules)
+    record = { take: g.op.text, votes: [] }
+    for i = 0 to g.votes.count() - 1
+        record.votes.push({ id: "p" + i.ToStr(), choice: g.votes[i].vote, guess: g.votes[i].guess })
+    end for
+    g.recapRounds.push(record)
     n = g.players.count()
     agreeN = 0
     for each v in g.votes
@@ -397,11 +411,22 @@ function sortedPlayers() as Object
     return arr
 end function
 
+' Developer export: press * on the pass-the-remote podium with the debug console attached (port 8085).
+' Feed the SPICY_RECAP line to remotion/extract-recap.mjs. Live games export from the server instead.
+sub exportRecap()
+    g = m.game
+    result = { demo: false, mode: "remote", players: [], rounds: g.recapRounds }
+    for i = 0 to g.players.count() - 1
+        result.players.push({ id: "p" + i.ToStr(), name: g.players[i].name })
+    end for
+    print "SPICY_RECAP " + FormatJson(result)
+end sub
+
 sub showScores()
     g = m.game
     rows = []
     for each p in sortedPlayers()
-        rows.push({ name: p.name, color: p.color, score: p.score, delta: p.delta })
+        rows.push({ name: p.name, color: p.color, score: p.score, delta: p.delta, previousRank: p.previousRank })
     end for
     go("ScoreView", { rows: rows, round: g.round + 1, total: g.total, isLast: (g.round + 1 >= g.total) })
 end sub
@@ -508,8 +533,14 @@ end sub
 ' Live mode ("Play with Phones"): the Roku is the host screen,
 ' players join on their phones. Game state lives on the server.
 ' ============================================================
+function avatarOf(p as Object) as String
+    if p.avatar = invalid then return ""
+    return p.avatar
+end function
+
 sub startLive()
     stopLive()
+    m.liveOrder = invalid
     m.live = CreateObject("roSGNode", "LiveTask")
     m.live.apiBase = m.config.apiBase
     m.live.settings = { rounds: m.settings.rounds, timer: 30, decks: m.selectedDecks }
@@ -569,16 +600,26 @@ sub onLiveState(evt as Object)
     else if phase = "leaderboard"
         name = "ScoreView"
         rows = []
-        for each p in s.players
-            rows.push({ name: p.name, color: UO_Hex(p.color), score: p.score, delta: p.lastPoints })
+        prevOrder = m.liveOrder
+        if prevOrder = invalid then prevOrder = []
+        order = []
+        for i = 0 to s.players.count() - 1
+            p = s.players[i]
+            prev = i
+            for j = 0 to prevOrder.count() - 1
+                if prevOrder[j] = p.id then prev = j
+            end for
+            rows.push({ name: p.name, color: UO_Hex(p.color), score: p.score, delta: p.lastPoints, previousRank: prev, avatar: avatarOf(p) })
+            order.push(p.id)
         end for
+        if s.phase = "leaderboard" and m.liveKey <> "leaderboard|" + s.round.ToStr() then m.liveOrder = order
         data = { rows: rows, round: s.round, total: s.total, isLast: (s.round >= s.total) }
     else if phase = "podium"
         name = "FinalView"
         rows = []
         winners = []
         for each p in s.players
-            rows.push({ name: p.name, color: UO_Hex(p.color), score: p.score })
+            rows.push({ name: p.name, color: UO_Hex(p.color), score: p.score, avatar: avatarOf(p) })
             if p.rank = 1 then winners.push(p.name)
         end for
         awards = []

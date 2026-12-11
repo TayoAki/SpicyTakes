@@ -24,7 +24,10 @@ sub init()
     m.hero.id = "hero"
     m.hero.translation = [870, 150]
     UO_Panel(m.hero, 0, 0, 900, 700, t.surface)
-    UO_Icon(m.hero, "pkg:/images/mic.png", 726, 17, 136, 123, "0xFFFFFFFF")
+    m.host = UO_Icon(m.hero, "pkg:/images/motion/thinking.png", 716, 8, 148, 148, "0xFFFFFFFF")
+    m.host.id = "pepperHost"
+    m.hostBounce = UO_Motion(m.hero, "pepperHost", "translation", [0, 0.4, 0.7, 1], [[716, 8], [716, -5], [716, 11], [716, 8]], 0.46)
+    m.poses = ["thinking", "shushing", "shocked", "shrug", "crowned", "deflated"]
     UO_Panel(m.hero, 50, 50, 270, 52, t.primary, "pkg:/images/rr16.9.png")
     tmpLbl = UO_Label(m.hero, "TODAY'S HOT TAKE", 24, t.ink, 50, 50, 270, 52, "center", "bold")
     tmpLbl.vertAlign = "center"
@@ -55,6 +58,9 @@ end sub
 sub showSample()
     if m.samples.count() = 0 then return
     s = m.samples[m.sampleIdx]
+    m.host.uri = "pkg:/images/motion/" + m.poses[m.sampleIdx mod m.poses.count()] + ".png"
+    m.hostBounce.control = "stop"
+    m.hostBounce.control = "start"
     m.heroText.text = Chr(8220) + s.text + Chr(8221)
     m.barAgree.width = 800 * s.crowd / 100
     m.agreeLbl.text = s.crowd.ToStr() + "% agree"

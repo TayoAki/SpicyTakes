@@ -6,6 +6,7 @@ sub init()
     m.zone = "grid"
     m.idx = 0
     m.editIdx = -1
+    m.newBadge = -1
     UO_Label(m.top, "Who's playing?", 72, m.t.text, 220, 90, 0, 0, "left", "display")
     UO_Label(m.top, "2 to 8 players. One remote, passed around the room.", 30, m.t.muted, 220, 190, 0, 0, "left", "medium")
     m.gridLayer = m.top.createChild("Group")
@@ -47,7 +48,12 @@ sub render()
         if focused then UO_Panel(m.gridLayer, x - 12, y - 12, 364, 284, m.t.text, "pkg:/images/ring_card.9.png")
         if i < m.players.count()
             UO_Panel(m.gridLayer, x, y, 340, 260, m.t.surface)
-            UO_Chip(m.gridLayer, m.players[i], colors[i mod 8], x + 110, y + 36, 120, true)
+            badge = UO_Chip(m.gridLayer, m.players[i], colors[i mod 8], x + 110, y + 36, 120, true)
+            if i = m.newBadge
+                badge.id = "joinedBadge"
+                UO_Pop(m.gridLayer, badge, 120)
+                m.newBadge = -1
+            end if
         else
             bgc = m.t.surface2
             if focused then bgc = m.t.text
@@ -96,6 +102,7 @@ sub onKeyboardButton(evt as Object)
     if m.editIdx >= 0
         m.players[m.editIdx] = name
     else
+        m.newBadge = m.players.count()
         m.players.push(uniqueName(name))
         m.idx = m.players.count()
         if m.players.count() = 8 then m.idx = 7

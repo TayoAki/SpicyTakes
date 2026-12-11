@@ -18,6 +18,10 @@ sub onData()
     if r.voters > 0 then agreePct = r.agree * 100 / r.voters
     disW = W * (100 - agreePct) / 100
     agW = W - disW
+    if r.voters = 0
+        disW = 0
+        agW = 0
+    end if
     dis = UO_Rect(m.top, 150, y, 0, 80, t.disagree)
     dis.id = "disBar"
     ag = UO_Rect(m.top, 150 + W, y, 0, 80, t.agree)
@@ -44,12 +48,45 @@ sub onData()
         UO_Rect(m.top, 150 + W - W * r.avgPredict / 100 - 4, y - 16, 8, 112, t.gold)
     end if
 
-    v = m.top.createChild("Group")
-    v.id = "verdict"
-    v.translation = [150, 430]
-    UO_Label(v, r.verdict, 96, t.gold, 0, 0, 980, 0, "left", "display")
-    UO_Enter(m.top, "verdict", 470, 430, 150, 1.0)
+    if r.voters = 0
+        UO_Label(m.top, "NO VOTES", 96, t.muted, 150, 430, 900, 0, "left", "display")
+        UO_Icon(m.top, "pkg:/images/motion/deflated.png", 760, 410, 180, 180, "0xFFFFFFFF")
+    else
+        showStamp(r)
+    end if
+    finishReveal(d, r)
+end sub
 
+sub showStamp(r as Object)
+    t = m.t
+    ' verdict stamp lands as the drumroll ends
+    stamp = UO_Icon(m.top, "pkg:/images/motion/" + UO_StampFor(r.verdict) + ".png", 150, 425, 543, 149, "0xFFFFFFFF")
+    stamp.id = "verdictPrint"
+    stamp.scaleRotateCenter = [271, 74]
+    stamp.scale = [1.7, 1.7]
+    stamp.opacity = 0
+    m.stampAnim = UO_Motion(m.top, "verdictPrint", "scale", [0, 0.55, 0.78, 1], [[1.7, 1.7], [0.9, 0.9], [1.05, 1.05], [1, 1]], 0.34, 1.1)
+    fade = m.top.createChild("Animation")
+    fade.duration = 0.1
+    fade.delay = 1.1
+    fi = fade.createChild("FloatFieldInterpolator")
+    fi.fieldToInterp = "verdictPrint.opacity"
+    fi.key = [0.0, 1.0]
+    fi.keyValue = [0.0, 1.0]
+    fade.control = "start"
+    pose = "shocked"
+    if r.verdict = "HIVE MIND" then pose = "shrug"
+    if r.verdict = "SPLIT DECISION" then pose = "thinking"
+    UO_Icon(m.top, "pkg:/images/motion/" + pose + ".png", 760, 410, 180, 180, "0xFFFFFFFF")
+    UO_Cue("drumroll")
+    m.hitTimer = m.top.createChild("Timer")
+    m.hitTimer.duration = 1.26
+    m.hitTimer.observeField("fire", "stampSound")
+    m.hitTimer.control = "start"
+end sub
+
+sub finishReveal(d as Object, r as Object)
+    t = m.t
     UO_Panel(m.top, 1150, 420, 620, 230, t.surface)
     lines = []
     if r.avgPredict <> invalid then lines.push("Room guessed " + r.avgPredict.ToStr() + "% (gold line)")
@@ -83,7 +120,9 @@ sub onData()
         if i < 6
             p = sorted[i]
             ry = 600 + i * 56
-            UO_Chip(m.top, p.name, UO_Hex(p.color), 150, ry, 44, false)
+            av = ""
+            if p.avatar <> invalid then av = p.avatar
+            UO_Chip(m.top, p.name, UO_Hex(p.color), 150, ry, 44, false, av)
             UO_Label(m.top, p.name, 30, t.text, 210, ry + 2, 260, 0, "left", "bold")
             vt = "no answer"
             vc = t.dim
@@ -103,6 +142,10 @@ sub onData()
     if d.round >= d.total then label = "Final results"
     b = UO_Button(m.top, label, 1370, 900, 400, 92, "primary")
     b.isFocused = true
+end sub
+
+sub stampSound()
+    UO_Cue("stamp-hit")
 end sub
 
 function onKeyEvent(key as String, press as Boolean) as Boolean

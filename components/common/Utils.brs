@@ -98,8 +98,9 @@ function UO_Button(parent as Object, text as String, x as Float, y as Float, w a
     return b
 end function
 
-function UO_Chip(parent as Object, name as String, color as String, x as Float, y as Float, size as Float, showName = true as Boolean) as Object
+function UO_Chip(parent as Object, name as String, color as String, x as Float, y as Float, size as Float, showName = true as Boolean, avatar = "" as String) as Object
     c = parent.createChild("PlayerChip")
+    c.avatar = avatar
     c.translation = [x, y]
     c.size = size
     c.color = color
@@ -172,4 +173,53 @@ function UO_Num(n as Dynamic) as String
         s = Left(s, Len(s) - 3)
     end while
     return s + out
+end function
+
+' ---------- Motion kit helpers ----------
+' Native transform keyframes for reusable artwork layers.
+function UO_Motion(parent as Object, target as String, field as String, keys as Object, values as Object, seconds as Float, delay = 0 as Float) as Object
+    a = parent.createChild("Animation")
+    a.duration = seconds
+    a.delay = delay
+    a.easeFunction = "linear"
+    track = a.createChild("Vector2DFieldInterpolator")
+    track.fieldToInterp = target + "." + field
+    track.key = keys
+    track.keyValue = values
+    a.control = "start"
+    return a
+end function
+
+' Scale-up, overshoot and settle (badge arrivals, stickers)
+sub UO_Pop(parent as Object, target as Object, size as Float)
+    target.scaleRotateCenter = [size / 2, size / 2]
+    UO_Motion(parent, target.id, "scale", [0, 0.55, 0.8, 1], [[0.45, 0.45], [1.17, 1.17], [0.96, 0.96], [1, 1]], 0.4)
+end sub
+
+' Short sound cue from pkg:/sounds (lock-in, drumroll, stamp-hit, fanfare). Silent if audio is unavailable.
+sub UO_Cue(asset as String)
+    if m.motionSounds = invalid then m.motionSounds = {}
+    if not m.motionSounds.DoesExist(asset)
+        m.motionSounds[asset] = CreateObject("roAudioResource", "pkg:/sounds/" + asset + ".wav")
+    end if
+    cue = m.motionSounds[asset]
+    if cue <> invalid then cue.Trigger(55)
+end sub
+
+' Verdict text -> stamp artwork name in pkg:/images/motion
+function UO_StampFor(verdict as String) as String
+    v = UCase(verdict)
+    if v = "HIVE MIND" then return "hive-mind"
+    if v = "SPLIT DECISION" then return "split-decision"
+    if v = "LONE WOLF" then return "lone-wolf"
+    return "unpopular"
+end function
+
+' Award title -> award artwork in pkg:/images/awards
+function UO_AwardArt(title as String) as String
+    t = LCase(title)
+    if t = "mind reader" then return "pkg:/images/awards/mind-reader.png"
+    if t = "quick draw" then return "pkg:/images/awards/quick-draw.png"
+    if t = "mainstream machine" then return "pkg:/images/awards/mainstream-machine.png"
+    return "pkg:/images/awards/most-unpopular.png"
 end function

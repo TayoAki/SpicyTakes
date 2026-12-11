@@ -8,6 +8,7 @@ end sub
 sub onData()
     d = m.top.data
     confetti()
+    UO_Cue("fanfare")
     if d.mode = "solo" then buildSolo(d) else buildParty(d)
     m.buttons.push(UO_Button(m.top, "Play again", 610, 940, 340, 92, "primary"))
     m.buttons.push(UO_Button(m.top, "Home", 970, 940, 340, 92, "ghost"))
@@ -17,10 +18,12 @@ end sub
 sub confetti()
     colors = [m.t.primary, m.t.agree, m.t.gold, m.t.violet, m.t.disagree]
     for i = 0 to 40
-        ' keep confetti in the side margins so it never crosses the headline
-        cx = Rnd(420) + 40
-        if i mod 2 = 1 then cx = Rnd(420) + 1440
-        r = UO_Rect(m.top, cx, Rnd(560) + 20, 14, 28, colors[i mod 5])
+        ' falls behind the content (created first), so it never covers names or scores
+        x = Rnd(1820) + 40
+        y = -Rnd(360)
+        r = UO_Rect(m.top, x, y, 14, 28, colors[i mod 5])
+        r.id = "confetti" + i.ToStr()
+        UO_Motion(m.top, r.id, "translation", [0, 0.36, 0.7, 1], [[x, y], [x + 36, 280], [x - 20, 680], [x + 44, 1120]], 2.5 + Rnd(100) / 100.0, (i mod 6) * 0.08)
         r.rotation = Rnd(314) / 100.0
         r.opacity = 0.75
     end for
@@ -49,7 +52,9 @@ sub buildParty(d as Object)
             if s.rank = 1 then fg = m.t.ink
             UO_Label(g, s.rank.ToStr(), 64, fg, 0, 16, 250, 0, "center", "display")
             UO_Label(g, UO_Num(r.score) + " pts", 30, fg, 0, 104, 250, 0, "center", "bold")
-            UO_Chip(m.top, r.name, r.color, s.x + 65, baseY - s.h - 180, 120, true)
+            av = ""
+            if r.avatar <> invalid then av = r.avatar
+            UO_Chip(m.top, r.name, r.color, s.x + 65, baseY - s.h - 180, 120, true, av)
             UO_Enter(m.top, g.id, baseY, baseY - s.h, s.x, (3 - s.rank) * 0.15)
         end if
     end for
@@ -63,7 +68,7 @@ sub buildParty(d as Object)
         x = x0 + i * (cw + 20)
         UO_Panel(m.top, x, 680, cw, 220, m.t.surface)
         UO_Label(m.top, UCase(a.title), 24, m.t.gold, x + 36, 710, cw - 60, 0, "left", "bold")
-        UO_Chip(m.top, a.name, a.color, x + 36, 762, 72, false)
+        UO_Icon(m.top, UO_AwardArt(a.title), x + 26, 752, 92, 92, "0xFFFFFFFF")
         UO_Label(m.top, a.name, 34, m.t.text, x + 126, 760, cw - 150, 0, "left", "bold")
         dl = UO_Label(m.top, a.detail, 24, m.t.muted, x + 126, 806, cw - 150, 70, "left", "medium")
         dl.wrap = true
@@ -93,6 +98,10 @@ end sub
 
 function onKeyEvent(key as String, press as Boolean) as Boolean
     if not press then return false
+    if key = "options"
+        UO_Emit(m.top, { type: "exportRecap" })
+        return true
+    end if
     if key = "left"
         m.idx = 0
     else if key = "right"

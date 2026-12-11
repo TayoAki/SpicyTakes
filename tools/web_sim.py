@@ -71,9 +71,9 @@ async def main():
                 if r == 0 and i == 0: await ph.screenshot(path=f"{OUT}/p5-vote-chosen.png")
                 await ph.click("text=Lock it in")
                 if r == 0 and i == 0:
-                    await ph.wait_for_selector("text=Locked in"); await ph.screenshot(path=f"{OUT}/p6-locked.png")
+                    await ph.wait_for_selector("text=Ballot sealed"); await ph.screenshot(path=f"{OUT}/p6-locked.png")
                     await host.wait_for_timeout(400); await host.screenshot(path=f"{OUT}/h4-question-1-locked.png")
-            await host.wait_for_selector(".verdict"); await host.wait_for_timeout(2200)
+            await host.wait_for_selector(".stampimg"); await host.wait_for_timeout(2200)
             await host.screenshot(path=f"{OUT}/h5-reveal-r{r+1}.png")
             await phones[1].wait_for_selector(".big, h2"); await phones[1].screenshot(path=f"{OUT}/p7-result-r{r+1}.png")
             await host.keyboard.press("Enter"); await host.wait_for_timeout(900)

@@ -1,0 +1,9 @@
+{
+  "demo": true,
+  "players": [{"id":"jo","name":"Jo"},{"id":"nia","name":"Nia"},{"id":"ravi","name":"Ravi"},{"id":"lou","name":"Lou"}],
+  "rounds": [
+    {"take":"Cereal is a soup.","votes":[{"id":"jo","choice":"agree","guess":1},{"id":"nia","choice":"disagree","guess":1},{"id":"ravi","choice":"disagree","guess":2},{"id":"lou","choice":"disagree","guess":0}]},
+    {"take":"Pineapple belongs on pizza.","votes":[{"id":"jo","choice":"agree","guess":3},{"id":"nia","choice":"disagree","guess":3},{"id":"ravi","choice":"agree","guess":2},{"id":"lou","choice":"agree","guess":1}]},
+    {"take":"A hot dog is a sandwich.","votes":[{"id":"jo","choice":"agree","guess":3},{"id":"nia","choice":"agree","guess":2},{"id":"ravi","choice":"disagree","guess":3},{"id":"lou","choice":"agree","guess":2}]}
+  ]
+}

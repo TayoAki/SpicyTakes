@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spicy Takes · Host</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="stylesheet" href="/app.css">
 <style>
   html, body { height: 100%; overflow: hidden; background: #000; }
@@ -59,13 +61,27 @@
   .awards { display: flex; gap: 24px; justify-content: center; }
   .award { width: 400px; }
   .hint { position: absolute; right: 40px; bottom: 26px; font-size: 22px; color: var(--dim); }
+  .snd { position: absolute; right: 40px; top: 22px; font-size: 20px; z-index: 5; }
+  .qrwrap { position: relative; width: 330px; height: 330px; }
+  .qrwrap .frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .qrwrap .qrimg { position: absolute; left: 34px; top: 34px; width: 262px; height: 262px; image-rendering: pixelated; }
+  .qrwrap .scan { position: absolute; left: 60px; bottom: -36px; width: 210px; transform: rotate(-3deg); }
+  .chip .av { width: 56px; height: 56px; }
+  .ring.urgent { animation: pulse 1s infinite; }
+  .stampimg { width: 560px; animation: slam .4s 1.2s both cubic-bezier(.2,1.6,.4,1); }
+  .lb .r .av { width: 62px; height: 62px; }
+  .rankb { width: 56px; height: 62px; object-fit: contain; }
 </style>
 </head>
 <body>
 <div id="stage"><div id="scr" class="scr"></div><div class="hint" id="hint"></div></div>
 <script src="/common.js"></script>
 <script>
-const { h, api, connect, toast, fmt, badge, countdown } = ST;
+const { h, api, connect, toast, fmt, badge, countdown, cue, soundToggle, avatar } = ST;
+if (localStorage.getItem("st-sound") === null) localStorage.setItem("st-sound", "on");
+document.getElementById("stage").append(Object.assign(soundToggle(), {}));
+const known = new Set();
+let lastAnswered = 0, lastOrder = [], cheered = false;
 const stage = document.getElementById("stage"), scr = document.getElementById("scr");
 function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `scale(${s}) translate(-50%,-50%)`; stage.style.left = "50%"; stage.style.top = "50%";
   stage.style.transform = `translate(-50%,-50%) scale(${s})`; stage.style.transformOrigin = "center"; }
@@ -101,7 +117,7 @@ function draw() {
   if (key === lastKey && s.phase !== "question" && s.phase !== "write") return;
   const fresh = key !== lastKey; lastKey = key;
   document.getElementById("hint").textContent = { lobby: "Enter: start", question: "Enter: end voting", write: "Enter: start playing", reveal: "Enter: leaderboard", leaderboard: "Enter: next take", podium: "Enter: play again" }[s.phase] || "";
-  if (s.phase === "lobby") return lobby();
+  if (s.phase === "lobby") { cheered = false; lastOrder = []; return lobby(); }
   if (s.phase === "write") return fresh ? writeScreen() : updateProgress();
   if (s.phase === "question") return fresh ? question() : updateProgress();
   if (s.phase === "reveal") return reveal();
@@ -111,11 +127,14 @@ function draw() {
 }
 
 function chips(withStatus) {
+  const fresh = state.players.filter((p) => !known.has(p.id));
+  fresh.forEach((p) => known.add(p.id));
+  if (fresh.length && state.phase === "lobby") cue("lock-in");
   return h("div", { class: "chips", id: "chips" }, state.players.map((p) =>
     h("button", { class: "chip" + (p.connected ? "" : " off") + (withStatus && (p.answered || (p.written > 0)) ? " done" : ""),
       title: state.phase === "lobby" ? `Remove ${p.name}` : p.name,
       onclick: () => { if (state.phase === "lobby" && confirm(`Remove ${p.name} from the game?`)) act({ type: "kick", playerId: p.id }); } },
-      badge(p.name, p.color, 56), p.name)));
+      avatar(p.avatar, 56), p.name)));
 }
 
 function lobby() {
@@ -130,7 +149,8 @@ function lobby() {
       opts.map((o) => h("option", { value: o, selected: o === val }, key === "timer" ? `${o}s` : o))));
   show(
     h("div", { class: "join" },
-      h("img", { class: "qr", src: s.qrUrl, alt: "QR code to join" }),
+      h("div", { class: "qrwrap" }, h("img", { class: "frame", src: "/art/lobby/qr-frame.png", alt: "" }),
+        h("img", { class: "qrimg", src: s.qrUrl, alt: "QR code to join" }), h("img", { class: "scan", src: "/art/lobby/scan-me.png", alt: "" })),
       h("div", { style: "display:flex;flex-direction:column;justify-content:center;gap:10px" },
         h("img", { src: "/img/brand.png", alt: "Spicy Takes", style: "width:260px" }),
         h("div", { class: "kicker" }, "Join on your phone"),
@@ -149,7 +169,7 @@ function lobby() {
 function writeScreen() {
   const s = state;
   show(h("div", { class: "row" }, h("div", { class: "grow" }, h("div", { class: "kicker" }, "Writing round"),
-      h("h1", { class: "title" }, "Write your hottest takes")), h("div", { class: "ring", id: "ring" }, h("span", { id: "secs" }, ""))),
+      h("h1", { class: "title" }, "Write your hottest takes")), h("img", { src: "/art/hosts/shushing.png", alt: "", style: "width:190px" }), h("div", { class: "ring", id: "ring" }, h("span", { id: "secs" }, ""))),
     h("p", { class: "muted", style: "font-size:40px;margin:0" }, `On your phone, write ${s.settings.writeCount} take${s.settings.writeCount > 1 ? "s" : ""}. They go into the game anonymously.`),
     h("div", { class: "url", id: "progress" }, ""), chips(true),
     h("div", { style: "margin-top:auto" }, primary("Start playing", next)));
@@ -157,10 +177,11 @@ function writeScreen() {
 }
 function question() {
   const s = state;
+  lastAnswered = 0;
   show(h("div", { class: "row" }, h("div", { class: "kicker grow" }, `Take ${s.round} of ${s.total}`),
       h("span", { class: "pill", style: `background:${s.take.deckColor};font-size:22px` }, s.take.fromRoom ? "Written in this room" : s.take.deckName)),
     h("div", { class: "card", style: "flex:1;display:grid;place-items:center;position:relative" },
-      h("img", { src: "/img/mic.png", alt: "", style: "position:absolute;right:30px;top:20px;width:130px" }),
+      h("img", { src: "/art/hosts/thinking.png", alt: "", style: "position:absolute;right:24px;top:10px;width:170px" }),
       h("div", { class: "take" }, `“${s.take.text}”`)),
     h("div", { class: "row" }, h("div", { class: "ring", id: "ring" }, h("span", { id: "secs" }, "")),
       h("div", { class: "grow" }, h("div", { class: "url", id: "progress" }, ""), h("div", { style: "margin-top:14px" }, chips(true))),
@@ -170,12 +191,15 @@ function question() {
 function startRing() {
   const ring = document.getElementById("ring"), secs = document.getElementById("secs");
   const total = state.endsAt - state.serverNow;
-  ring._onTick = (left) => { ring.style.setProperty("--p", (100 * left / total) + "%"); secs.textContent = Math.ceil(left / 1000); };
+  ring._onTick = (left) => { ring.style.setProperty("--p", (100 * left / total) + "%"); secs.textContent = Math.ceil(left / 1000); ring.classList.toggle("urgent", left > 0 && left <= 5000); };
   countdown(ring, state.endsAt, offset, total);
 }
 function updateProgress() {
   const s = state, el = document.getElementById("progress");
   if (!el) return;
+  const count = s.phase === "question" ? s.answeredCount : s.writtenCount;
+  if (count > lastAnswered) cue("lock-in");
+  lastAnswered = count;
   el.textContent = s.phase === "question" ? `${s.answeredCount} of ${s.players.length} locked in` : `${s.writtenCount} of ${s.writeTarget} takes written`;
   document.getElementById("chips").replaceWith(chips(true));
 }
@@ -186,7 +210,7 @@ function reveal() {
   const bar = h("div", { class: "split" }, h("i", { class: "d" }), h("i", { class: "a" }));
   if (r.avgPredict !== null) bar.append(h("i", { class: "marker", style: "left:0", title: "Room's average guess" }));
   const rows = r.perPlayer.slice().sort((a, b) => b.points - a.points).map((p) => h("tr", {},
-    h("td", {}, badge(p.name, p.color, 40)), h("td", { class: "bold" }, p.name),
+    h("td", {}, avatar(p.avatar, 40)), h("td", { class: "bold" }, p.name),
     h("td", { style: `color:${p.vote === "agree" ? "var(--agree)" : p.vote ? "var(--disagree)" : "var(--dim)"}` }, p.vote ? p.vote.toUpperCase() : "no answer"),
     h("td", { class: "muted" }, p.vote ? `guessed ${p.predict}%` : ""), h("td", { class: "num", style: "color:var(--gold)" }, p.points ? `+${fmt(p.points)}` : "")));
   show(h("div", { class: "row" }, h("div", { class: "kicker grow" }, `Take ${s.round} of ${s.total} · the verdict`)),
@@ -194,7 +218,9 @@ function reveal() {
     h("div", { class: "row display", style: "font-size:48px" }, h("span", { style: "color:var(--disagree)" }, `DISAGREE ${r.disagree}`), h("span", { class: "grow" }),
       h("span", { style: "color:var(--agree)" }, `${r.agree} AGREE · ${r.actualPct}%`)),
     bar,
-    h("div", { class: "row" }, h("div", { class: "verdict grow", style: "text-align:left" }, r.verdict),
+    h("div", { class: "row" }, h("div", { class: "grow", style: "display:flex;align-items:center;gap:20px" },
+        r.verdict === "NO VOTES" ? h("div", { class: "display", style: "font-size:90px;color:var(--muted)" }, "NO VOTES") : h("img", { class: "stampimg", src: `/art/verdicts/${{ "HIVE MIND": "hive-mind", "SPLIT DECISION": "split-decision", "LONE WOLF": "lone-wolf" }[r.verdict] || "unpopular"}.png`, alt: r.verdict }),
+        h("img", { src: `/art/hosts/${r.verdict === "NO VOTES" ? "deflated" : r.verdict === "HIVE MIND" ? "shrug" : r.verdict === "SPLIT DECISION" ? "thinking" : "shocked"}.png`, alt: "", style: "width:170px" })),
       h("div", { class: "card", style: "width:620px;font-size:28px;display:grid;gap:8px" },
         h("div", {}, h("span", { class: "muted" }, "Room guessed "), h("b", {}, r.avgPredict === null ? "-" : `${r.avgPredict}%`), h("span", { class: "muted" }, " (gold line)")),
         r.closest.length ? h("div", {}, h("span", { class: "muted" }, "Best read: "), h("b", {}, r.closest.join(" & ")), h("span", { class: "muted" }, r.closestError === 0 ? " · perfect!" : ` · ${r.closestError} off`)) : null,
@@ -202,8 +228,9 @@ function reveal() {
         r.author ? h("div", { class: "dim" }, r.author) : null)),
     h("div", { class: "card", style: "padding:14px 24px;max-height:300px;overflow:hidden" }, h("table", {}, rows)),
     h("div", { style: "position:absolute;right:150px;bottom:70px" }, primary(s.round >= s.total ? "Final results" : "Leaderboard", next)));
+  if (r.voters) { cue("drumroll"); setTimeout(() => cue("stamp-hit"), 1260); }
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    bar.querySelector(".d").style.width = (100 - agreeW) + "%";
+    bar.querySelector(".d").style.width = (r.voters ? 100 - agreeW : 0) + "%";
     bar.querySelector(".a").style.width = agreeW + "%";
     const m = bar.querySelector(".marker"); if (m) m.style.left = `calc(${100 - r.avgPredict}% - 3px)`;
   }));
@@ -211,10 +238,22 @@ function reveal() {
 
 function leaderboard() {
   const s = state;
+  requestAnimationFrame(() => {
+    // slide each row from where it was on the last leaderboard to its new place
+    const rows = [...document.querySelectorAll(".lb .r")];
+    const pitch = rows.length > 1 ? rows[1].offsetTop - rows[0].offsetTop : 86;
+    rows.forEach((row, i) => {
+      const was = lastOrder.indexOf(row.dataset.id);
+      const from = (was < 0 ? i : was) - i;
+      row.animate([{ transform: `translateY(${from * pitch}px)` }, { transform: `translateY(${from * pitch}px)`, offset: .15 }, { transform: "translateY(0)" }],
+        { duration: 720, easing: "cubic-bezier(.2,.8,.2,1)" });
+    });
+    lastOrder = s.players.map((p) => p.id);
+  });
   show(h("div", { class: "row" }, h("img", { src: "/img/trophy.png", alt: "", style: "width:110px" }), h("h1", { class: "title grow" }, "Leaderboard"), primary("Next take", next)),
     h("div", { class: "kicker" }, `After take ${s.round} of ${s.total}`),
-    h("div", { class: "lb", style: "display:grid;gap:12px" }, s.players.slice(0, 8).map((p, i) => h("div", { class: "r" + (p.rank === 1 && p.score > 0 ? " first" : ""), style: `animation-delay:${i * 60}ms` },
-      h("span", { class: "display", style: "color:var(--dim)" }, p.rank), badge(p.name, p.color, 56), h("span", {}, p.name),
+    h("div", { class: "lb", style: "display:grid;gap:12px" }, s.players.slice(0, 8).map((p, i) => h("div", { class: "r" + (p.rank === 1 && p.score > 0 ? " first" : ""), "data-id": p.id, style: "animation:none" },
+      p.rank <= 3 ? h("img", { class: "rankb", src: `/art/ranks/place-${p.rank}.png`, alt: `#${p.rank}` }) : h("span", { class: "display", style: "color:var(--dim)" }, p.rank), avatar(p.avatar, 62), h("span", {}, p.name),
       h("span", { class: "pill", style: `background:var(--gold);font-size:24px;visibility:${p.lastPoints ? "visible" : "hidden"}` }, `+${fmt(p.lastPoints)}`),
       h("span", { class: "num", style: "font-size:44px" }, fmt(p.score))))));
 }
@@ -227,14 +266,18 @@ function podium() {
   show(h("div", { class: "kicker", style: "text-align:center" }, "Game over"),
     h("h1", { class: "title", style: "text-align:center" }, winners.length > 1 ? `${winners.join(" & ")} tie for the win!` : `${winners[0]} reads the room best!`),
     h("div", { class: "podium" }, order.map((p) => h("div", {},
-      h("div", { class: "who" }, badge(p.name, p.color, 110), p.name),
+      h("div", { class: "who" }, avatar(p.avatar, 120), p.name),
       h("div", { class: "step" + (p.rank === 1 ? " p1" : ""), style: `height:${heights[Math.min(p.rank, 3)]}px` }, p.rank,
-        h("div", { class: "bold", style: "font-size:28px" }, `${fmt(p.score)} pts`))))),
+        h("div", { class: "bold", style: "font-size:28px" }, `${fmt(p.score)} pts`),
+        h("img", { src: `/art/ranks/place-${Math.min(p.rank, 3)}.png`, alt: "", style: "width:70px;margin-top:8px" }))))),
     h("div", { class: "awards" }, (s.awards || []).map((a) => h("div", { class: "card award" },
-      h("div", { class: "kicker", style: "color:var(--gold)" }, a.title), h("div", { class: "row", style: "gap:14px;margin-top:10px" }, badge(a.name, a.color, 56),
+      h("div", { class: "kicker", style: "color:var(--gold)" }, a.title), h("div", { class: "row", style: "gap:14px;margin-top:10px" },
+        h("img", { src: `/art/awards/${a.title.toLowerCase().replace(/ /g, "-")}.png`, alt: "", style: "width:84px;height:84px" }),
         h("div", {}, h("div", { class: "bold", style: "font-size:30px" }, a.name), h("div", { class: "muted", style: "font-size:22px" }, a.detail)))))),
     h("div", { class: "row", style: "justify-content:center" }, primary("Play again", () => act({ type: "again" })),
-      h("button", { class: "btn", onclick: () => { act({ type: "end" }); sessionStorage.removeItem("st-host"); location.reload(); } }, "New room")));
+      h("button", { class: "btn", onclick: () => { act({ type: "end" }); sessionStorage.removeItem("st-host"); location.reload(); } }, "New room"),
+      h("a", { class: "btn", href: `/api/rooms/${room.code}/recap?token=${encodeURIComponent(room.token)}`, download: "" }, "Recap data")));
+  if (!cheered) { cheered = true; cue("fanfare"); }
 }
 
 boot().catch((e) => show(h("div", { class: "card" }, h("h2", {}, "Couldn't start a game"), h("p", { class: "muted" }, e.message))));

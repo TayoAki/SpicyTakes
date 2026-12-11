@@ -30,7 +30,7 @@ Deployed on Railway with Postgres (`DATABASE_URL`). Set `apiBase` in `data/confi
 To rebuild the zip after changes (from this folder):
 
 ```bash
-zip -qr dist/SpicyTakes.zip manifest source components images fonts data
+zip -qr dist/SpicyTakes.zip manifest source components images fonts data sounds
 ```
 
 To validate the BrightScript before sideloading (optional):
@@ -54,7 +54,9 @@ data/opinions.json          decks + takes, each with a crowd seed (% agree)
 fonts/                      Archivo Black + Poppins (SIL OFL 1.1)
 images/                     9-patch shapes, icons, background, channel art
 docs/                       flow specs, mockups, Mobbin references
-art/                        master illustrations (PNG) and editable interface SVGs, Art-Preview.jpg
+art/                        master illustrations, motion kit (art/motion-kit), Art-Preview.jpg
+recap/                      Remotion project: game recap, social clip, trailers (see docs/14)
+sounds/                     Roku sound cues (lock-in, drumroll, stamp-hit, fanfare)
 tools/                      data generator, simulator driver, balance sim. make_images.py and mockups_v1.py
                             produce the v1 placeholder art only (written to images_v1/)
 ```

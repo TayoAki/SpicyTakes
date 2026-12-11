@@ -14,6 +14,13 @@ sub render()
     m.circle.width = s
     m.circle.height = s
     m.circle.blendColor = m.top.color
+    hasAvatar = (m.top.avatar <> "")
+    if hasAvatar
+        m.circle.uri = "pkg:/images/avatars/" + m.top.avatar + ".png"
+        m.circle.blendColor = "0xFFFFFFFF"
+    else
+        m.circle.uri = "pkg:/images/circle.png"
+    end if
     initial = ""
     if Len(m.top.name) > 0 then initial = UCase(Left(m.top.name, 1))
     m.initial.font = UO_Font(Int(s * 0.46), "display")
@@ -21,6 +28,7 @@ sub render()
     m.initial.width = s
     m.initial.height = s
     m.initial.text = initial
+    m.initial.visible = not hasAvatar
     m.nameLbl.visible = m.top.showName
     nameSize = Int(s * 0.24)
     if nameSize < 24 then nameSize = 24

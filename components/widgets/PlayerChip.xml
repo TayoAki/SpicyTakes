@@ -7,6 +7,7 @@
     <field id="size" type="float" value="120" onChange="render"/>
     <field id="showName" type="boolean" value="true" onChange="render"/>
     <field id="nameColor" type="string" value="0xFFFFFFFF" onChange="render"/>
+    <field id="avatar" type="string" value="" onChange="render"/>
   </interface>
   <script type="text/brightscript" uri="pkg:/components/common/Utils.brs"/>
   <script type="text/brightscript" uri="pkg:/components/widgets/PlayerChip.brs"/>

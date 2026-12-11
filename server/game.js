@@ -7,6 +7,7 @@ const { makeCode } = require("./store");
 const PLAYER_COLORS = ["#FF7948", "#82E0A9", "#FFCC54", "#BB95FF", "#FF6690", "#6CC4FF", "#C8E86B", "#FFA24C",
   "#F2A0E6", "#7FE3E0", "#E8CAD7", "#FFD9A8"];
 const MAX_PLAYERS = 12;
+const AVATARS = ["disco", "pickle", "gamepad", "egg", "popcorn", "skate", "bolt", "planet"];
 const WRITE_SECONDS = 75;
 const SEED_WEIGHT = 50; // editorial seed counts as this many virtual votes
 
@@ -80,7 +81,7 @@ class Room {
   close() { this.clearTimers(); this.phase = "closed"; this.bump(); this.listeners.clear(); }
 
   // ---------- players ----------
-  join(nameInput, colorIndex) {
+  join(nameInput, colorIndex, avatarInput) {
     const c = checkName(nameInput);
     if (!c.ok) return { error: c.error };
     if (this.phase === "podium" || this.phase === "closed") return { error: "This game has ended." };
@@ -90,8 +91,11 @@ class Room {
     const used = new Set([...this.players.values()].map((p) => p.colorIndex));
     let ci = Number.isInteger(colorIndex) && colorIndex >= 0 && colorIndex < PLAYER_COLORS.length && !used.has(colorIndex) ? colorIndex : -1;
     if (ci < 0) ci = PLAYER_COLORS.findIndex((_, i) => !used.has(i));
+    // Avatars can repeat in big rooms (8 designs, 12 seats); unused ones are preferred.
+    const usedAv = new Set([...this.players.values()].map((p) => p.avatar));
+    let avatar = AVATARS.includes(avatarInput) ? avatarInput : AVATARS.find((a) => !usedAv.has(a)) || AVATARS[this.players.size % AVATARS.length];
     const p = {
-      id: token().slice(0, 8), token: token(), name: c.name, colorIndex: ci, color: PLAYER_COLORS[ci],
+      id: token().slice(0, 8), token: token(), name: c.name, colorIndex: ci, color: PLAYER_COLORS[ci], avatar,
       score: 0, lastPoints: 0, connected: true, joinedAt: now(),
       stats: { minority: 0, majority: 0, bestError: 999, exact: 0, answered: 0, speedSum: 0 },
     };
@@ -138,6 +142,7 @@ class Room {
       p.stats = { minority: 0, majority: 0, bestError: 999, exact: 0, answered: 0, speedSum: 0 };
     }
     this.round = 0;
+    this.history = [];
     this.deckPool = pool;
     if (this.settings.writeRound) {
       this.phase = "write";
@@ -237,10 +242,11 @@ class Room {
     const actualPct = n ? Math.round((agreeIds.length * 100) / n) : 0;
     const minoritySide = n < 2 ? null : agreeIds.length * 2 < n ? "agree" : agreeIds.length * 2 > n ? "disagree" : null;
     const per = [];
+    for (const p of this.players.values()) p.prevRank = this.rankOf(p.score);
     for (const p of this.players.values()) {
       const a = answers[p.id];
       p.lastPoints = 0;
-      if (!a) { per.push({ id: p.id, name: p.name, color: p.color, vote: null, predict: null, points: 0 }); continue; }
+      if (!a) { per.push({ id: p.id, name: p.name, color: p.color, avatar: p.avatar, vote: null, predict: null, points: 0 }); continue; }
       const s = scoreAnswer(a.predict, actualPct, a.at, startedAt, endsAt);
       p.score += s.points; p.lastPoints = s.points;
       p.stats.answered++;
@@ -249,7 +255,7 @@ class Room {
       p.stats.bestError = Math.min(p.stats.bestError, s.error);
       if (minoritySide) { if (a.vote === minoritySide) p.stats.minority++; else p.stats.majority++; }
       else if (n >= 2 && (agreeIds.length === 0 || agreeIds.length === n)) p.stats.majority++; // unanimous
-      per.push({ id: p.id, name: p.name, color: p.color, vote: a.vote, predict: a.predict, points: s.points, error: s.error,
+      per.push({ id: p.id, name: p.name, color: p.color, avatar: p.avatar, vote: a.vote, predict: a.predict, points: s.points, error: s.error,
         minority: !!minoritySide && a.vote === minoritySide });
     }
     const answered = per.filter((x) => x.vote);
@@ -269,8 +275,23 @@ class Room {
       minorityNames: per.filter((x) => x.minority).map((x) => x.name), perPlayer: per,
       author: take.author ? "Written by someone in this room" : null,
     };
+    // round record for the recap video
+    (this.history || (this.history = [])).push({
+      take: take.text, deckName: take.deckName, fromRoom: take.source === "room", actualPct, avgPredict, verdict,
+      votes: per.filter((x) => x.vote).map((x) => ({ id: x.id, choice: x.vote, predict: x.predict, points: x.points, error: x.error })),
+    });
     this.phase = "reveal";
     this.bump();
+  }
+
+  // Everything the Remotion recap needs, frozen at the podium. Only shared with people in the room.
+  recap() {
+    if (this.phase !== "podium") return null;
+    return {
+      mode: "live", demo: false, room: this.code, finishedAt: new Date().toISOString(),
+      players: this.ranked().map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, color: p.color, score: p.score, rank: this.rankOf(p.score) })),
+      rounds: this.history || [], awards: this.awards(),
+    };
   }
 
   next() {
@@ -308,7 +329,7 @@ class Room {
       const cands = ps.filter((p) => !given.has(p.id) && filter(p)).sort(sortFn);
       if (!cands.length) return null;
       given.add(cands[0].id);
-      return { title, name: cands[0].name, color: cands[0].color, detail: detail(cands[0]) };
+      return { title, name: cands[0].name, color: cands[0].color, avatar: cands[0].avatar, detail: detail(cands[0]) };
     };
     return [
       pick("Most Unpopular", (a, b) => b.stats.minority - a.stats.minority, (p) => `${p.stats.minority} unpopular take${p.stats.minority === 1 ? "" : "s"}`, (p) => p.stats.minority > 0),
@@ -338,7 +359,7 @@ class Room {
     v.settings = this.settings;
     v.customDecks = this.settings.customDecks.map((c) => ({ code: c, title: this.customDecks[c] ? this.customDecks[c].title : c,
       takes: this.customDecks[c] ? this.customDecks[c].takes.length : 0 }));
-    v.players = this.ranked().map((p) => ({ id: p.id, name: p.name, color: p.color, score: p.score, lastPoints: p.lastPoints,
+    v.players = this.ranked().map((p) => ({ id: p.id, name: p.name, color: p.color, avatar: p.avatar, score: p.score, lastPoints: p.lastPoints,
       connected: p.connected, rank: this.rankOf(p.score),
       answered: this.phase === "question" ? !!this.current.answers[p.id] : undefined,
       written: this.phase === "write" ? (this.written.get(p.id) || []).length : undefined }));
@@ -352,7 +373,8 @@ class Room {
 
   playerView(p) {
     const v = this.baseView();
-    v.you = { id: p.id, name: p.name, color: p.color, score: p.score, rank: this.rankOf(p.score), lastPoints: p.lastPoints };
+    v.you = { id: p.id, name: p.name, color: p.color, avatar: p.avatar, score: p.score, rank: this.rankOf(p.score), lastPoints: p.lastPoints,
+      prevRank: p.prevRank || this.rankOf(p.score) };
     v.playerCount = this.players.size;
     if (this.phase === "question") {
       const a = this.current.answers[p.id];
@@ -391,4 +413,4 @@ class Rooms {
   }
 }
 
-module.exports = { Room, Rooms, scoreAnswer, PLAYER_COLORS, MAX_PLAYERS };
+module.exports = { Room, Rooms, scoreAnswer, PLAYER_COLORS, MAX_PLAYERS, AVATARS };

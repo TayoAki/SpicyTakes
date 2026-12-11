@@ -61,7 +61,19 @@ sub buildParty(d as Object)
     banner.id = "banner"
     banner.translation = [150, 770]
     UO_Panel(banner, 0, 0, 1180, 200, bannerColor)
-    UO_Label(banner, d.headline, 56, m.t.ink, 50, 28, 1100, 0, "left", "display")
+    stampName = "unpopular"
+    if d.headline = "HIVE MIND" then stampName = "hive-mind"
+    if d.headline = "SPLIT DECISION" then stampName = "split-decision"
+    if d.minority <> "" and n >= 3 and (d.agree.count() = 1 or d.disagree.count() = 1) then stampName = "lone-wolf"
+    stamp = UO_Icon(banner, "pkg:/images/motion/" + stampName + ".png", 42, 7, 362, 99, "0xFFFFFFFF")
+    stamp.id = "verdictPrint"
+    stamp.scaleRotateCenter = [181, 49]
+    UO_Motion(banner, "verdictPrint", "scale", [0, 0.55, 0.78, 1], [[1.7, 1.7], [0.9, 0.9], [1.05, 1.05], [1, 1]], 0.34, 1.1)
+    UO_Cue("drumroll")
+    m.hitTimer = m.top.createChild("Timer")
+    m.hitTimer.duration = 1.26
+    m.hitTimer.observeField("fire", "stampSound")
+    m.hitTimer.control = "start"
     sub1 = d.sub
     if d.mindLine <> "" then sub1 = sub1 + "   " + d.mindLine
     s = UO_Label(banner, sub1, 28, m.t.ink, 50, 112, 1100, 70, "left", "bold")
@@ -72,6 +84,10 @@ sub buildParty(d as Object)
     end if
     b = UO_Button(m.top, "See scores", 1390, 822, 380, 96, "primary")
     b.isFocused = true
+end sub
+
+sub stampSound()
+    UO_Cue("stamp-hit")
 end sub
 
 sub placeChips(list as Object, x0 as Float, y0 as Float, highlight as Boolean)

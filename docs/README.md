@@ -56,6 +56,7 @@ flowchart LR
 | 11 | [Playtest report](11-playtest-report.md) | Simulated games, bugs, design and pacing gaps | `tools/sim_drive.py`, `tools/balance_sim.py` |
 | 12 | [Live mode: architecture, API, scoring](12-live-architecture.md) | Server, Roku polling, WebSocket API, Predict-the-room scoring, safety | `server/`, `components/LiveTask.*` |
 | 13 | [Live mode screens](13-live-screens.md) | Phone controller, Roku and browser hosts, deck creator (with Kahoot/Mentimeter references) | `server/public/`, `views/Live*View.*` |
+| 14 | [Motion, sound and recap videos](14-motion-and-recaps.md) | Motion kit across Roku, web host and phones, plus Remotion recaps from real games | `recap/`, `art/motion-kit/` |
 
 ## Game rules in one paragraph
 

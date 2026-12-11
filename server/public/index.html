@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#240C20">
 <title>Spicy Takes · Join a game</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:title" content="Join my Spicy Takes room">
+<meta property="og:description" content="Bring a hot take and pick a side. Join on your phone.">
+<meta property="og:image" content="{{ORIGIN}}/link-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/app.css">
 <style>
   body { min-height: 100dvh; }
@@ -14,6 +23,9 @@
   .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
   .sw { aspect-ratio: 1; border-radius: 50%; border: 4px solid transparent; cursor: pointer; }
   .sw[aria-pressed="true"] { border-color: var(--text); transform: scale(1.08); }
+  .avatars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .avb { background: var(--surface2); border: 3px solid transparent; border-radius: 18px; padding: 6px; cursor: pointer; display: grid; place-items: center; }
+  .avb[aria-pressed="true"] { border-color: var(--text); background: var(--agree); transform: scale(1.04); }
   .links { margin-top: auto; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   .links a { font-family: PopB; color: var(--muted); text-decoration: none; padding: 10px; }
   /* controller */
@@ -43,7 +55,7 @@
 <main class="wrap" id="app" aria-live="polite"></main>
 <script src="/common.js"></script>
 <script>
-const { h, api, connect, toast, fmt, badge, countdown, COLORS } = ST;
+const { h, api, connect, toast, fmt, badge, countdown, COLORS, AVATARS, cue, buzz, soundToggle, countUp, avatar } = ST;
 const app = document.getElementById("app");
 const params = new URLSearchParams(location.search);
 const saved = JSON.parse(localStorage.getItem("st-player") || "null");
@@ -54,6 +66,11 @@ function screen(...kids) { app.replaceChildren(...kids); }
 // ---------- join ----------
 function joinScreen(prefill, err) {
   let color = Math.floor(Math.random() * COLORS.length);
+  let av = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+  const avatars = h("div", { class: "avatars", role: "radiogroup", "aria-label": "Pick your avatar" },
+    AVATARS.map((id) => h("button", { class: "avb", type: "button", "aria-label": id, "aria-pressed": id === av,
+      onclick: () => { av = id; avatars.querySelectorAll(".avb").forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("aria-label") === id)); } },
+      avatar(id, 64))));
   const code = h("input", { class: "field code", maxlength: 4, autocomplete: "off", autocapitalize: "characters", placeholder: "CODE", "aria-label": "Game code", value: prefill || "" });
   const name = h("input", { class: "field", maxlength: 12, placeholder: "Your name", "aria-label": "Your name", autocomplete: "nickname" });
   const swatches = h("div", { class: "swatches", role: "radiogroup", "aria-label": "Pick your color" },
@@ -66,7 +83,8 @@ function joinScreen(prefill, err) {
       e.preventDefault(); error.textContent = ""; go.disabled = true;
       try {
         const c = code.value.trim().toUpperCase();
-        const r = await api("POST", `/api/rooms/${c}/join`, { name: name.value, colorIndex: color });
+        const r = await api("POST", `/api/rooms/${c}/join`, { name: name.value, colorIndex: color, avatar: av });
+        cue("lock-in"); buzz(25);
         localStorage.setItem("st-player", JSON.stringify({ code: c, token: r.token, id: r.playerId }));
         history.replaceState(null, "", `/?room=${c}`);
         play(c, r.token);
@@ -75,10 +93,12 @@ function joinScreen(prefill, err) {
     h("div", { class: "kicker" }, "Join a game"),
     h("label", { class: "muted" }, "Game code from the TV"), code,
     h("label", { class: "muted" }, "Your name"), name,
+    h("label", { class: "muted" }, "Your avatar"), avatars,
     h("label", { class: "muted" }, "Your color"), swatches,
     error, go);
   screen(
     h("img", { class: "brand", src: "/img/brand.png", alt: "Spicy Takes" }),
+    prefill ? h("img", { class: "hero-art", src: "/art/phone/join.png", alt: "" }) : null,
     form,
     h("nav", { class: "links" }, h("a", { href: "/host" }, "Host on this screen"), h("a", { href: "/create" }, "Make a deck")));
   (prefill ? name : code).focus();
@@ -102,14 +122,14 @@ function play(code, token) {
 
 function header() {
   const y = state.you;
-  return h("div", { class: "top" }, badge(y.name, y.color), h("span", { class: "name" }, y.name),
-    h("span", { class: "score", "aria-label": "Your score" }, fmt(y.score)));
+  return h("div", { class: "top" }, avatar(y.avatar, 44), h("span", { class: "name" }, y.name),
+    h("span", { class: "score", "aria-label": "Your score" }, fmt(y.score)), soundToggle());
 }
 function timerBar() {
   const bar = h("i", { style: "width:100%" });
   const wrap = h("div", { class: "timer" }, h("div", { class: "bar", role: "progressbar", "aria-label": "Time left" }, bar));
   const total = state.phase === "question" ? (state.endsAt - state.serverNow) : (state.endsAt - state.serverNow);
-  wrap._onTick = (left) => { bar.style.width = (100 * left / Math.max(1, total)) + "%"; };
+  wrap._onTick = (left) => { bar.style.width = (100 * left / Math.max(1, total)) + "%"; wrap.classList.toggle("urgent", left > 0 && left <= 5000); };
   countdown(wrap, state.endsAt, offset, total);
   return wrap;
 }
@@ -118,8 +138,9 @@ function render() {
   const s = state;
   if (s.phase === "closed") return joinScreen("", "The host ended the game.");
   if (s.phase === "lobby") {
+    podiumCheered = false; resultShownFor = -1;
     return screen(header(), h("div", { class: "card center" },
-      h("img", { class: "sticker", src: "/img/mic.png", alt: "" }),
+      h("img", { class: "hero-art pop", src: "/art/phone/waiting.png", alt: "" }),
       h("h2", {}, "You're in!"), h("p", { class: "muted" }, "Look for your name on the big screen. The game starts when the host is ready."),
       h("p", { class: "dim" }, `${s.playerCount} player${s.playerCount === 1 ? "" : "s"} in the room`)));
   }
@@ -135,7 +156,7 @@ function renderWrite() {
   const list = h("ol", { class: "mine muted" }, s.myTakes.map((t) => h("li", {}, t)));
   if (left <= 0) {
     return screen(header(), timerBar(), h("div", { class: "card center" },
-      h("img", { class: "sticker", src: "/img/secret_ballot.png", alt: "" }), h("h2", {}, "Takes sealed!"),
+      sealArt(), h("h2", {}, "Takes sealed!"),
       h("p", { class: "muted" }, "Nobody will know they're yours. Watch the TV."), list));
   }
   const ta = h("textarea", { class: "field", maxlength: 120, placeholder: "Pineapple belongs on everything.", "aria-label": "Your take" });
@@ -147,6 +168,7 @@ function renderWrite() {
     send.disabled = true;
     const r = await conn.act({ type: "write", text: ta.value });
     if (r.error) { err.textContent = r.error; send.disabled = false; }
+    else { cue("lock-in"); buzz(25); }
   };
   screen(header(), timerBar(), h("div", { class: "card", style: "display:grid;gap:12px" },
     h("div", { class: "kicker" }, "Write a hot take"), h("p", { class: "muted", style: "margin:0" }, "The room votes on it. Your name stays secret."),
@@ -159,7 +181,7 @@ function renderQuestion() {
   if (draftRound !== s.round) { draft = { vote: null, predict: 50 }; draftRound = s.round; }
   if (s.myAnswer) {
     return screen(header(), timerBar(), h("div", { class: "card center" },
-      h("img", { class: "sticker", src: "/img/secret_ballot.png", alt: "" }), h("h2", {}, "Locked in"),
+      sealArt(), h("h2", {}, "Ballot sealed"),
       h("p", { class: "muted" }, `You said ${s.myAnswer.vote.toUpperCase()} and guessed ${s.myAnswer.predict}% agree.`),
       h("p", { class: "dim" }, "Waiting for everyone else…")));
   }
@@ -177,6 +199,7 @@ function renderQuestion() {
     lock.disabled = true;
     const r = await conn.act({ type: "answer", vote: draft.vote, predict: draft.predict });
     if (r.error) { err.textContent = r.error; lock.disabled = false; }
+    else { cue("lock-in"); buzz(25); }
   };
   screen(header(), timerBar(),
     h("div", { class: "card" }, h("div", { class: "kicker" }, `Take ${s.round} of ${s.total}`), h("p", { class: "take" }, `“${s.take.text}”`)),
@@ -187,29 +210,52 @@ function renderQuestion() {
     err, lock);
 }
 
+function moveChip(y) {
+  const d = (y.prevRank || y.rank) - y.rank;
+  if (d > 0) return h("span", { class: "move" }, `▲ ${d} place${d > 1 ? "s" : ""}`);
+  if (d < 0) return h("span", { class: "move down" }, `▼ ${-d} place${d < -1 ? "s" : ""}`);
+  return h("span", { class: "move same" }, "Rank held");
+}
+let resultShownFor = -1;
 function renderResult() {
   const s = state, r = s.result, m = r && r.mine;
+  const first = resultShownFor !== s.round; resultShownFor = s.round;
   const lines = [];
-  if (!m || !m.vote) lines.push(h("h2", {}, "Too slow!"), h("p", { class: "muted" }, "No answer this round."));
-  else {
-    lines.push(h("div", { class: "big" }, `+${fmt(m.points)}`));
+  if (!m || !m.vote) {
+    lines.push(h("img", { class: "hero-art", src: "/art/phone/too-slow.png", alt: "" }), h("h2", {}, "Too slow!"), h("p", { class: "muted" }, "The vote closed before your ballot arrived."));
+  } else {
+    if (r.verdict) lines.push(h("img", { class: "stamp", src: `/art/verdicts/${stampFor(r.verdict)}.png`, alt: r.verdict }));
+    const pts = h("div", { class: "big" }, `+${fmt(m.points)}`);
+    if (first) countUp(pts, m.points);
+    lines.push(pts);
     lines.push(h("p", { class: "muted" }, `The room: ${r.actualPct}% agree. You guessed ${m.predict}% (${m.error === 0 ? "perfect read!" : m.error + " off"}).`));
     if (m.minority) lines.push(h("p", { class: "bold", style: "color:var(--disagree)" }, "Your take was UNPOPULAR. Respect."));
+    if (first) { cue("stamp-hit"); buzz([15, 35, 20]); }
   }
-  screen(header(), h("div", { class: "card center", style: "display:grid;gap:6px" },
-    h("div", { class: "kicker" }, r ? r.verdict : "Results"), ...lines,
-    h("p", { class: "bold" }, `You're #${s.you.rank} of ${s.playerCount}`)),
+  screen(header(), h("div", { class: "card center", style: "display:grid;gap:8px;justify-items:center" },
+    ...lines, h("p", { class: "bold", style: "margin:4px 0 0" }, `You're #${s.you.rank} of ${s.playerCount}`), s.round > 1 ? moveChip(s.you) : null),
     h("p", { class: "center dim" }, "Eyes on the big screen"));
 }
+function stampFor(v) { return { "HIVE MIND": "hive-mind", "SPLIT DECISION": "split-decision", "LONE WOLF": "lone-wolf" }[v] || "unpopular"; }
+function sealArt() {
+  return h("div", { class: "seal-stage", role: "img", "aria-label": "Sealed ballot" },
+    h("img", { class: "paper", src: "/art/phone/envelope-base.png", alt: "" }), h("img", { class: "wax", src: "/art/phone/wax-seal.png", alt: "" }));
+}
 
+let podiumCheered = false;
 function renderPodium() {
-  const s = state;
+  const s = state, rank = s.you.rank;
   const aw = (s.awards || []).filter((a) => a.name === s.you.name);
-  screen(header(), h("div", { class: "card center", style: "display:grid;gap:8px" },
-    h("img", { class: "sticker", src: "/img/trophy.png", alt: "" }),
-    h("div", { class: "kicker" }, "Game over"), h("div", { class: "big" }, `#${s.you.rank}`),
-    h("p", { class: "muted" }, `${fmt(s.you.score)} points`),
-    aw.map((a) => h("p", { class: "bold", style: "color:var(--gold)" }, `${a.title}: ${a.detail}`))),
+  const art = rank <= 3 ? h("img", { class: "hero-art pop", src: `/art/ranks/place-${rank}.png`, alt: `Place ${rank}`, style: "max-height:170px" })
+    : h("img", { class: "hero-art", src: "/art/hosts/deflated.png", alt: "", style: "max-height:170px" });
+  if (!podiumCheered) { podiumCheered = true; if (rank <= 3) { cue("fanfare"); buzz([20, 40, 20, 40, 60]); } }
+  screen(header(), h("div", { class: "card center", style: "display:grid;gap:8px;justify-items:center" },
+    art, h("div", { class: "kicker" }, "Game over"), h("div", { class: "big" }, `#${rank}`),
+    h("p", { class: "muted", style: "margin:0" }, `${fmt(s.you.score)} points`),
+    aw.map((a) => h("div", { class: "row", style: "display:flex;gap:10px;align-items:center" },
+      h("img", { src: `/art/awards/${a.title.toLowerCase().replace(/ /g, "-")}.png`, alt: "", width: 56, height: 56 }),
+      h("b", { style: "color:var(--gold)" }, `${a.title}: ${a.detail}`))),
+    null),
     h("p", { class: "center dim" }, "The host can start another round from the TV."));
 }
 

@@ -2,17 +2,23 @@
 sub init()
     m.t = UO_Theme()
     m.idx = 0
+    ' QR sits in the white square of the frame artwork (80..688 of 768 -> 44..376 of 420)
+    UO_Icon(m.top, "pkg:/images/lobby/qr-frame.png", 130, 40, 420, 420, "0xFFFFFFFF")
     m.qr = m.top.createChild("Poster")
-    m.qr.translation = [150, 90]
-    m.qr.width = 360
-    m.qr.height = 360
+    m.qr.translation = [174, 84]
+    m.qr.width = 332
+    m.qr.height = 332
     m.qr.loadDisplayMode = "scaleToFit"
-    UO_Icon(m.top, "pkg:/images/brand.png", 560, 70, 300, 200, "0xFFFFFFFF")
-    UO_Label(m.top, "JOIN ON YOUR PHONE", 28, m.t.primary, 570, 285, 0, 0, "left", "bold")
-    m.hostLbl = UO_Label(m.top, "", 46, m.t.text, 570, 325, 1200, 0, "left", "bold")
-    UO_Label(m.top, "Game code", 34, m.t.muted, 570, 432, 0, 0, "left", "medium")
-    m.codeLbl = UO_Label(m.top, "...", 120, m.t.gold, 780, 370, 0, 0, "left", "display")
-    m.countLbl = UO_Label(m.top, "", 28, m.t.primary, 150, 520, 1000, 0, "left", "bold")
+    scan = UO_Icon(m.top, "pkg:/images/lobby/scan-me.png", 220, 430, 240, 71, "0xFFFFFFFF")
+    scan.rotation = 0.05
+    UO_Icon(m.top, "pkg:/images/brand.png", 600, 60, 300, 200, "0xFFFFFFFF")
+    UO_Label(m.top, "JOIN ON YOUR PHONE", 28, m.t.primary, 610, 275, 0, 0, "left", "bold")
+    m.hostLbl = UO_Label(m.top, "", 44, m.t.text, 610, 315, 1160, 0, "left", "bold")
+    UO_Label(m.top, "Game code", 34, m.t.muted, 610, 422, 0, 0, "left", "medium")
+    m.codeLbl = UO_Label(m.top, "...", 120, m.t.gold, 820, 360, 0, 0, "left", "display")
+    m.host = UO_Icon(m.top, "pkg:/images/motion/shushing.png", 1600, 250, 170, 170, "0xFFFFFFFF")
+    m.known = {}
+    m.countLbl = UO_Label(m.top, "", 28, m.t.primary, 150, 530, 1000, 0, "left", "bold")
     m.chips = m.top.createChild("Group")
     m.card = m.top.createChild("Group")
     m.card.translation = [1230, 520]
@@ -59,8 +65,17 @@ sub onData()
     for i = 0 to n - 1
         p = d.players[i]
         if i < 12
-            c = UO_Chip(m.chips, p.name, UO_Hex(p.color), 150 + (i mod 6) * 170 + 25, 575 + Int(i / 6) * 170, 90, true)
+            av = ""
+            if p.avatar <> invalid then av = p.avatar
+            c = UO_Chip(m.chips, p.name, UO_Hex(p.color), 150 + (i mod 6) * 170 + 25, 580 + Int(i / 6) * 165, 90, true, av)
             if not p.connected then c.opacity = 0.4
+            if not m.known.DoesExist(p.id)
+                ' a new phone just joined: pop its badge in and play the lock-in cue
+                m.known[p.id] = true
+                c.id = "join" + p.id
+                UO_Pop(m.chips, c, 90)
+                UO_Cue("lock-in")
+            end if
         end if
     end for
     names = ""

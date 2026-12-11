@@ -121,7 +121,7 @@ app.get("/api/rooms/:code", (req, res) => {
 app.post("/api/rooms/:code/join", limit("join", 30, 60000), (req, res) => {
   const room = rooms.get(req.params.code);
   if (!room || room.phase === "closed") return res.status(404).json({ error: "No game with that code. Check the TV." });
-  const r = room.join(req.body.name, req.body.colorIndex);
+  const r = room.join(req.body.name, req.body.colorIndex, req.body.avatar);
   if (r.error) return res.status(400).json({ error: r.error });
   res.json({ playerId: r.player.id, token: r.player.token, state: room.playerView(r.player) });
 });
@@ -156,6 +156,16 @@ app.post("/api/rooms/:code/action", limit("act", 120, 60000), async (req, res) =
   if (!room) return res.status(404).json({ error: "Room closed." });
   const r = await handleAction(room, String(req.body.token || ""), req.body);
   res.status(r.error ? 400 : 200).json(r);
+});
+
+// ---------- recap data for the Remotion video (room members only, podium only) ----------
+app.get("/api/rooms/:code/recap", (req, res) => {
+  const room = rooms.get(req.params.code);
+  if (!room) return res.status(404).json({ error: "Room closed." });
+  if (!viewFor(room, String(req.query.token || ""))) return res.status(403).json({ error: "Not in this room." });
+  const recap = room.recap();
+  if (!recap) return res.status(409).json({ error: "The recap is ready when the game ends." });
+  res.set("Content-Disposition", `attachment; filename="spicy-takes-${room.code}-recap.json"`).json(recap);
 });
 
 // ---------- custom decks (Kahoot-style creator) ----------
@@ -199,13 +209,18 @@ app.put("/api/decks/:code", limit("deck", 30, 60000), async (req, res) => {
 // ---------- QR code for the join link ----------
 app.get("/qr/:code.png", async (req, res) => {
   const code = String(req.params.code).toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const png = await QRCode.toBuffer(`${publicUrl(req)}/?room=${code}`, { width: 420, margin: 1, color: { dark: "#250E23", light: "#FFF1D6" } });
+  // white background with the standard 4-module quiet zone, to sit inside the white square of the QR frame art
+  const png = await QRCode.toBuffer(`${publicUrl(req)}/?room=${code}`, { width: 480, margin: 4, color: { dark: "#250E23", light: "#FFFFFF" } });
   res.type("png").set("Cache-Control", "public, max-age=3600").send(png);
 });
 
 // ---------- static web apps + shared art ----------
 app.use("/img", express.static(path.join(ROOT, "images"), { maxAge: "7d" }));
 app.use("/fonts", express.static(path.join(ROOT, "fonts"), { maxAge: "30d" }));
+// Join page: fill in the absolute site address for link previews (og:image needs a full URL).
+const fs = require("fs");
+const indexHtml = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
+app.get(["/", "/index.html"], (req, res) => res.type("html").send(indexHtml.replaceAll("{{ORIGIN}}", publicUrl(req))));
 app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"] }));
 
 // ---------- WebSocket for web clients ----------

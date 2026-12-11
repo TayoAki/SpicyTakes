@@ -135,3 +135,30 @@ test("player view never leaks other players' answers during the question", () =>
   assert.ok(!JSON.stringify(hv.players).includes("agree"));
   r.clearTimers();
 });
+
+test("avatars: chosen, defaulted to unused, can repeat past 8 players", () => {
+  const r = room();
+  assert.equal(join(r, "A").avatar, "disco");
+  assert.equal(r.join("B", 1, "planet").player.avatar, "planet");
+  assert.equal(r.join("C", 2, "not-an-avatar").player.avatar, "pickle");
+  for (const n of ["D", "E", "F", "G", "H", "I"]) join(r, n);
+  assert.equal(r.players.size, 9);
+});
+
+test("recap: rounds, votes and final standings at the podium only", () => {
+  const r = room({ rounds: 3 });
+  const a = join(r, "A"), b = join(r, "B"), c = join(r, "C");
+  r.start();
+  assert.equal(r.recap(), null);
+  for (let i = 0; i < 3; i++) {
+    r.answer(a, "agree", 33); r.answer(b, "disagree", 30); r.answer(c, "disagree", 70);
+    r.next(); if (i < 2) r.next();
+  }
+  const rc = r.recap();
+  assert.equal(rc.mode, "live");
+  assert.equal(rc.rounds.length, 3);
+  assert.equal(rc.rounds[0].votes.length, 3);
+  assert.equal(rc.rounds[0].verdict, "LONE WOLF");
+  assert.equal(rc.players[0].rank, 1);
+  assert.ok(rc.players.every((p) => p.avatar));
+});

@@ -1,0 +1,7 @@
+{
+  "name": "spicy-takes-recap",
+  "private": true,
+  "type": "module",
+  "scripts": {"studio": "remotion studio src/index.jsx", "recap": "remotion render src/index.jsx Recap out/recap.mp4 --props=sample-game.json", "render": "remotion render src/index.jsx"},
+  "dependencies": {"@remotion/cli":"4.0.443","remotion":"4.0.443","react":"19.1.0","react-dom":"19.1.0"}
+}

@@ -71,6 +71,32 @@ const ST = (() => {
     };
     tick(); el._t = setInterval(tick, 200);
   }
+  // ---------- motion kit: sound cues, haptics, count-up ----------
+  const AVATARS = ["disco", "pickle", "gamepad", "egg", "popcorn", "skate", "bolt", "planet"];
+  const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cues = {};
+  const isOn = () => localStorage.getItem("st-sound") === "on";
+  function cue(id) {
+    if (!isOn()) return;
+    const a = cues[id] || (cues[id] = new Audio(`/sound/${id}.wav`));
+    try { a.currentTime = 0; a.play().catch(() => {}); } catch {}
+  }
+  function buzz(pattern) { if (!reduced() && navigator.vibrate) navigator.vibrate(pattern); }
+  function soundToggle() {
+    const label = () => (isOn() ? "🔊 Sound on" : "🔈 Sound off");
+    const b = h("button", { class: "snd", type: "button", "aria-pressed": isOn(), title: "Sound" }, label());
+    b.onclick = () => { localStorage.setItem("st-sound", isOn() ? "off" : "on"); b.setAttribute("aria-pressed", isOn()); b.textContent = label(); cue("lock-in"); };
+    return b;
+  }
+  function countUp(el, target, ms = 720, prefix = "+") {
+    if (reduced()) { el.textContent = prefix + fmt(target); return; }
+    const t0 = performance.now();
+    const step = (now) => { const t = Math.min(1, (now - t0) / ms); el.textContent = prefix + fmt(Math.round(target * (1 - (1 - t) ** 3))); if (t < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  function avatar(id, size = 44, extra = "") {
+    return h("img", { class: "av", src: `/art/avatars/${AVATARS.includes(id) ? id : "disco"}.png`, alt: "", width: size, height: size, style: `width:${size}px;height:${size}px;${extra}` });
+  }
   const COLORS = ["#FF7948", "#82E0A9", "#FFCC54", "#BB95FF", "#FF6690", "#6CC4FF", "#C8E86B", "#FFA24C", "#F2A0E6", "#7FE3E0", "#E8CAD7", "#FFD9A8"];
-  return { h, api, connect, toast, fmt, badge, countdown, COLORS };
+  return { h, api, connect, toast, fmt, badge, countdown, COLORS, AVATARS, cue, buzz, soundToggle, countUp, avatar, reduced };
 })();

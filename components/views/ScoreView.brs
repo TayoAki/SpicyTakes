@@ -27,7 +27,9 @@ sub onData()
         if i = 0 and r.score > 0 then UO_Panel(g, 0, 0, 1400, rowH, m.t.gold, "pkg:/images/ring_sel.9.png")
         rank = UO_Label(g, (i + 1).ToStr(), 40, m.t.muted, 30, 0, 60, rowH, "center", "display")
         rank.vertAlign = "center"
-        UO_Chip(g, r.name, r.color, 120, 12, 60, false)
+        av = ""
+        if r.avatar <> invalid then av = r.avatar
+        UO_Chip(g, r.name, r.color, 120, 12, 60, false, av)
         nm = UO_Label(g, r.name, 38, m.t.text, 210, 0, 700, rowH, "left", "bold")
         nm.vertAlign = "center"
         if r.delta > 0
@@ -37,7 +39,12 @@ sub onData()
         end if
         sc = UO_Label(g, UO_Num(r.score), 48, m.t.text, 1140, 0, 220, rowH, "right", "display")
         sc.vertAlign = "center"
-        UO_Enter(m.top, g.id, y + 30, y, 260, i * 0.06)
+        if r.previousRank <> invalid
+            startY = 240 + r.previousRank * (rowH + gap)
+            UO_Motion(m.top, g.id, "translation", [0, 0.15, 0.85, 1], [[260, startY], [260, startY], [260, y], [260, y]], 0.72)
+        else
+            UO_Enter(m.top, g.id, y + 30, y, 260, i * 0.06)
+        end if
     end for
 end sub
 
