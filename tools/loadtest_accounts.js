@@ -122,13 +122,17 @@ async function runHost(h) {
   await sleep(2000);
   const st = await hc.act({ type: "start" });
   expect("room: started", !st.error, st.error);
+  let handled = "";
   for (;;) {
-    const v0 = hc.state.version;
-    const x = await hc.waitFor((q) => q.version !== v0, 90000);
-    if (!x) { expect("room: progressed", false, h.code); break; }
-    if (x.phase === "reveal") { await sleep(rnd(1500, 3000)); await hc.act({ type: "next" }); }
-    else if (x.phase === "leaderboard") { await sleep(rnd(1000, 2000)); await hc.act({ type: "next" }); }
-    else if (x.phase === "podium") break;
+    const x = hc.state, key = x.phase + x.round;
+    if (key !== handled) {
+      handled = key;
+      if (x.phase === "reveal") { await sleep(rnd(1500, 3000)); await hc.act({ type: "next" }); continue; }
+      if (x.phase === "leaderboard") { await sleep(rnd(1000, 2000)); await hc.act({ type: "next" }); continue; }
+      if (x.phase === "podium") break;
+    }
+    const v0 = x.version;
+    if (!(await hc.waitFor((q) => q.version !== v0, 90000))) { expect("room: progressed", false, `${h.code} stuck in ${x.phase}`); break; }
   }
   await sleep(1500);
   const games = await c.req("GET", "/api/me/games");
@@ -182,7 +186,7 @@ async function runGuest(g) {
   }
   if (!expect("invite: room shows as open", !!code, h.sid)) return;
   const j = await c.req("POST", `/api/rooms/${code}/join`, { name: `G${g.n}`, colorIndex: g.n % 12 });
-  if (!j.ok) { expect("join: from invite", g.overflow && j.status === 400, `${j.status} ${JSON.stringify(j.data)}`); return; }
+  if (!j.ok) { expect("join: only the 13th guest of a full room is turned away", g.host === 0 && j.status === 400 && /full/.test(j.data.error), `${j.status} ${JSON.stringify(j.data)}`); return; }
   const pc = await connect(code, j.data.token);
   if (!expect("join: connected", !!pc, code)) return;
   const answered = new Set();

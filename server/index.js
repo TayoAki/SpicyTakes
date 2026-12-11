@@ -71,10 +71,11 @@ function publicUrl(req) {
 const waiters = new Map(); // code -> Set of {res, since, viewFn, timer}
 function attach(room) {
   room.listeners.add((r) => {
+    // recap hook first: it attaches the recap entry synchronously, so the first podium update already carries it
+    recaps.onRoomChange(r).catch((e) => console.error("recap hook failed", e.message));
     for (const ws of sockets) if (ws.room === r) send(ws);
     const set = waiters.get(r.code);
     if (set) for (const w of [...set]) if (r.version > w.since) finishWait(r.code, w);
-    recaps.onRoomChange(r).catch((e) => console.error("recap hook failed", e.message));
     if (r.pendingVotes.length) {
       const rows = r.pendingVotes.splice(0);
       store.addVotes(rows).catch((e) => console.error("vote save failed", e.message));
