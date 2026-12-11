@@ -37,34 +37,38 @@ Link previews in group chats show the game name and time. The host can open the 
 
 Scheduled games are hosted from the **browser host** (any computer, which can be plugged into a TV). The Roku app still creates its own rooms and can add any account deck by its code.
 
-## Automatic recap videos
+## Game recap: animated, in the browser
 
-```
-podium ─▶ server saves the game ─▶ POST worker /render ─▶ Remotion renders Recap (25 s) + Social (9 s) + poster
-                                                            │
-host / phones / Roku ◀─ room update ◀─ POST server /internal/recaps/:id (status, file links)
-```
+Recap **videos are switched off** (Dec 11): rendering one MP4 per game doesn't scale cheaply. Instead, every finished game gets an **animated recap page** at `/recap/<16-character id>`. The browser plays it straight from the results, so there's nothing to render, nothing to store and nothing to wait for. It's ready the moment the podium appears.
 
-- Every finished game gets a recap page right away: `/recap/<16-character random id>`.
-- **Status shows up everywhere**:
-  - The browser host podium shows "Making your recap video…", then a QR code.
-  - The **Roku podium** shows the same box in the top-right corner, and then the QR code.
-  - Phones show "Making your recap video…", then a **Watch your recap video** button.
-  - The dashboard tags each game as queued, rendering, ready or failed, with a retry button.
-- **Worker service** (`recap/worker.mjs`, Docker image with Chrome Headless Shell):
-  - Renders one game at a time.
-  - Keeps its queue on the volume, so a restart doesn't lose jobs.
-  - Retries a failed render once.
-  - Serves the files at `/videos/…` and deletes them after `KEEP_DAYS` (30).
-- **Timing:** about 75–85 s per game here on 2 CPU cores, for both videos and the poster. On Railway, speed depends on the worker's CPU allowance (`CONCURRENCY=3`).
-- **Privacy:** recap links are unguessable and marked noindex. They contain first names and votes, like the podium itself. Videos are deleted after 30 days, while the results stay on the recap page.
+| Scene | What it shows | Length |
+|---|---|---|
+| Intro | Game name, date, every player's avatar popping in | 4.2 s |
+| One per take | The take. Everyone's avatar drops onto **Disagree** or **Agree**. The split bar fills from 50/50 to the real split, with a gold line at the room's average guess. The verdict stamp slams down, then the closest guess appears | 6.2 s each |
+| Awards | The award cards flip in | about 5 s |
+| Podium | 3rd, 2nd, then 1st rise, scores count up, confetti, fanfare | 6.2 s |
+| End | Replay, Share, Every take, Host a game | stays |
+
+- **Controls:** tap the right side or press → to go forward, tap the left side or press ← to go back. Space or the button pauses. The progress bar works like Instagram stories. It pauses when the tab is hidden.
+- **Sound:** off by default; same cues as the game.
+- **Reduced motion:** with reduced motion turned on in the device settings, everything appears without animating.
+- **Full results:** the page also lists every take (split, average guess, who voted which way) and the final scores.
+- **Where it shows up:**
+  - **Browser host podium:** a QR code ("Scan to replay the game") and a **▶ Play the recap** button that plays it full screen on the TV or laptop (`?tv=1`).
+  - **Roku podium:** the same QR code.
+  - **Phones:** **▶ Replay the game**.
+  - **Dashboard:** **▶ Replay recap** for every past game.
+- **Length:** a 5-take game plays in about 45 seconds.
+
+### Recap videos (off, kept for later)
+The Remotion worker (`recap/worker.mjs`, the `recap-worker` service) is still in the repo and on Railway, but it's **asleep**: the service has app sleeping turned on, and the server has `RECAP_WORKER_URL` empty. To bring videos back, set `RECAP_WORKER_URL=http://recap-worker.railway.internal:8080` on the server. The worker renders 3 games at a time (`JOBS=3`, `CONCURRENCY=2`), and the recap page then also offers a download. Remotion still makes the trailers by hand: `cd recap && npx remotion render src/index.jsx Trailer out/trailer.mp4`.
 
 ## Railway setup
 
 | Service | Settings |
 |---|---|
-| `spicy-takes-server` | `DATABASE_URL`, `PUBLIC_URL`, `RECAP_WORKER_URL=http://recap-worker.railway.internal:8080`, `RECAP_SECRET`, `WORKOS_COOKIE_PASSWORD`. **To add:** `WORKOS_API_KEY`, `WORKOS_CLIENT_ID` |
-| `recap-worker` | Root directory `/recap`, Dockerfile, volume `recap-videos` at `/data`, public domain for the video files, `RECAP_SECRET` (the same value as on the server), `CALLBACK_URL` (server URL), `PUBLIC_URL` (worker URL), `CONCURRENCY`, `KEEP_DAYS`, `FORMATS` |
+| `spicy-takes-server` | `DATABASE_URL`, `PUBLIC_URL`, `RECAP_WORKER_URL` (empty = videos off), `RECAP_SECRET`, `WORKOS_COOKIE_PASSWORD`. **To add:** `WORKOS_API_KEY`, `WORKOS_CLIENT_ID` |
+| `recap-worker` (asleep) | Root directory `/recap`, Dockerfile, volume `recap-videos` at `/data`, public domain for the video files, `RECAP_SECRET` (the same value as on the server), `CALLBACK_URL` (server URL), `PUBLIC_URL` (worker URL), `CONCURRENCY`, `KEEP_DAYS`, `FORMATS` |
 
 ### Turning on accounts (WorkOS)
 1. In the WorkOS dashboard, open your application, go to **Redirects**, and add:

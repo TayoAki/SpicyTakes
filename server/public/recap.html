@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{TITLE}}</title>
 <meta name="description" content="{{DESC}}">
 <meta property="og:title" content="{{TITLE}}">
@@ -10,81 +10,328 @@
 <meta property="og:image" content="{{POSTER}}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#240C20">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/site.css">
+<style>
+  /* ---------- story player ---------- */
+  .player { position: relative; height: min(100svh, 860px); min-height: 520px; overflow: hidden; background: #1c0919 url(/img/bg.jpg) center / cover; user-select: none; -webkit-user-select: none; outline: none; }
+  body.tv .player { height: 100vh; min-height: 0; }
+  .segs { position: absolute; top: 14px; left: 16px; right: 16px; display: flex; gap: 5px; z-index: 5; }
+  .segs i { flex: 1; height: 5px; border-radius: 9px; background: rgba(255,241,214,.25); overflow: hidden; }
+  .segs i b { display: block; height: 100%; width: 0; background: var(--text); }
+  .segs i.done b { width: 100%; }
+  .segs i.now b { animation: seg linear forwards; }
+  @keyframes seg { to { width: 100%; } }
+  .topbar { position: absolute; top: 30px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; z-index: 5; pointer-events: none; }
+  .topbar > * { pointer-events: auto; }
+  .topbar .brand { height: 34px; }
+  .topbar .ctl { display: flex; gap: 8px; }
+  .ctl button { background: rgba(36,12,32,.7); border: 1px solid rgba(255,241,214,.18); color: var(--text); border-radius: 999px; padding: 8px 14px; font-family: PopB; font-size: 14px; cursor: pointer; }
+  .tap { position: absolute; top: 80px; bottom: 0; width: 35%; z-index: 3; cursor: pointer; }
+  .tap.l { left: 0; } .tap.r { right: 0; width: 65%; }
+  .scene { position: absolute; inset: 0; padding: 92px clamp(20px, 6vw, 90px) 40px; display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 2.2vh, 22px); z-index: 2; pointer-events: none; }
+  .scene.end { z-index: 4; }
+  .scene .btn, .scene a { pointer-events: auto; }
+  .player.paused *, .player.paused *::before, .player.paused *::after { animation-play-state: paused !important; }
+  .k { font-family: PopB; letter-spacing: .1em; text-transform: uppercase; font-size: clamp(13px, 1.6vw, 17px); color: var(--primary); }
+  .big { font-family: Archivo; font-size: clamp(38px, 7vw, 88px); line-height: .98; }
+  .take { font-family: Archivo; font-size: clamp(26px, 4.4vw, 56px); line-height: 1.05; max-width: 22ch; }
+  .rise { animation: rise2 .6s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes rise2 { from { opacity: 0; transform: translateY(26px); } }
+  .popin { animation: popin2 .45s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes popin2 { from { opacity: 0; transform: scale(.4); } }
+  .fadein { animation: fade2 .5s both; } @keyframes fade2 { from { opacity: 0; } }
+  .faces { display: flex; flex-wrap: wrap; gap: 10px; }
+  .face { display: grid; justify-items: center; gap: 4px; font-family: PopB; font-size: 14px; }
+  .face img, .face .ini { width: clamp(46px, 6vw, 72px); height: clamp(46px, 6vw, 72px); object-fit: contain; }
+  .face .ini { border-radius: 50%; display: grid; place-items: center; font-family: Archivo; font-size: 24px; color: var(--ink); }
+  /* split bar */
+  .split2 { position: relative; height: clamp(26px, 4vh, 40px); border-radius: 999px; background: var(--disagree); margin-top: 18px; }
+  .split2 .ag { position: absolute; right: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--agree); animation: grow 1.3s .5s cubic-bezier(.3,.9,.3,1) both; }
+  @keyframes grow { from { width: 50%; } }
+  .split2 .guess { position: absolute; top: -10px; bottom: -10px; width: 5px; border-radius: 3px; background: var(--gold); box-shadow: 0 0 0 3px rgba(36,12,32,.6); animation: fade2 .4s 1.9s both; }
+  .split2 .guess span { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-family: PopB; font-size: 13px; color: var(--gold); }
+  .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .side { display: grid; gap: 10px; align-content: start; }
+  .side.r { justify-items: end; text-align: right; }
+  .side .lab { font-family: Archivo; font-size: clamp(20px, 3vw, 34px); }
+  .side.l .lab { color: var(--disagree); } .side.r .lab { color: var(--agree); }
+  .side .faces { gap: 6px; } .side.r .faces { justify-content: flex-end; }
+  .side .face img, .side .face .ini { width: clamp(38px, 4.6vw, 56px); height: clamp(38px, 4.6vw, 56px); }
+  .drop { animation: drop .5s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-40px) scale(.6); } }
+  .verdict { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .verdict img.st { height: clamp(56px, 9vh, 92px); animation: slam2 .42s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes slam2 { from { opacity: 0; transform: scale(2.2) rotate(-10deg); } }
+  .verdict .note { font-family: PopB; font-size: clamp(15px, 1.9vw, 21px); color: var(--muted); }
+  .verdict .note b { color: var(--gold); }
+  /* awards */
+  .awgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .aw { background: rgba(57,29,54,.92); border-radius: 22px; padding: 18px; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; animation: flip .6s cubic-bezier(.2,.9,.3,1.2) both; }
+  @keyframes flip { from { opacity: 0; transform: perspective(600px) rotateY(-80deg); } }
+  .aw img.art { width: 74px; height: 74px; }
+  .aw .t { font-family: PopB; color: var(--gold); letter-spacing: .06em; text-transform: uppercase; font-size: 13px; }
+  .aw .n { font-family: Archivo; font-size: 26px; display: flex; align-items: center; gap: 8px; }
+  .aw .n img { width: 36px; height: 36px; }
+  .aw .d { color: var(--muted); font-size: 15px; }
+  /* podium */
+  .pod2 { display: flex; justify-content: center; align-items: flex-end; gap: clamp(10px, 2vw, 22px); height: clamp(250px, 44vh, 400px); }
+  .col { width: clamp(96px, 16vw, 190px); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .col .who { margin-bottom: 8px; }
+  .col .who .face { font-size: clamp(15px, 1.8vw, 22px); }
+  .col .who .face img, .col .who .face .ini { width: clamp(56px, 8vw, 96px); height: clamp(56px, 8vw, 96px); }
+  .col .blk { width: 100%; border-radius: 18px 18px 6px 6px; background: var(--surface2); display: grid; justify-items: center; align-content: start; padding-top: 12px; transform-origin: bottom; animation: up .7s cubic-bezier(.2,.9,.3,1.1) both; }
+  .col .blk.p1 { background: var(--gold); color: var(--ink); }
+  .col .blk b { font-family: Archivo; font-size: clamp(30px, 5vw, 56px); line-height: 1; }
+  .col .blk span { font-family: PopB; font-size: clamp(13px, 1.5vw, 18px); }
+  @keyframes up { from { transform: scaleY(0); } }
+  .confwrap { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .scene > :not(.confwrap) { position: relative; z-index: 1; }
+  .conf { position: absolute; top: -30px; width: 12px; height: 24px; border-radius: 3px; z-index: 1; animation: fall linear both; }
+  @keyframes fall { from { transform: translateY(0) rotate(0); } to { transform: translateY(110vh) rotate(720deg); } }
+  .end .ctas { justify-content: flex-start; }
+  .muted2 { color: var(--muted); font-size: clamp(15px, 1.8vw, 20px); max-width: 40ch; line-height: 1.45; }
+  @media (orientation: portrait) {
+    .scene { justify-content: flex-start; padding-top: 110px; }
+    .take { max-width: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .segs i.now b { animation: none; width: 100%; } .conf { display: none; } }
+  /* big screen (host "Play the recap") */
+  body.tv .scene { padding: 110px 120px 60px; gap: 28px; }
+  body.tv .k { font-size: 24px; }
+  body.tv .big { font-size: 110px; }
+  body.tv .take { font-size: 76px; max-width: 24ch; }
+  body.tv .side .lab { font-size: 48px; }
+  body.tv .side .face, body.tv .faces .face { font-size: 20px; }
+  body.tv .side .face img, body.tv .side .face .ini { width: 80px; height: 80px; }
+  body.tv .face img, body.tv .face .ini { width: 96px; height: 96px; }
+  body.tv .split2 { height: 54px; }
+  body.tv .split2 .guess span { font-size: 20px; top: -34px; }
+  body.tv .verdict img.st { height: 120px; }
+  body.tv .verdict .note, body.tv .muted2 { font-size: 28px; }
+  body.tv .aw .n { font-size: 34px; } body.tv .aw .t { font-size: 17px; } body.tv .aw .d { font-size: 20px; } body.tv .aw img.art { width: 100px; height: 100px; }
+  body.tv .pod2 { height: 520px; } body.tv .col { width: 260px; }
+  body.tv .col .who .face img, body.tv .col .who .face .ini { width: 130px; height: 130px; }
+  body.tv .col .who .face { font-size: 28px; } body.tv .col .blk b { font-size: 76px; } body.tv .col .blk span { font-size: 24px; }
+  body.tv .topbar .brand { height: 48px; } body.tv .ctl button { font-size: 18px; padding: 10px 18px; }
+  /* summary below */
+  .sum { max-width: 1120px; margin: 0 auto; padding: 32px 22px 80px; display: grid; gap: 24px; }
+  body.tv .sum { display: none; }
+  .sum .back { justify-self: start; }
+</style>
 </head>
 <body class="site">
-<main class="site-main" id="main"><div class="empty">Loading…</div></main>
+<section class="player" id="player" aria-label="Animated game recap" tabindex="0">
+  <div class="segs" id="segs"></div>
+  <div class="topbar">
+    <a href="/"><img class="brand" src="/img/brand.png" alt="Spicy Takes"></a>
+    <div class="ctl">
+      <button type="button" id="snd"></button>
+      <button type="button" id="pp" aria-label="Pause">❚❚</button>
+    </div>
+  </div>
+  <div class="tap l" id="tapL" aria-hidden="true"></div>
+  <div class="tap r" id="tapR" aria-hidden="true"></div>
+  <div id="stage"></div>
+</section>
+<main class="sum" id="sum"></main>
 <script src="/common.js"></script>
 <script src="/site-nav.js"></script>
 <script>
-const { h, api, toast, fmt, avatar } = ST;
-SITE.mount();
+const { h, api, toast, fmt, avatar, cue } = ST;
+const params = new URLSearchParams(location.search);
+const TV = params.get("tv") === "1";
+if (TV) document.body.classList.add("tv"); // the player has its own logo and links, so no site header here
 const id = location.pathname.split("/").pop();
-let r = null, shownStatus = null;
+const $ = (x) => document.getElementById(x);
+let r = null, scenes = [], idx = 0, timer = null, startedAt = 0, remaining = 0, paused = false;
 
-function stampFor(v) { return { "HIVE MIND": "hive-mind", "SPLIT DECISION": "split-decision", "LONE WOLF": "lone-wolf", "UNPOPULAR TAKE": "unpopular" }[v]; }
+const STAMP = { "HIVE MIND": "hive-mind", "SPLIT DECISION": "split-decision", "LONE WOLF": "lone-wolf", "UNPOPULAR TAKE": "unpopular" };
+const face = (p, cls = "", delay = 0) => h("div", { class: "face " + cls, style: `animation-delay:${delay}s` },
+  p.avatar ? h("img", { src: `/art/avatars/${p.avatar}.png`, alt: "" }) : h("span", { class: "ini", style: `background:${p.color || "var(--gold)"}` }, (p.name || "?")[0].toUpperCase()),
+  h("span", {}, p.name));
+const art = (title) => `/art/awards/${title.toLowerCase().replace(/ /g, "-")}.png`;
 
-function videoBox() {
-  const v = r.video;
-  if (v.status === "ready" && v.files.recap) {
-    return h("div", { style: "display:grid;gap:10px" },
-      h("div", { class: "vid" }, h("video", { src: v.files.recap, poster: v.files.poster || "", controls: true, playsinline: true, preload: "metadata" })),
-      h("div", { class: "ctas" },
-        h("a", { class: "btn gold", href: v.files.recap, download: `spicy-takes-recap-${r.roomCode}.mp4` }, "Download video"),
-        v.files.social ? h("a", { class: "btn", href: v.files.social, download: `spicy-takes-clip-${r.roomCode}.mp4` }, "9-second clip") : null,
-        h("button", { class: "btn ghost", onclick: share }, "Share")));
-  }
-  if (v.status === "queued" || v.status === "rendering") {
-    return h("div", { class: "vid" }, h("div", { class: "wait" }, h("div", { class: "spin" }), h("b", { style: "color:var(--text)" }, v.status === "queued" ? "In line to render…" : "Rendering your recap…"),
-      "This page updates by itself. It usually takes a minute or two."));
-  }
-  if (v.status === "failed") return h("div", { class: "vid" }, h("div", { class: "wait" }, h("b", { style: "color:var(--text)" }, "The video didn't render this time."), "The full results are here, and the host can retry from their dashboard."));
-  return h("div", { class: "vid" }, h("div", { class: "wait" }, h("img", { src: "/art/hosts/crowned.png", alt: "", style: "width:160px" }), "Recap videos aren't switched on for this game, but here's how it went."));
+// Count a number up over ms of playing time.
+function countTo(el, to, ms, delay = 0, suffix = "") {
+  let t = -delay, last = performance.now(); const sceneAt = idx;
+  const step = (now) => {
+    if (sceneAt !== idx) return;
+    if (!paused) t += now - last;
+    last = now;
+    const k = Math.max(0, Math.min(1, t / ms));
+    el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - k, 3)))) + suffix;
+    if (k < 1) requestAnimationFrame(step);
+  };
+  el.textContent = "0" + suffix;
+  requestAnimationFrame(step);
+}
+// Run fn after ms of playing time (for sound cues).
+function later(ms, fn) {
+  let left = ms, last = performance.now(); const sceneAt = idx;
+  const tick = (now) => {
+    if (sceneAt !== idx) return;
+    if (!paused) left -= now - last;
+    last = now;
+    if (left <= 0) fn(); else requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 }
 
+// ---------- scenes ----------
+function sIntro() {
+  const when = new Date(r.playedAt).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+  return h("div", { class: "scene" },
+    h("div", { class: "k rise" }, `Game recap · ${when}`),
+    h("div", { class: "big rise", style: "animation-delay:.15s" }, r.title || "How the room split"),
+    h("p", { class: "muted2 rise", style: "animation-delay:.3s;margin:0" }, `${r.players.length} players. ${r.rounds.length} spicy takes. Here's who agreed with whom.`),
+    h("div", { class: "faces" }, r.players.map((p, i) => face(p, "popin", 0.6 + i * 0.12))));
+}
+function sRound(x, i) {
+  const ag = x.votes.filter((v) => v.choice === "agree"), dis = x.votes.filter((v) => v.choice === "disagree");
+  const best = [...x.votes].sort((a, b) => a.error - b.error)[0];
+  const pctEl = h("span", {}, "0");
+  const stampSrc = STAMP[x.verdict];
+  later(300, () => cue("drumroll"));
+  later(2900, () => cue(x.verdict === "NO VOTES" ? "lock-in" : "stamp-hit"));
+  countTo(pctEl, x.actualPct, 1300, 500);
+  return h("div", { class: "scene" },
+    h("div", { class: "k rise" }, `Take ${i + 1} of ${r.rounds.length}${x.fromRoom ? " · written by a player" : x.deckName ? " · " + x.deckName : ""}`),
+    h("div", { class: "take rise", style: "animation-delay:.1s" }, `“${x.take}”`),
+    h("div", { class: "sides" },
+      h("div", { class: "side l" }, h("div", { class: "lab fadein", style: "animation-delay:.4s" }, `Disagree ${dis.length}`),
+        h("div", { class: "faces" }, dis.map((v, k) => face(v, "drop", 0.9 + k * 0.12)))),
+      h("div", { class: "side r" }, h("div", { class: "lab fadein", style: "animation-delay:.4s" }, `${ag.length} Agree · `, pctEl, "%"),
+        h("div", { class: "faces" }, ag.map((v, k) => face(v, "drop", 0.9 + k * 0.12))))),
+    h("div", { class: "split2", role: "img", "aria-label": `${x.actualPct}% agreed` },
+      h("div", { class: "ag", style: `width:${x.actualPct}%` }),
+      x.votes.length ? h("div", { class: "guess", style: `right:calc(${x.avgPredict}% - 2px)` }, h("span", {}, `Room guessed ${x.avgPredict}%`)) : null),
+    h("div", { class: "verdict" },
+      stampSrc ? h("img", { class: "st", src: `/art/verdicts/${stampSrc}.png`, alt: x.verdict, style: "animation-delay:2.9s" })
+        : h("div", { class: "big popin", style: "font-size:40px;animation-delay:2.9s" }, x.verdict),
+      best ? h("div", { class: "note rise", style: "animation-delay:3.6s" }, "Closest read: ", h("b", {}, best.name), best.error === 0 ? " · perfect!" : ` · ${best.error} off`) : null));
+}
+function sAwards() {
+  later(200, () => cue("lock-in"));
+  return h("div", { class: "scene" },
+    h("div", { class: "k rise" }, "The awards"),
+    h("div", { class: "big rise", style: "animation-delay:.1s;font-size:clamp(34px,5.5vw,64px)" }, "Titles were earned"),
+    h("div", { class: "awgrid" }, r.awards.map((a, i) => h("div", { class: "aw", style: `animation-delay:${0.5 + i * 0.35}s` },
+      h("img", { class: "art", src: art(a.title), alt: "" }),
+      h("div", {}, h("div", { class: "t" }, a.title), h("div", { class: "n" }, a.avatar ? h("img", { src: `/art/avatars/${a.avatar}.png`, alt: "" }) : null, a.name), h("div", { class: "d" }, a.detail))))));
+}
+function sPodium() {
+  const top = r.players.slice(0, 3), order = [top[1], top[0], top[2]].filter(Boolean);
+  const hts = { 1: 62, 2: 46, 3: 34 }, delays = { 3: 0.4, 2: 1.0, 1: 1.7 };
+  later(1700, () => cue("fanfare"));
+  const winners = r.players.filter((p) => p.rank === 1).map((p) => p.name);
+  const colors = ["#FF7948", "#82E0A9", "#FFCC54", "#BB95FF", "#FF6690"];
+  const conf = Array.from({ length: 46 }, (_, i) => h("i", { class: "conf",
+    style: `left:${Math.random() * 100}%;background:${colors[i % 5]};animation-duration:${2.4 + Math.random() * 2}s;animation-delay:${1.9 + Math.random() * 1.5}s` }));
+  return h("div", { class: "scene" }, h("div", { class: "confwrap", "aria-hidden": "true" }, ...conf),
+    h("div", { class: "k rise", style: "text-align:center" }, "Final standings"),
+    h("div", { class: "big rise", style: "text-align:center;font-size:clamp(30px,5vw,60px);animation-delay:1.9s" }, winners.length > 1 ? `${winners.join(" & ")} tie!` : `${winners[0]} reads the room best!`),
+    h("div", { class: "pod2" }, order.map((p) => {
+      const rk = Math.min(p.rank, 3), sc = h("span", {}, "0");
+      countTo(sc, p.score, 900, delays[rk] * 1000 + 300, " pts");
+      return h("div", { class: "col" },
+        h("div", { class: "who popin", style: `animation-delay:${delays[rk] + 0.5}s` }, face(p)),
+        h("div", { class: "blk" + (rk === 1 ? " p1" : ""), style: `height:${hts[rk]}%;animation-delay:${delays[rk]}s` }, h("b", {}, p.rank), sc));
+    })),
+    r.players.length > 3 ? h("p", { class: "muted2 fadein", style: "text-align:center;margin:0 auto;animation-delay:2.6s" },
+      "Also played: " + r.players.slice(3).map((p) => `${p.name} (${fmt(p.score)})`).join(", ")) : null);
+}
+function sEnd() {
+  return h("div", { class: "scene end" },
+    h("div", { class: "k rise" }, "That's the game"),
+    h("div", { class: "big rise", style: "animation-delay:.1s" }, "Same time next week?"),
+    h("p", { class: "muted2 rise", style: "animation-delay:.2s;margin:0" }, TV ? "Everyone can replay this on their phone from the podium screen." : "Share this recap with the group, or start another round."),
+    h("div", { class: "ctas rise", style: "animation-delay:.3s" },
+      h("button", { class: "btn gold", type: "button", onclick: () => go(0) }, "↺ Replay"),
+      TV ? null : h("button", { class: "btn", type: "button", onclick: share }, "Share"),
+      TV ? null : h("a", { class: "btn ghost", href: "#sum" }, "Every take"),
+      TV ? h("button", { class: "btn", type: "button", onclick: () => window.close() }, "Back to the game") : h("a", { class: "btn ghost", href: "/host" }, "Host a game")));
+}
+
+// ---------- player ----------
+function build() {
+  scenes = [{ el: sIntro, ms: 4200 }];
+  r.rounds.forEach((x, i) => scenes.push({ el: () => sRound(x, i), ms: 6200 }));
+  if (r.awards.length) scenes.push({ el: sAwards, ms: 3200 + r.awards.length * 450 });
+  scenes.push({ el: sPodium, ms: 6200 });
+  scenes.push({ el: sEnd, ms: 0 }); // stays put
+  $("segs").replaceChildren(...scenes.map(() => h("i", {}, h("b"))));
+}
+function go(i) {
+  clearTimeout(timer);
+  idx = Math.max(0, Math.min(scenes.length - 1, i));
+  paused = false; $("player").classList.remove("paused"); $("pp").textContent = "❚❚";
+  [...$("segs").children].forEach((s, k) => { s.className = k < idx ? "done" : k === idx ? "now" : ""; s.firstChild.style.animationDuration = ""; });
+  const sc = scenes[idx], seg = $("segs").children[idx];
+  if (sc.ms) { seg.firstChild.style.animationDuration = sc.ms + "ms"; remaining = sc.ms; startedAt = performance.now(); timer = setTimeout(() => go(idx + 1), sc.ms); }
+  else seg.className = "done";
+  $("stage").replaceChildren(sc.el());
+}
+function togglePause() {
+  if (!scenes[idx] || !scenes[idx].ms) return;
+  paused = !paused;
+  $("player").classList.toggle("paused", paused);
+  $("pp").textContent = paused ? "▶" : "❚❚";
+  if (paused) { clearTimeout(timer); remaining -= performance.now() - startedAt; }
+  else { startedAt = performance.now(); timer = setTimeout(() => go(idx + 1), Math.max(0, remaining)); }
+}
+function soundLabel() { $("snd").textContent = localStorage.getItem("st-sound") === "on" ? "🔊 Sound on" : "🔈 Sound off"; }
+$("snd").onclick = () => { localStorage.setItem("st-sound", localStorage.getItem("st-sound") === "on" ? "off" : "on"); soundLabel(); };
+$("pp").onclick = togglePause;
+$("tapL").onclick = () => go(idx - 1);
+$("tapR").onclick = () => go(idx + 1);
+document.addEventListener("keydown", (e) => {
+  if (!scenes.length || e.target.closest("input, textarea")) return;
+  if (e.key === "ArrowRight") go(idx + 1); else if (e.key === "ArrowLeft") go(idx - 1);
+  else if (e.key === " ") { e.preventDefault(); togglePause(); }
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden && !paused) togglePause(); });
+
 async function share() {
+  const url = location.origin + location.pathname;
   try {
-    if (navigator.share) { await navigator.share({ title: "Our Spicy Takes recap", url: location.href }); return; }
-    await navigator.clipboard.writeText(location.href); toast("Link copied");
+    if (navigator.share) { await navigator.share({ title: "Our Spicy Takes recap", url }); return; }
+    await navigator.clipboard.writeText(url); toast("Link copied");
   } catch {}
 }
 
-function draw() {
-  shownStatus = r.video.status;
-  const top = r.players.slice(0, 3);
-  const pod = [top[1], top[0], top[2]].filter(Boolean);
-  document.getElementById("main").replaceChildren(...[
-    h("div", { class: "recap-top" },
-      videoBox(),
-      h("div", { style: "display:grid;gap:20px" },
-        h("div", {}, h("div", { class: "kicker" }, `Game recap · ${SITE.when(r.playedAt)}`), h("h1", { style: "font-size:44px" }, r.title || "How the room split")),
-        h("div", { class: "pod" }, pod.map((p) => h("div", { class: "p" + (p.rank === 1 ? " first" : "") }, avatar(p.avatar, 64), h("b", {}, p.name),
-          h("span", {}, `#${p.rank} · ${fmt(p.score)}`)))),
-        r.awards.length ? h("div", { class: "list" }, r.awards.map((a) => h("div", { class: "row", style: "grid-template-columns:auto 1fr" },
-          h("img", { src: `/art/awards/${a.title.toLowerCase().replace(/ /g, "-")}.png`, alt: "", width: 56, height: 56 }),
-          h("div", {}, h("div", { class: "t" }, `${a.title}: ${a.name}`), h("div", { class: "s" }, a.detail))))) : null,
-        r.players.length > 3 ? h("p", { class: "muted", style: "margin:0" }, "Also played: ", r.players.slice(3).map((p) => `${p.name} (${fmt(p.score)})`).join(", ")) : null)),
-    h("section", { class: "rounds" }, h("h2", { style: "font-size:28px" }, "Every take"),
-      r.rounds.map((x, i) => h("div", { class: "rnd" },
-        h("div", { style: "display:flex;justify-content:space-between;gap:12px;align-items:center" },
-          h("b", { style: "font-size:18px" }, `${i + 1}. “${x.take}”`),
-          stampFor(x.verdict) ? h("img", { src: `/art/verdicts/${stampFor(x.verdict)}.png`, alt: x.verdict, style: "height:40px" }) : h("span", { class: "tag" }, x.verdict)),
-        h("div", { class: "split", role: "img", "aria-label": `${x.actualPct}% agreed` }, h("i", { style: `width:${x.actualPct}%` })),
-        h("div", { class: "dim", style: "font-size:14px" }, `${x.actualPct}% agreed · the room guessed ${x.avgPredict}% on average${x.fromRoom ? " · written by a player" : ""}`))))].filter(Boolean));
+// ---------- full results below the player ----------
+function summary() {
+  const v = r.video || {};
+  const names = (x, c) => x.votes.filter((q) => q.choice === c).map((q) => q.name).join(", ") || "nobody";
+  $("sum").replaceChildren(
+    h("div", { class: "ctas" }, h("a", { class: "btn sm ghost", href: "/" }, "← Spicy Takes home"), h("a", { class: "btn sm ghost", href: "/host" }, "Host a game")),
+    h("div", { class: "section-h" }, h("h2", {}, "Every take"),
+      h("div", { class: "ctas" }, h("button", { class: "btn sm gold", onclick: share }, "Share recap"),
+        v.status === "ready" && v.files && v.files.recap ? h("a", { class: "btn sm", href: v.files.recap, download: "" }, "Download video") : null)),
+    h("section", { class: "rounds" }, r.rounds.map((x, i) => h("div", { class: "rnd" },
+      h("div", { style: "display:flex;justify-content:space-between;gap:12px;align-items:center" },
+        h("b", { style: "font-size:18px" }, `${i + 1}. “${x.take}”`),
+        STAMP[x.verdict] ? h("img", { src: `/art/verdicts/${STAMP[x.verdict]}.png`, alt: x.verdict, style: "height:40px" }) : h("span", { class: "tag" }, x.verdict)),
+      h("div", { class: "split", role: "img", "aria-label": `${x.actualPct}% agreed` }, h("i", { style: `width:${x.actualPct}%` })),
+      h("div", { class: "dim", style: "font-size:14px" }, `${x.actualPct}% agreed · the room guessed ${x.avgPredict}% on average${x.fromRoom ? " · written by a player" : ""}`),
+      x.votes.length ? h("div", { class: "dim", style: "font-size:14px" }, `Agree: ${names(x, "agree")} · Disagree: ${names(x, "disagree")}`) : null))),
+    h("section", { style: "display:grid;gap:10px" }, h("h2", {}, "Final scores"),
+      h("div", { class: "list" }, r.players.map((p) => h("div", { class: "row", style: "grid-template-columns:auto auto 1fr auto" },
+        h("b", { style: "font-family:Archivo;font-size:22px;width:44px" }, `#${p.rank}`), avatar(p.avatar, 40), h("div", { class: "t" }, p.name), h("b", {}, fmt(p.score)))))));
 }
 
-async function load() {
-  try {
-    r = await api("GET", `/api/recaps/${id}`);
-    if (r.video.status !== shownStatus) draw();
-  } catch (e) {
-    document.getElementById("main").replaceChildren(h("div", { class: "card" }, h("h1", { style: "font-size:36px" }, "Recap not found"), h("p", { class: "muted" }, e.message)));
+(async () => {
+  soundLabel();
+  try { r = await api("GET", `/api/recaps/${id}`); }
+  catch (e) {
+    $("player").replaceChildren(h("div", { class: "scene end" }, h("div", { class: "big" }, "Recap not found"), h("p", { class: "muted2" }, e.message), h("a", { class: "btn primary", href: "/" }, "Go to Spicy Takes")));
     return;
   }
-  if (r.video.status === "queued" || r.video.status === "rendering") setTimeout(load, 5000);
-}
-load();
+  build(); summary(); go(0);
+  $("player").focus({ preventScroll: true });
+})();
 </script>
 </body>
 </html>

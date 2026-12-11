@@ -29,7 +29,7 @@
   </section>
 
   <section style="display:grid;gap:12px">
-    <div class="section-h"><h2>Past games</h2><span class="dim">Games you hosted while signed in, with their recap videos.</span></div>
+    <div class="section-h"><h2>Past games</h2><span class="dim">Games you hosted while signed in, with an animated recap of each.</span></div>
     <div class="list" id="games"><div class="empty">Loading…</div></div>
   </section>
 </main>
@@ -86,16 +86,16 @@ async function loadDecks() {
 
 async function loadGames() {
   const { games } = await api("GET", "/api/me/games");
-  const tag = (v) => ({ ready: h("span", { class: "tag ready" }, "Video ready"), queued: h("span", { class: "tag" }, "Video queued"),
-    rendering: h("span", { class: "tag" }, "Rendering video"), failed: h("span", { class: "tag fail" }, "Video failed") })[v.status] || null;
+  const tag = (v) => ({ ready: h("span", { class: "tag ready" }, "Video"), queued: h("span", { class: "tag" }, "Video queued"),
+    rendering: h("span", { class: "tag" }, "Rendering video") })[v.status] || null;
   fill("games", games.map((g) => h("div", { class: "row" },
     h("div", { class: "faces" }, g.top.map((p) => avatar(p.avatar, 40))),
     h("div", {}, h("div", { class: "t" }, g.title || `Room ${g.roomCode}`, " ", tag(g.video)),
       h("div", { class: "s" }, `${SITE.ago(g.playedAt)} · ${g.players} players · ${g.rounds} takes · winner ${g.top[0] ? g.top[0].name + " (" + fmt(g.top[0].score) + ")" : "—"}`)),
     h("div", { class: "acts" },
-      h("a", { class: "btn sm " + (g.video.status === "ready" ? "gold" : ""), href: `/recap/${g.id}` }, g.video.status === "ready" ? "▶ Watch recap" : "Recap"),
+      h("a", { class: "btn sm gold", href: `/recap/${g.id}` }, "▶ Replay recap"),
       g.video.files && g.video.files.recap ? h("a", { class: "btn sm ghost", href: g.video.files.recap, download: "" }, "Download") : null,
-      g.video.status === "failed" ? h("button", { class: "btn sm ghost", onclick: async () => {
+      false && g.video.status === "failed" ? h("button", { class: "btn sm ghost", onclick: async () => {
         try { await api("POST", `/api/recaps/${g.id}/retry`); toast("Trying again…"); loadGames(); } catch (e) { toast(e.message); } } }, "Retry video") : null))),
     ["Games you host while signed in show up here."]);
 }

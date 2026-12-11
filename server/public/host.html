@@ -301,7 +301,7 @@ function podium() {
         h("div", {}, h("div", { class: "bold", style: "font-size:30px" }, a.name), h("div", { class: "muted", style: "font-size:22px" }, a.detail)))))),
     h("div", { class: "row", style: "justify-content:center" }, primary("Play again", () => act({ type: "again" })),
       h("button", { class: "btn", onclick: () => { act({ type: "end" }); sessionStorage.removeItem("st-host"); location.reload(); } }, "New room"),
-      s.recapVideo ? h("a", { class: "btn", href: s.recapVideo.page, target: "_blank", rel: "noopener" }, "Recap page")
+      s.recapVideo ? h("a", { class: "btn gold", href: s.recapVideo.page + "?tv=1", target: "_blank", rel: "noopener" }, "▶ Play the recap")
         : h("a", { class: "btn", href: `/api/rooms/${room.code}/recap?token=${encodeURIComponent(room.token)}`, download: "" }, "Recap data")),
     recapCorner(s.recapVideo));
   if (!cheered) { cheered = true; cue("fanfare"); }
@@ -309,12 +309,9 @@ function podium() {
 
 // Recap video status, top-right of the podium: a QR code once the video is ready.
 function recapCorner(v) {
-  if (!v || v.status === "off") return null;
-  const box = h("div", { class: "card recapq pop" });
-  if (v.status === "ready") box.append(h("img", { src: v.qrUrl, alt: "QR code for the recap video" }), h("div", { class: "bold" }, "Scan for your recap video"));
-  else if (v.status === "failed") box.append(h("div", { class: "bold" }, "The recap video didn't render"), h("div", { class: "muted" }, "The recap page still has the results."));
-  else box.append(h("div", { class: "spinner" }), h("div", { class: "bold" }, "Making your recap video…"), h("div", { class: "muted" }, "A QR code appears here when it's ready."));
-  return box;
+  if (!v) return null;
+  return h("div", { class: "card recapq pop" }, h("img", { src: v.qrUrl, alt: "QR code for the game recap" }),
+    h("div", { class: "bold" }, "Scan to replay the game"), h("div", { class: "muted" }, "Every take, who voted what, and the awards."));
 }
 
 boot().catch((e) => show(h("div", { class: "card" }, h("h2", {}, "Couldn't start a game"), h("p", { class: "muted" }, e.message))));

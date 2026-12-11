@@ -57,6 +57,9 @@ The tests themselves needed a few fixes along the way (a busy-wait, an unquoted 
 - **Accounts weren't tested against WorkOS itself**, since the keys aren't added yet. The stand-in sign-in uses the same session handling, routes and checks.
 - **Next limit to watch:** recap rendering. With 3 games at a time, one worker clears about 3 games every 30–40 s. For much larger events (50+ games ending together), add worker replicas. The volume ties the worker to one replica, so this would mean moving videos to a Railway bucket first. Another option is `FORMATS=Recap` to skip the clip.
 
+## Update: recap videos switched off
+After this test, recap videos were replaced by an animated in-browser recap (see [15](15-website-accounts-scheduling.md)). That removes the one part that didn't scale cheaply: every game's recap is ready instantly, with no rendering. The worker is asleep and can be turned back on.
+
 ## Running it
 ```bash
 # live game, 100 people (needs LOADTEST_TOKEN set on the server to skip per-IP limits)

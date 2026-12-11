@@ -297,12 +297,7 @@ function renderPodium() {
 }
 function recapCard(v) {
   if (!v) return null;
-  if (v.status === "ready") return h("a", { class: "btn gold block pop", href: v.page, target: "_blank", rel: "noopener" }, "▶ Watch your recap video");
-  if (v.status === "queued" || v.status === "rendering")
-    return h("div", { class: "card center", style: "display:grid;gap:6px" }, h("b", {}, "Making your recap video…"),
-      h("span", { class: "dim" }, "It takes a minute or two. Stay here, or open the recap page later."),
-      h("a", { href: v.page, target: "_blank", rel: "noopener" }, "Open the recap page"));
-  return h("a", { class: "btn block", href: v.page, target: "_blank", rel: "noopener" }, "See the game recap");
+  return h("a", { class: "btn gold block pop", href: v.page, target: "_blank", rel: "noopener" }, "▶ Replay the game");
 }
 
 // ---------- boot ----------

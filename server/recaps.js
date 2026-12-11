@@ -93,7 +93,11 @@ function createRecaps({ store, rooms }) {
       const { recap, video, playedAt, roomCode } = g;
       res.json({ id: g.id, playedAt, roomCode, title: recap.title || null, video: { status: video.status, files: video.files || {} },
         players: recap.players, awards: recap.awards,
-        rounds: recap.rounds.map((r) => ({ take: r.take, actualPct: r.actualPct, avgPredict: r.avgPredict, verdict: r.verdict, fromRoom: r.fromRoom })) });
+        rounds: recap.rounds.map((r) => ({ take: r.take, deckName: r.deckName, actualPct: r.actualPct, avgPredict: r.avgPredict, verdict: r.verdict, fromRoom: r.fromRoom,
+          votes: (r.votes || []).map((v) => {
+            const p = recap.players.find((x) => x.id === v.id) || {};
+            return { name: p.name || "?", avatar: p.avatar || null, color: p.color || null, choice: v.choice, predict: v.predict, points: v.points, error: v.error };
+          }) })) });
     });
 
     // Retry a failed render (host account only, from the dashboard).
