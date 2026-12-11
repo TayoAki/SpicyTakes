@@ -40,6 +40,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const recap = await (await fetch(`${base}/api/rooms/${room.code}/recap?token=${room.hostToken}`)).json();
   recap.demo = true; // bot players: label the video as a demo game
   fs.writeFileSync(out, JSON.stringify(recap, null, 2));
+  const fin = await api("POST", `/api/rooms/${room.code}/state`, { token: room.hostToken, wait: 0 });
+  if (fin.recapVideo) console.log("recap page", fin.recapVideo.page);
   console.log("room", room.code, "players", recap.players.map((p) => `${p.name} ${p.score}`).join(", "));
   phones.forEach((p) => p.ws.close());
   process.exit(0);

@@ -97,24 +97,25 @@
     .take { max-width: none; }
   }
   @media (prefers-reduced-motion: reduce) { .segs i.now b { animation: none; width: 100%; } .conf { display: none; } }
-  /* big screen (host "Play the recap") */
-  body.tv .scene { padding: 110px 120px 60px; gap: 28px; }
-  body.tv .k { font-size: 24px; }
-  body.tv .big { font-size: 110px; }
-  body.tv .take { font-size: 76px; max-width: 24ch; }
-  body.tv .side .lab { font-size: 48px; }
-  body.tv .side .face, body.tv .faces .face { font-size: 20px; }
-  body.tv .side .face img, body.tv .side .face .ini { width: 80px; height: 80px; }
-  body.tv .face img, body.tv .face .ini { width: 96px; height: 96px; }
-  body.tv .split2 { height: 54px; }
-  body.tv .split2 .guess span { font-size: 20px; top: -34px; }
-  body.tv .verdict img.st { height: 120px; }
-  body.tv .verdict .note, body.tv .muted2 { font-size: 28px; }
-  body.tv .aw .n { font-size: 34px; } body.tv .aw .t { font-size: 17px; } body.tv .aw .d { font-size: 20px; } body.tv .aw img.art { width: 100px; height: 100px; }
-  body.tv .pod2 { height: 520px; } body.tv .col { width: 260px; }
-  body.tv .col .who .face img, body.tv .col .who .face .ini { width: 130px; height: 130px; }
-  body.tv .col .who .face { font-size: 28px; } body.tv .col .blk b { font-size: 76px; } body.tv .col .blk span { font-size: 24px; }
-  body.tv .topbar .brand { height: 48px; } body.tv .ctl button { font-size: 18px; padding: 10px 18px; }
+  /* big screen (host "Play the recap"): sized from the screen height so 720p laptops and 4K TVs both fit */
+  .scene > * { flex-shrink: 0; }
+  body.tv .scene { padding: 11vh 7vw 5vh; gap: 2.6vh; }
+  body.tv .k { font-size: 2.3vh; }
+  body.tv .big { font-size: 10vh; }
+  body.tv .take { font-size: 6.6vh; max-width: 26ch; }
+  body.tv .side .lab { font-size: 4.4vh; }
+  body.tv .face { font-size: 1.9vh; }
+  body.tv .face img, body.tv .face .ini { width: 8.5vh; height: 8.5vh; }
+  body.tv .side .face img, body.tv .side .face .ini { width: 7vh; height: 7vh; }
+  body.tv .split2 { height: 4.6vh; margin-top: 3vh; }
+  body.tv .split2 .guess span { font-size: 1.9vh; top: -3.2vh; }
+  body.tv .verdict img.st { height: 10vh; }
+  body.tv .verdict .note, body.tv .muted2 { font-size: 2.6vh; }
+  body.tv .aw .n { font-size: 3.2vh; } body.tv .aw .t { font-size: 1.6vh; } body.tv .aw .d { font-size: 1.9vh; } body.tv .aw img.art { width: 9vh; height: 9vh; }
+  body.tv .pod2 { height: 46vh; } body.tv .col { width: 13vw; }
+  body.tv .col .who .face img, body.tv .col .who .face .ini { width: 11vh; height: 11vh; }
+  body.tv .col .who .face { font-size: 2.6vh; } body.tv .col .blk b { font-size: 6.5vh; } body.tv .col .blk span { font-size: 2.2vh; }
+  body.tv .topbar .brand { height: 4.4vh; } body.tv .ctl button { font-size: 1.7vh; padding: 1vh 1.6vh; }
   /* summary below */
   .sum { max-width: 1120px; margin: 0 auto; padding: 32px 22px 80px; display: grid; gap: 24px; }
   body.tv .sum { display: none; }
