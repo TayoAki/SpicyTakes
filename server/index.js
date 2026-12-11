@@ -36,9 +36,23 @@ if (process.env.LOG_REQUESTS) {
 
 // ---------- tiny per-IP rate limiter ----------
 const hits = new Map();
+// Client IP for rate limits. On Railway the edge sets X-Real-IP to the connecting client (X-Forwarded-For can be
+// supplied by the client, so its first entry can't be trusted). Locally, the socket address.
+const ON_RAILWAY = !!process.env.RAILWAY_ENVIRONMENT_NAME || !!process.env.RAILWAY_ENVIRONMENT;
+function clientIp(req) {
+  return (ON_RAILWAY && req.get("x-real-ip")) || req.socket.remoteAddress || "x";
+}
+// Load tests run many simulated users from one machine; a secret header skips the per-IP limits.
+const LOADTEST = process.env.LOADTEST_TOKEN || "";
+const isLoadTest = (req) => LOADTEST.length >= 16 && req.get("x-loadtest") === LOADTEST;
+app.get("/api/_ip", (req, res) => {
+  if (!isLoadTest(req)) return res.status(404).end();
+  res.json({ ip: clientIp(req), realIp: req.get("x-real-ip") || null, xff: req.get("x-forwarded-for") || null });
+});
 function limit(key, max, windowMs) {
   return (req, res, next) => {
-    const k = key + ":" + (req.ip || "x");
+    if (isLoadTest(req)) return next();
+    const k = key + ":" + clientIp(req);
     const t = Date.now();
     const arr = (hits.get(k) || []).filter((x) => t - x < windowMs);
     if (arr.length >= max) return res.status(429).json({ error: "Slow down a little and try again." });
