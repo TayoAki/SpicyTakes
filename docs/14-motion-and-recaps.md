@@ -63,7 +63,9 @@ node extract-recap.mjs roku-console.log game.json && npx remotion render src/ind
 
 **The recap contains everyone's names and votes.** It's only available with a token from that room, and only after the game ends. Share the rendered video, not the raw file.
 
-### Next step: automatic recaps
+### Automatic recaps (done)
+This now runs automatically: see [15 · Website, accounts, scheduling](15-website-accounts-scheduling.md). The original plan follows.
+
 Rendering works headless (about 30 s for the 25 s recap on 2 CPU cores here). To make recaps automatic: when a room reaches the podium, queue a render job keyed by room code, upload the MP4 to storage (a Railway volume or bucket), then show a QR or link on the podium and phones. That needs a separate worker service with Chromium. Remotion is free for individuals and teams of up to 3 people. Larger companies need a company license, and automated renders on the Automators plan cost $0.01 each with a $100/month minimum.
 
 ## Not adopted from the kit: pitch mode
