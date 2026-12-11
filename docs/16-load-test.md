@@ -5,7 +5,7 @@ Two simulations of 100 people each, plus real browsers playing at the same time.
 | Run | Where | People | Flows |
 |---|---|---|---|
 | **Live game** (`tools/loadtest.js`) | Production on Railway | 10 hosts · 75 players in 10 rooms · 5 deck makers · 10 visitors | Rooms of 3–12 players, takes written by players, custom decks, Play again, late joiners, players losing signal and coming back, leavers, AFK voters, bad input, a 13th player trying to join a full room, recap videos |
-| **Accounts and scheduling** (`tools/loadtest_accounts.js`) | Local server with stand-in sign-in (WorkOS keys not added yet) | 10 hosts · 90 guests | Sign in, dashboard, decks saved to the account, schedule and edit a game (all three preview levels), invite pages, calendar file, access rules, open the room, join from the invite page, play, past games, sign out |
+| **Accounts and scheduling** (`tools/loadtest_accounts.js`) | Local server (run before the move to Better Auth, with a stand-in sign-in) | 10 hosts · 90 guests | Sign in, dashboard, decks saved to the account, schedule and edit a game (all three preview levels), invite pages, calendar file, access rules, open the room, join from the invite page, play, past games, sign out |
 | **Real browsers** (`tools/web_sim.py`) | Production, started during the busiest moment | 1 browser host + 3 phones per run, 1–2 runs per pass | The real pages, clicked end to end, including a writing round |
 
 ## Final results
@@ -64,7 +64,7 @@ After this test, recap videos were replaced by an animated in-browser recap (see
 ```bash
 # live game, 100 people (needs LOADTEST_TOKEN set on the server to skip per-IP limits)
 node tools/loadtest.js https://YOUR-SERVER out.json --token TOKEN
-# accounts + scheduling, 100 people (local: DEV_AUTH=1 LOADTEST_TOKEN=... npm start)
+# accounts + scheduling, 100 people (local: LOADTEST_TOKEN=... npm start)
 node tools/loadtest_accounts.js http://localhost:8090 out.json --token TOKEN
 # real browsers
 python3 tools/web_sim.py https://YOUR-SERVER outdir

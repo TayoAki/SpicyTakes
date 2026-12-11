@@ -100,7 +100,7 @@ class FileStore {
 class PgStore {
   constructor(url) {
     const { Pool } = require("pg");
-    this.pool = new Pool({ connectionString: url, ssl: url.includes("railway.internal") ? false : { rejectUnauthorized: false } });
+    this.pool = new Pool({ connectionString: url, ssl: /railway\.internal|sslmode=disable|@localhost|@127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false } });
   }
   async init() {
     await this.pool.query(`

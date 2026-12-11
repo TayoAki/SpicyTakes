@@ -1,6 +1,6 @@
 # 15 · Website, host accounts, scheduled games and automatic recaps
 
-The server now runs a full website alongside the game. Anyone can still play and host without an account. A **free host account** (WorkOS AuthKit) adds saved decks, scheduled games with an invite page, and a list of past games with their recap videos.
+The server now runs a full website alongside the game. Anyone can still play and host without an account. A **free host account** (Better Auth, email and password, stored in our own database) adds saved decks, scheduled games with an invite page, and a list of past games with their recap videos.
 
 ## Pages
 
@@ -10,7 +10,7 @@ The server now runs a full website alongside the game. Anyone can still play and
 | `/?room=CODE`, `/play` | Players | The controller. Works on phones **and computers**. On a computer: **A / D** (or ← →) to vote, **↑ ↓** or **0–9** to set the guess, **Enter** to lock in |
 | `/host` | Hosts | Browser host screen for a TV, laptop, projector or video call. Signed-in hosts see **Your decks** in the lobby. Rooms opened from a scheduled game show its name |
 | `/create` | Everyone | Deck creator. Signed in: the deck is saved to your account (no edit link needed). Anonymous: same as before, with a private edit link |
-| `/login`, `/callback`, `/logout` | Hosts | AuthKit sign-in and sign-up (`/login?signup=1`), and POST-only sign-out |
+| `/login`, `/signup`, `/logout` | Hosts | Email and password sign-in and sign-up (also `/login?signup=1`), and POST-only sign-out. Better Auth serves its API under `/api/auth/*` |
 | `/dashboard` | Signed in | Coming up (scheduled games: open the room, invite page, edit), your decks (edit, delete), past games (recap, download, retry a failed video) |
 | `/schedule`, `/schedule?id=ID` | Signed in | Schedule or edit a game: name, date and time (in your time zone), note for guests, built-in decks, your decks, any deck by code, takes per game, timer, player-written takes, and **what guests see beforehand** |
 | `/g/ID` | Everyone | The invite page. See below |
@@ -67,29 +67,29 @@ The Remotion worker (`recap/worker.mjs`, the `recap-worker` service) is still in
 
 | Service | Settings |
 |---|---|
-| `spicy-takes-server` | `DATABASE_URL`, `PUBLIC_URL`, `RECAP_WORKER_URL` (empty = videos off), `RECAP_SECRET`, `WORKOS_COOKIE_PASSWORD`. **To add:** `WORKOS_API_KEY`, `WORKOS_CLIENT_ID` |
+| `spicy-takes-server` | `DATABASE_URL`, `PUBLIC_URL`, `RECAP_WORKER_URL` (empty = videos off), `RECAP_SECRET`, `WORKOS_COOKIE_PASSWORD` (kept as the account session secret; `BETTER_AUTH_SECRET` takes over if you ever add it) |
 | `recap-worker` (asleep) | Root directory `/recap`, Dockerfile, volume `recap-videos` at `/data`, public domain for the video files, `RECAP_SECRET` (the same value as on the server), `CALLBACK_URL` (server URL), `PUBLIC_URL` (worker URL), `CONCURRENCY`, `KEEP_DAYS`, `FORMATS` |
 
-### Turning on accounts (WorkOS)
-1. In the WorkOS dashboard, open your application, go to **Redirects**, and add:
-   - Redirect URI: `https://spicy-takes-server-production.up.railway.app/callback`
-   - Sign-in endpoint (initiate login URL): `https://spicy-takes-server-production.up.railway.app/login`
-   - Sign-out redirect: `https://spicy-takes-server-production.up.railway.app/`
-2. In Railway, on `spicy-takes-server`, add the variables `WORKOS_API_KEY` (starts with `sk_`) and `WORKOS_CLIENT_ID` (starts with `client_`).
-3. Railway redeploys the server. The server log line then says `accounts WorkOS`, and the site shows **Sign in** and **Create account**.
+### Accounts (Better Auth)
+- Hosts sign up with a name, email and password on `/signup`. No outside service, keys or redirect setup.
+- Accounts live in four tables in the same Postgres database: `auth_user`, `auth_session`, `auth_account` (password hashes) and `auth_verification`. The server creates them at startup.
+- Sessions last 30 days. Sign-in is limited to 8 tries a minute per IP, sign-up to 5.
+- Allowed addresses: `www.playspicytakes.com`, `playspicytakes.com`, the Railway address and `PUBLIC_URL`. Add more with `AUTH_TRUSTED_ORIGINS` (comma-separated).
+- **Not yet:** password reset and email verification. Both need an email sender (for example Resend), which means one API key. Until then, a host who forgets their password can't recover the account.
 
-Until then, the site works without accounts: the sign-in buttons are hidden and `/login` explains that accounts aren't on yet.
+### Domain
+`www.playspicytakes.com` is the main address. Squarespace DNS can't point the bare domain at Railway, so `playspicytakes.com` forwards to `www` in Squarespace's domain settings. Once the domain is live, set `PUBLIC_URL=https://www.playspicytakes.com` so QR codes and invite links use it.
 
 ## Local development
 ```bash
-# server with a stand-in sign-in form (refused when NODE_ENV=production)
-DEV_AUTH=1 RECAP_WORKER_URL=http://localhost:8091 RECAP_SECRET=dev PORT=8090 npm start
+# server (accounts use a local SQLite file next to the store when DATABASE_URL isn't set)
+RECAP_WORKER_URL=http://localhost:8091 RECAP_SECRET=dev PORT=8090 npm start
 # worker using a local Chrome
 cd recap && RECAP_SECRET=dev CALLBACK_URL=http://localhost:8090 PUBLIC_URL=http://localhost:8091 PORT=8091 \
   BROWSER_EXECUTABLE=/path/to/chrome node worker.mjs
 # full website test: sign in, deck, schedule, invite page, host, 2 phones + 1 keyboard player, recap video, dashboard
-python3 tools/site_sim.py http://localhost:8090 out --dev-login
+python3 tools/site_sim.py http://localhost:8090 out
 ```
 
 ## Data model (Postgres)
-`users` (WorkOS user id, email, name, picture) · `decks.owner_id` · `schedules` (owner, start time, settings and preview as JSON, open room code) · `games` (owner, schedule, room, recap JSON, video status and file links).
+`users` (account id, email, name, picture; filled from `auth_user` on sign-in) · `decks.owner_id` · `schedules` (owner, start time, settings and preview as JSON, open room code) · `games` (owner, schedule, room, recap JSON, video status and file links).

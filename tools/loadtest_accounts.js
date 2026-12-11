@@ -1,4 +1,4 @@
-// Accounts + scheduled games at 100 people (local server with DEV_AUTH=1 and LOADTEST_TOKEN).
+// Accounts + scheduled games at 100 people (local server with LOADTEST_TOKEN; hosts sign up with email + password).
 //   10 hosts: sign in, dashboard, make a deck, schedule a game (each preview level), edit it, open the room, run it.
 //   90 guests: open the invite page before the game, check what the preview lets them see, add to calendar,
 //   wait for the room to open, join from the invite page, play, see the recap link.
@@ -29,7 +29,7 @@ function client() {
   async function req(method, path, body, form) {
     const t = now(), k = rk(method, path);
     const m = (M.http[k] = M.http[k] || { n: 0, ms: [], status: {} });
-    const headers = { "x-loadtest": TOKEN, cookie: Object.entries(jar).map(([a, b]) => `${a}=${b}`).join("; ") };
+    const headers = { "x-loadtest": TOKEN, origin: BASE, cookie: Object.entries(jar).map(([a, b]) => `${a}=${b}`).join("; ") };
     let payload;
     if (form) { headers["content-type"] = "application/x-www-form-urlencoded"; payload = new URLSearchParams(form).toString(); }
     else if (body) { headers["content-type"] = "application/json"; payload = JSON.stringify(body); }
@@ -37,7 +37,7 @@ function client() {
     try {
       const r = await fetch(BASE + path, { method, headers, body: payload, redirect: "manual", signal: AbortSignal.timeout(20000) });
       status = r.status; location = r.headers.get("location");
-      for (const c of r.headers.getSetCookie ? r.headers.getSetCookie() : []) { const [kv] = c.split(";"); const [a, b] = kv.split("="); jar[a] = b; }
+      for (const c of r.headers.getSetCookie ? r.headers.getSetCookie() : []) { const [kv] = c.split(";"); const i = kv.indexOf("="); jar[kv.slice(0, i)] = kv.slice(i + 1); }
       const ct = r.headers.get("content-type") || "";
       data = ct.includes("json") ? await r.json() : await r.text();
     } catch (e) { status = "neterr"; }
@@ -69,6 +69,7 @@ function connect(code, token) {
   });
 }
 
+const RUN = Date.now().toString(36);
 const PREVIEWS = ["hidden", "decks", "takes"];
 const hosts = Array.from({ length: 10 }, (_, i) => ({ i, name: `Host${i}`, preview: PREVIEWS[i % 3], sid: null, opened: null }));
 hosts.forEach((h) => { h.scheduled = new Promise((r) => (h.onScheduled = r)); h.roomOpen = new Promise((r) => (h.onOpen = r)); });
@@ -78,8 +79,8 @@ async function runHost(h) {
   await sleep(rnd(0, 4000));
   const anonDash = await c.req("GET", "/dashboard");
   expect("auth: dashboard needs sign-in", anonDash.status === 302 && /\/login/.test(anonDash.location), `${anonDash.status} ${anonDash.location}`);
-  const li = await c.req("POST", "/dev-login", null, { name: h.name, next: "/dashboard" });
-  expect("auth: signed in", li.status === 303 && c.jar["st-dev-user"], `${li.status}`);
+  const li = await c.req("POST", "/api/auth/sign-up/email", { name: h.name, email: `${h.name.toLowerCase()}-${RUN}@example.test`, password: "load-test-pass-1" });
+  expect("auth: signed up", li.ok && Object.keys(c.jar).some((k) => k.includes("session_token")), `${li.status} ${JSON.stringify(li.data).slice(0, 120)}`);
   const me = await c.req("GET", "/api/me");
   expect("auth: /api/me knows the host", me.ok && me.data.user && me.data.user.firstName === h.name, JSON.stringify(me.data));
   const dash = await c.req("GET", "/dashboard"); expect("site: dashboard page", dash.ok, String(dash.status));
@@ -171,7 +172,7 @@ async function runGuest(g) {
     expect("security: anonymous can't edit/open/delete", p.status === 401 && o.status === 401 && del.status === 401, `${p.status} ${o.status} ${del.status}`);
   }
   if (g.n % 15 === 0) { // another signed-in host tries
-    await c.req("POST", "/dev-login", null, { name: `Snoop${g.n}`, next: "/" });
+    await c.req("POST", "/api/auth/sign-up/email", { name: `Snoop${g.n}`, email: `snoop${g.n}-${RUN}@example.test`, password: "load-test-pass-1" });
     const p = await c.req("PUT", `/api/schedules/${h.sid}`, { title: "Hacked", startsAt: Date.now() + 3600e3, settings: { decks: ["classic"] } });
     const o = await c.req("POST", `/api/schedules/${h.sid}/open`);
     const dd = await c.req("DELETE", `/api/decks/${h.deck}`);

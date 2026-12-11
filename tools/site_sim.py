@@ -1,6 +1,6 @@
 # End-to-end website test: host signs in, makes a deck, schedules a game, guest views the invite page,
 # host opens the room, 2 phones + 1 computer player (keyboard) play 5 takes, recap video appears everywhere,
-# dashboard lists the game. Usage: site_sim.py BASE OUT [--dev-login]
+# dashboard lists the game. Usage: site_sim.py BASE OUT
 import asyncio, sys, os, re
 from playwright.async_api import async_playwright
 BASE = sys.argv[1]; OUT = sys.argv[2]; DEV = "--dev-login" in sys.argv
@@ -28,8 +28,10 @@ async def main():
         # ---- host signs in ----
         hc = await b.new_context(viewport=DESK); h = await hc.new_page(); watch(h, "host")
         await h.goto(BASE + "/dashboard")  # bounces to sign-in
-        if DEV:
-            await h.fill("input[name=name]", "Tayo"); await h.click("button[type=submit]")
+        await h.wait_for_selector("#f")
+        await h.click("text=Create an account")
+        await h.fill("input[name=name]", "Tayo"); await h.fill("input[name=email]", f"tayo-{os.getpid()}@example.test")
+        await h.fill("input[name=password]", "spicy-test-pass"); await h.click("#go")
         await h.wait_for_url(re.compile(r"/dashboard")); await h.wait_for_selector("text=Nothing scheduled")
         await shot(h, "03-dashboard-empty", True)
 

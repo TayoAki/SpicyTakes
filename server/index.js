@@ -21,10 +21,11 @@ const store = createStore();
 const rooms = new Rooms();
 const app = express();
 app.set("trust proxy", true);
+const auth = createAuth(store);
+auth.mount(app); // Better Auth needs the raw body, so it goes before the JSON parser
 app.use(express.json({ limit: "256kb" }));
 app.use(express.urlencoded({ extended: false, limit: "8kb" }));
 app.use(cookieParser());
-const auth = createAuth(store);
 const recaps = createRecaps({ store, rooms });
 if (process.env.LOG_REQUESTS) {
   app.use((req, res, next) => {
@@ -316,8 +317,8 @@ setInterval(() => {
   rooms.sweep();
 }, 30000).unref();
 
-store.init().then(() => {
-  server.listen(PORT, () => console.log(`Spicy Takes server on :${PORT} (${process.env.DATABASE_URL ? "postgres" : "file store"}; accounts ${auth.configured ? "WorkOS" : auth.devMode ? "dev" : "off"}; recap videos ${recaps.enabled ? "on" : "off"}; pitch AI ${require("./pitch").provider || "off (template slides)"})`));
+store.init().then(() => auth.init()).then(() => {
+  server.listen(PORT, () => console.log(`Spicy Takes server on :${PORT} (${process.env.DATABASE_URL ? "postgres" : "file store"}; accounts ${auth.provider}; recap videos ${recaps.enabled ? "on" : "off"}; pitch AI ${require("./pitch").provider || "off (template slides)"})`));
 }).catch((e) => { console.error("store init failed", e); process.exit(1); });
 
 module.exports = { app, server, rooms };

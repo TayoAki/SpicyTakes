@@ -18,11 +18,14 @@ async def main():
         await rec.beat("The website", "The home page lets anyone join a game with a code, host one right away, or make a deck. Hosts can sign in to plan games.", g, kind="desk")
         h = await (await b.new_context(**DESK)).new_page(); errs.watch(h, "host")
         await h.goto(BASE + "/dashboard")
-        if await h.locator("input[name=name]").count():  # local dev sign-in stands in for WorkOS AuthKit
-            await h.fill("input[name=name]", "Tayo"); await h.click("button[type=submit]")
+        await h.wait_for_selector("#f"); await h.click("text=Create an account")
+        await h.fill("input[name=name]", "Tayo"); await h.fill("input[name=email]", "tayo@example.test")
+        await h.fill("input[name=password]", "spicy-test-pass")
+        await rec.beat("Create a host account", "Hosts sign up with a name, email and password. Players never need an account.", h, kind="desk")
+        await h.click("#go")
         await h.wait_for_url(re.compile(r"/dashboard")); await h.wait_for_selector("text=Nothing scheduled"); await h.wait_for_timeout(400)
-        await rec.beat("Sign in and open the dashboard",
-                       "Hosts sign in with WorkOS (email, Google and so on). The dashboard lists their decks, upcoming games and past recaps.", h, kind="desk")
+        await rec.beat("The host dashboard",
+                       "After signing up, the dashboard lists their decks, upcoming games and past recaps.", h, kind="desk")
         await h.goto(BASE + "/create"); await h.wait_for_selector("text=Signed in")
         await h.fill("#title", "Office Wars"); await h.click("#add")
         tas = h.locator("textarea")
