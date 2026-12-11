@@ -58,3 +58,27 @@ a { color: var(--gold); }
 .urgent { animation: pulse 1s infinite; }
 @keyframes pulse { 50% { transform: scale(1.08); } }
 .hero-art { display: block; width: 100%; max-height: 210px; object-fit: contain; margin: 0 auto; }
+
+/* ---------- pitch slides (shared by the big screen and the presenter's phone; sized in em) ---------- */
+.slide { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: .7em; overflow: hidden; background: linear-gradient(135deg, #3b1c38, #2a0f27);
+  color: var(--text); padding: 1.6em 2em; display: flex; flex-direction: column; justify-content: center; gap: .6em; box-shadow: 0 .4em 1.2em rgba(0,0,0,.35); }
+.slide .sk { font-family: PopB; text-transform: uppercase; letter-spacing: .1em; font-size: .7em; color: var(--primary); }
+.slide .sh { font-family: Archivo; font-size: 2.1em; line-height: 1.05; }
+.slide .sb { font-size: 1em; line-height: 1.35; color: var(--muted); }
+.slide .art { position: absolute; right: 1.2em; bottom: .6em; width: 5.5em; opacity: .95; }
+.slide.L-title { background: linear-gradient(135deg, #ff7948, #c2366a); }
+.slide.L-title .sk { color: var(--ink); } .slide.L-title .sh { font-size: 2.5em; color: #fff; max-width: 82%; } .slide.L-title .sb { color: #fff1d6; font-style: italic; font-size: 1.1em; }
+.slide.L-statement { text-align: center; align-items: center; } .slide.L-statement .sh { font-size: 2.7em; max-width: 90%; }
+.slide.L-points ol { margin: .3em 0 0; padding: 0; list-style: none; display: grid; gap: .45em; counter-reset: pt; }
+.slide.L-points li { counter-increment: pt; display: grid; grid-template-columns: 1.7em 1fr; gap: .6em; align-items: center; background: rgba(255,241,214,.07); border-radius: .5em; padding: .45em .7em; font-size: 1.05em; }
+.slide.L-points li::before { content: counter(pt); font-family: Archivo; color: var(--ink); background: var(--gold); border-radius: 50%; width: 1.6em; height: 1.6em; display: grid; place-items: center; }
+.slide.L-story .sb { font-size: 1.35em; color: var(--text); max-width: 78%; } .slide.L-story .sb::before { content: "“"; font-family: Archivo; color: var(--primary); font-size: 2em; line-height: 0; vertical-align: -.35em; margin-right: .1em; }
+.slide.L-objection .duel { display: grid; grid-template-columns: 1fr 1fr; gap: .8em; }
+.slide.L-objection .box { border-radius: .6em; padding: .8em 1em; }
+.slide.L-objection .box b { display: block; font-family: PopB; font-size: .7em; letter-spacing: .1em; text-transform: uppercase; margin-bottom: .3em; color: var(--ink); }
+.slide.L-objection .they { background: var(--disagree); color: var(--ink); font-size: 1.15em; } .slide.L-objection .me { background: var(--agree); color: var(--ink); font-size: 1.15em; }
+.slide.L-ask { background: linear-gradient(135deg, #2a0f27, #4d1d3e); text-align: center; align-items: center; } .slide.L-ask .sh { color: var(--gold); font-size: 2.6em; } .slide.L-ask .sb { font-size: 1em; }
+.react-float { position: absolute; bottom: 60px; font-size: 64px; animation: floatup 3.4s ease-out forwards; pointer-events: none; z-index: 6; }
+@keyframes floatup { 0% { transform: translateY(0) scale(.6); opacity: 0; } 10% { opacity: 1; transform: translateY(-40px) scale(1.1); } 100% { transform: translateY(-560px) scale(1); opacity: 0; } }
+.pstamp { display: inline-block; font-family: Archivo; font-size: 72px; padding: 10px 34px; border: 8px solid currentColor; border-radius: 18px; transform: rotate(-4deg); animation: pslam .45s 1.6s both cubic-bezier(.2,1.6,.4,1); }
+@keyframes pslam { from { transform: scale(2.2) rotate(-10deg); opacity: 0; } }

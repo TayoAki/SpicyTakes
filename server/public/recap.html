@@ -153,6 +153,8 @@ const face = (p, cls = "", delay = 0) => h("div", { class: "face " + cls, style:
   p.avatar ? h("img", { src: `/art/avatars/${p.avatar}.png`, alt: "" }) : h("span", { class: "ini", style: `background:${p.color || "var(--gold)"}` }, (p.name || "?")[0].toUpperCase()),
   h("span", {}, p.name));
 const art = (title) => `/art/awards/${title.toLowerCase().replace(/ /g, "-")}.png`;
+const awardIcon = (a, size) => a.emoji ? h("div", { class: "art", style: `width:${size}px;height:${size}px;display:grid;place-items:center;font-size:${Math.round(size * 0.7)}px` }, a.emoji)
+  : h("img", { class: "art", src: art(a.title), alt: "", width: size, height: size });
 
 // Count a number up over ms of playing time.
 function countTo(el, to, ms, delay = 0, suffix = "") {
@@ -196,9 +198,10 @@ function sRound(x, i) {
   const stampSrc = STAMP[x.verdict];
   later(300, () => cue("drumroll"));
   later(2900, () => cue(x.verdict === "NO VOTES" ? "lock-in" : "stamp-hit"));
+  x.votes = x.votes || [];
   countTo(pctEl, x.actualPct, 1300, 500);
   return h("div", { class: "scene" },
-    h("div", { class: "k rise" }, `Take ${i + 1} of ${r.rounds.length}${x.fromRoom ? " · written by a player" : x.deckName ? " · " + x.deckName : ""}`),
+    h("div", { class: "k rise" }, `Take ${i + 1} of ${r.rounds.filter((q) => q.type !== "pitch").length}${x.fromRoom ? " · written by a player" : x.deckName ? " · " + x.deckName : ""}`),
     h("div", { class: "take rise", style: "animation-delay:.1s" }, `“${x.take}”`),
     h("div", { class: "sides" },
       h("div", { class: "side l" }, h("div", { class: "lab fadein", style: "animation-delay:.4s" }, `Disagree ${dis.length}`),
@@ -213,13 +216,30 @@ function sRound(x, i) {
         : h("div", { class: "big popin", style: "font-size:40px;animation-delay:2.9s" }, x.verdict),
       best ? h("div", { class: "note rise", style: "animation-delay:3.6s" }, "Closest read: ", h("b", {}, best.name), best.error === 0 ? " · perfect!" : ` · ${best.error} off`) : null));
 }
+function sPitch(x, i) {
+  const color = { "MIND CHANGER": "var(--agree)", BACKFIRED: "var(--disagree)", "ROOM HELD": "var(--gold)", "NO VOTES": "var(--muted)" }[x.verdict];
+  const p = x.presenter || { name: "?" };
+  later(300, () => cue("drumroll"));
+  later(2600, () => cue(x.verdict === "BACKFIRED" ? "lock-in" : "stamp-hit"));
+  const bar = (label, pct, delay) => h("div", { style: "display:grid;gap:6px" },
+    h("div", { style: "display:flex;justify-content:space-between;font-family:PopB" }, h("span", {}, label), h("span", { style: "color:var(--agree)" }, `${pct}% agree`)),
+    h("div", { class: "split2", style: "margin-top:0" }, h("div", { class: "ag", style: `width:${pct}%;animation-delay:${delay}s` })));
+  return h("div", { class: "scene" },
+    h("div", { class: "k rise" }, `Pitch round · ${p.name} defended`),
+    h("div", { class: "take rise", style: "animation-delay:.1s" }, `“${x.take}”`),
+    h("div", { style: "display:flex;align-items:center;gap:14px" }, face(p, "popin", 0.3), h("div", { class: "big popin", style: `font-size:clamp(28px,4.5vw,56px);color:${color};animation-delay:2.6s;border:6px solid currentColor;border-radius:14px;padding:4px 18px;transform:rotate(-3deg)` }, x.verdict)),
+    bar("Before the pitch", x.beforePct, 0.5), bar("After the pitch", x.afterPct, 1.4),
+    h("div", { class: "verdict" }, h("div", { class: "note rise", style: "animation-delay:2.9s" },
+      x.small ? `${Math.max(0, x.net)} mind${x.net === 1 ? "" : "s"} changed` : `${x.swing > 0 ? "+" : ""}${x.swing} point swing`,
+      x.toward.length ? h("span", {}, " · switched: ", h("b", {}, x.toward.map((t) => t.name).join(", "))) : null)));
+}
 function sAwards() {
   later(200, () => cue("lock-in"));
   return h("div", { class: "scene" },
     h("div", { class: "k rise" }, "The awards"),
     h("div", { class: "big rise", style: "animation-delay:.1s;font-size:clamp(34px,5.5vw,64px)" }, "Titles were earned"),
     h("div", { class: "awgrid" }, r.awards.map((a, i) => h("div", { class: "aw", style: `animation-delay:${0.5 + i * 0.35}s` },
-      h("img", { class: "art", src: art(a.title), alt: "" }),
+      awardIcon(a, 74),
       h("div", {}, h("div", { class: "t" }, a.title), h("div", { class: "n" }, a.avatar ? h("img", { src: `/art/avatars/${a.avatar}.png`, alt: "" }) : null, a.name), h("div", { class: "d" }, a.detail))))));
 }
 function sPodium() {
@@ -258,7 +278,8 @@ function sEnd() {
 // ---------- player ----------
 function build() {
   scenes = [{ el: sIntro, ms: 4200 }];
-  r.rounds.forEach((x, i) => scenes.push({ el: () => sRound(x, i), ms: 6200 }));
+  let n = 0;
+  r.rounds.forEach((x) => { if (x.type === "pitch") scenes.push({ el: () => sPitch(x), ms: 6400 }); else { const k = n++; scenes.push({ el: () => sRound(x, k), ms: 6200 }); } });
   if (r.awards.length) scenes.push({ el: sAwards, ms: 3200 + r.awards.length * 450 });
   scenes.push({ el: sPodium, ms: 6200 });
   scenes.push({ el: sEnd, ms: 0 }); // stays put
@@ -311,7 +332,11 @@ function summary() {
     h("div", { class: "section-h" }, h("h2", {}, "Every take"),
       h("div", { class: "ctas" }, h("button", { class: "btn sm gold", onclick: share }, "Share recap"),
         v.status === "ready" && v.files && v.files.recap ? h("a", { class: "btn sm", href: v.files.recap, download: "" }, "Download video") : null)),
-    h("section", { class: "rounds" }, r.rounds.map((x, i) => h("div", { class: "rnd" },
+    h("section", { class: "rounds" }, r.rounds.map((x, i) => x.type === "pitch" ? h("div", { class: "rnd" },
+      h("div", { style: "display:flex;justify-content:space-between;gap:12px;align-items:center" },
+        h("b", { style: "font-size:18px" }, `${i + 1}. 🎤 ${x.presenter ? x.presenter.name : "?"} defended “${x.take}”`), h("span", { class: "tag" }, x.verdict)),
+      h("div", { class: "dim", style: "font-size:14px" }, `${x.beforePct}% agreed before → ${x.afterPct}% after · ${x.small ? `${Math.max(0, x.net)} mind${x.net === 1 ? "" : "s"} changed` : `${x.swing} point swing`}${x.toward.length ? " · switched: " + x.toward.map((t) => t.name).join(", ") : ""}`))
+      : h("div", { class: "rnd" },
       h("div", { style: "display:flex;justify-content:space-between;gap:12px;align-items:center" },
         h("b", { style: "font-size:18px" }, `${i + 1}. “${x.take}”`),
         STAMP[x.verdict] ? h("img", { src: `/art/verdicts/${STAMP[x.verdict]}.png`, alt: x.verdict, style: "height:40px" }) : h("span", { class: "tag" }, x.verdict)),

@@ -13,6 +13,7 @@ const cookieParser = require("cookie-parser");
 const { createAuth } = require("./auth");
 const { createRecaps } = require("./recaps");
 const { createSite } = require("./site");
+const pitchgame = require("./pitchgame");
 
 const PORT = process.env.PORT || 8080;
 const ROOT = path.join(__dirname, "..");
@@ -102,7 +103,10 @@ async function handleAction(room, tok, msg) {
   const player = isHost ? null : room.playerByToken(tok);
   if (!isHost && !player) return { error: "You're not in this room." };
   const t = msg.type;
+  const pitched = await pitchgame.action(room, player, isHost, msg);
+  if (pitched) return pitched;
   if (isHost) {
+    if (t === "startPitches") { if (room.pitch && room.pitch.state === "prep") { room.pitch.prepEndsAt = Date.now(); room.bump(); } return { ok: true }; }
     if (t === "start") { const r = room.start(); if (r.ok) prefetchCrowd(room); return r; }
     if (t === "next") return room.next();
     if (t === "settings") return room.updateSettings(msg.settings || {});

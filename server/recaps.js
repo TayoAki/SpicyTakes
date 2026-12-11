@@ -93,7 +93,12 @@ function createRecaps({ store, rooms }) {
       const { recap, video, playedAt, roomCode } = g;
       res.json({ id: g.id, playedAt, roomCode, title: recap.title || null, video: { status: video.status, files: video.files || {} },
         players: recap.players, awards: recap.awards,
-        rounds: recap.rounds.map((r) => ({ take: r.take, deckName: r.deckName, actualPct: r.actualPct, avgPredict: r.avgPredict, verdict: r.verdict, fromRoom: r.fromRoom,
+        rounds: recap.rounds.map((r) => r.type === "pitch" ? {
+          type: "pitch", take: r.take, presenter: r.presenter, beforePct: r.beforePct, afterPct: r.afterPct, swing: r.swing, net: r.net,
+          small: r.small, verdict: r.verdict, voters: r.voters, points: r.points, avgPredict: r.avgPredict,
+          toward: (r.toward || []).map((id) => recap.players.find((x) => x.id === id)).filter(Boolean).map((p) => ({ name: p.name, avatar: p.avatar, color: p.color })),
+          away: (r.away || []).map((id) => recap.players.find((x) => x.id === id)).filter(Boolean).map((p) => ({ name: p.name, avatar: p.avatar, color: p.color })),
+        } : ({ take: r.take, deckName: r.deckName, actualPct: r.actualPct, avgPredict: r.avgPredict, verdict: r.verdict, fromRoom: r.fromRoom,
           votes: (r.votes || []).map((v) => {
             const p = recap.players.find((x) => x.id === v.id) || {};
             return { name: p.name || "?", avatar: p.avatar || null, color: p.color || null, choice: v.choice, predict: v.predict, points: v.points, error: v.error };

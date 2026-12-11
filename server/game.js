@@ -3,6 +3,7 @@
 const crypto = require("crypto");
 const { OPINIONS, DECK_BY_ID, checkTake, checkName } = require("./content");
 const { makeCode } = require("./store");
+const pitchgame = require("./pitchgame");
 
 const PLAYER_COLORS = ["#FF7948", "#82E0A9", "#FFCC54", "#BB95FF", "#FF6690", "#6CC4FF", "#C8E86B", "#FFA24C",
   "#F2A0E6", "#7FE3E0", "#E8CAD7", "#FFD9A8"];
@@ -52,7 +53,9 @@ class Room {
       customDecks: [],
       writeRound: !!settings.writeRound,
       writeCount: clampInt(settings.writeCount, 1, 3, 2),
+      pitch: pitchgame.applySettings(pitchgame.defaultSettings(), settings.pitch),
     };
+    this.pitch = null;
     this.customDecks = decks; // code -> {title, takes[]}
     this.players = new Map();
     this.phase = "lobby";
@@ -100,7 +103,7 @@ class Room {
     let avatar = AVATARS.includes(avatarInput) ? avatarInput : AVATARS.find((a) => !usedAv.has(a)) || AVATARS[this.players.size % AVATARS.length];
     const p = {
       id: token().slice(0, 8), token: token(), name: c.name, colorIndex: ci, color: PLAYER_COLORS[ci], avatar,
-      score: 0, lastPoints: 0, connected: true, joinedAt: now(),
+      score: 0, lastPoints: 0, connected: true, joinedAt: now(), skipPitch: false,
       stats: { minority: 0, majority: 0, bestError: 999, exact: 0, answered: 0, speedSum: 0 },
     };
     this.players.set(p.id, p);
@@ -121,6 +124,7 @@ class Room {
       if (ok.length || this.settings.customDecks.length) this.settings.decks = ok;
     }
     if (s.writeRound !== undefined) this.settings.writeRound = !!s.writeRound;
+    if (s.pitch !== undefined) this.settings.pitch = pitchgame.applySettings(this.settings.pitch, s.pitch);
     this.bump();
     return { ok: true };
   }
@@ -148,6 +152,14 @@ class Room {
     this.round = 0;
     this.history = [];
     this.deckPool = pool;
+    if (this.settings.pitch.on) {
+      // Pitch rounds: quick normal rounds keep the room busy while presenters prep (no write round in this mode).
+      this.queue = pool.slice(0, this.settings.rounds);
+      const r = pitchgame.startPitch(this);
+      if (r.error) return r;
+      return { ok: true };
+    }
+    this.pitch = null;
     if (this.settings.writeRound) {
       this.phase = "write";
       this.written = new Map();
@@ -224,7 +236,7 @@ class Room {
     if (this.current.answers[p.id]) return { error: "You've already locked in." };
     this.current.answers[p.id] = { vote, predict: pr, at: now() };
     this.bump();
-    const active = [...this.players.values()].filter((x) => x.connected);
+    const active = [...this.players.values()].filter((x) => x.connected && !pitchgame.isPrepping(this, x));
     if (active.length && active.every((x) => this.current.answers[x.id])) this.reveal();
     return { ok: true };
   }
@@ -299,14 +311,20 @@ class Room {
   }
 
   next() {
+    const handled = pitchgame.next(this);
+    if (handled) return handled;
     if (this.phase === "question") { this.reveal(); return { ok: true }; }
     if (this.phase === "write") { this.finishWrite(); return { ok: true }; }
     if (this.phase === "reveal") {
+      if (this.round + 1 >= this.queue.length && pitchgame.afterLastNormal(this)) return { ok: true };
       this.phase = this.round + 1 >= this.queue.length ? "podium" : "leaderboard";
       this.bump();
       return { ok: true };
     }
-    if (this.phase === "leaderboard") { this.round++; this.beginQuestion(); return { ok: true }; }
+    if (this.phase === "leaderboard") {
+      if (pitchgame.afterLeaderboard(this)) return { ok: true };
+      this.round++; this.beginQuestion(); return { ok: true };
+    }
     return { error: "Nothing to advance." };
   }
 
@@ -315,7 +333,7 @@ class Room {
     this.clearTimers();
     this.phase = "lobby";
     this.queue = []; this.round = 0; this.current = null; this.results = null;
-    this.recapVideo = null;
+    this.recapVideo = null; this.pitch = null;
     for (const p of this.players.values()) { p.score = 0; p.lastPoints = 0; }
     this.bump();
     return { ok: true };
@@ -330,13 +348,14 @@ class Room {
   awards() {
     const ps = [...this.players.values()].filter((p) => p.stats.answered > 0);
     const given = new Set();
+    const pitchList = pitchgame.pitchAwards(this, given);
     const pick = (title, sortFn, detail, filter = () => true) => {
       const cands = ps.filter((p) => !given.has(p.id) && filter(p)).sort(sortFn);
       if (!cands.length) return null;
       given.add(cands[0].id);
       return { title, name: cands[0].name, color: cands[0].color, avatar: cands[0].avatar, detail: detail(cands[0]) };
     };
-    return [
+    const list = [
       pick("Most Unpopular", (a, b) => b.stats.minority - a.stats.minority, (p) => `${p.stats.minority} unpopular take${p.stats.minority === 1 ? "" : "s"}`, (p) => p.stats.minority > 0),
       pick("Mind Reader", (a, b) => b.stats.exact - a.stats.exact || a.stats.bestError - b.stats.bestError,
         (p) => (p.stats.exact ? `${p.stats.exact} perfect read${p.stats.exact === 1 ? "" : "s"}` : `best read: ${p.stats.bestError} off`)),
@@ -344,6 +363,8 @@ class Room {
         (p) => `${(p.stats.speedSum / p.stats.answered).toFixed(1)}s per answer`),
       pick("Mainstream Machine", (a, b) => b.stats.majority - a.stats.majority, (p) => `with the crowd ${p.stats.majority}×`, (p) => p.stats.majority > 0),
     ].filter(Boolean);
+    if (pitchList.length) return [...pitchList, ...list].slice(0, 6);
+    return list;
   }
 
   baseView() {
@@ -352,7 +373,9 @@ class Room {
       code: this.code, phase: this.phase, version: this.version, serverNow: now(),
       round: this.round + 1, total: this.queue.length || this.settings.rounds,
       take: t ? { text: t.text, deckName: t.deckName, deckColor: t.deckColor, fromRoom: t.source === "room" } : null,
-      endsAt: this.phase === "question" ? this.current.endsAt : this.phase === "write" ? this.writeEndsAt : null,
+      endsAt: this.phase === "question" ? this.current.endsAt : this.phase === "write" ? this.writeEndsAt
+        : this.phase === "prep-wait" && this.pitch ? this.pitch.prepEndsAt
+        : ["pitch-vote", "pitch", "qa", "pitch-vote2"].includes(this.phase) && this.pitch && this.pitch.cur ? this.pitch.cur.endsAt : null,
       title: this.title || undefined,
       recapVideo: this.phase === "podium" && this.recapVideo ? this.recapVideo : undefined,
     };
@@ -367,7 +390,7 @@ class Room {
     v.customDecks = this.settings.customDecks.map((c) => ({ code: c, title: this.customDecks[c] ? this.customDecks[c].title : c,
       takes: this.customDecks[c] ? this.customDecks[c].takes.length : 0 }));
     v.players = this.ranked().map((p) => ({ id: p.id, name: p.name, color: p.color, avatar: p.avatar, score: p.score, lastPoints: p.lastPoints,
-      connected: p.connected, rank: this.rankOf(p.score),
+      connected: p.connected, rank: this.rankOf(p.score), skipPitch: !!p.skipPitch,
       answered: this.phase === "question" ? !!this.current.answers[p.id] : undefined,
       written: this.phase === "write" ? (this.written.get(p.id) || []).length : undefined }));
     v.answeredCount = this.phase === "question" ? Object.keys(this.current.answers).length : 0;
@@ -375,6 +398,7 @@ class Room {
     v.writeTarget = this.players.size * this.settings.writeCount;
     v.results = this.results;
     if (this.phase === "podium") v.awards = this.awards();
+    v.pitch = pitchgame.hostExtra(this, pitchgame.baseView(this, null));
     return v;
   }
 
@@ -396,6 +420,7 @@ class Room {
       v.result = { actualPct: this.results.actualPct, verdict: this.results.verdict, mine: mine || null };
     }
     if (this.phase === "podium") v.awards = this.awards();
+    v.pitch = pitchgame.playerExtra(this, p, pitchgame.baseView(this, p.id));
     return v;
   }
 }

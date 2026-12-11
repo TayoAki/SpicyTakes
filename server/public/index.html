@@ -55,6 +55,7 @@
 <body class="stage">
 <main class="wrap" id="app" aria-live="polite"></main>
 <script src="/common.js"></script>
+<script src="/phone-pitch.js"></script>
 <script>
 const { h, api, connect, toast, fmt, badge, countdown, COLORS, AVATARS, cue, buzz, soundToggle, countUp, avatar } = ST;
 const app = document.getElementById("app");
@@ -62,7 +63,7 @@ const params = new URLSearchParams(location.search);
 const saved = JSON.parse(localStorage.getItem("st-player") || "null");
 let conn = null, state = null, offset = 0, draft = { vote: null, predict: 50 }, draftRound = -1;
 
-function screen(...kids) { app.replaceChildren(...kids); }
+function screen(...kids) { app.replaceChildren(...kids.filter((k) => k != null && k !== false)); }
 
 // ---------- join ----------
 function joinScreen(prefill, err) {
@@ -113,8 +114,8 @@ function play(code, token) {
     state = s; offset = off;
     // Only redraw when something this phone shows has changed, so typing and the slider aren't interrupted.
     const key = [s.phase, s.round, !!s.myAnswer, (s.myTakes || []).length, s.you.score, s.you.rank,
-      s.phase === "lobby" ? s.playerCount : "", s.result ? s.result.verdict : "", s.recapVideo ? s.recapVideo.status : ""].join("|");
-    if (key !== lastKey) { lastKey = key; render(); }
+      s.phase === "lobby" ? s.playerCount : "", s.result ? s.result.verdict : "", s.recapVideo ? s.recapVideo.status : "", pitchPhoneKey(s)].join("|");
+    if (key !== lastKey) { lastKey = key; render(); } else pitchPhoneUpdate(s);
   }, (msg) => {
     localStorage.removeItem("st-player");
     joinScreen(code, msg === "Not in this room." ? "You were removed from that game. Join again?" : "That game has ended.");
@@ -138,12 +139,13 @@ function timerBar() {
 function render() {
   const s = state;
   if (s.phase === "closed") return joinScreen("", "The host ended the game.");
+  if (pitchPhoneRender(s)) return;
   if (s.phase === "lobby") {
     podiumCheered = false; resultShownFor = -1;
     return screen(header(), h("div", { class: "card center" },
       h("img", { class: "hero-art pop", src: "/art/phone/waiting.png", alt: "" }),
       h("h2", {}, "You're in!"), h("p", { class: "muted" }, "Look for your name on the big screen. The game starts when the host is ready."),
-      h("p", { class: "dim" }, `${s.playerCount} player${s.playerCount === 1 ? "" : "s"} in the room`)));
+      h("p", { class: "dim" }, `${s.playerCount} player${s.playerCount === 1 ? "" : "s"} in the room`)), pitchLobbyBits(s));
   }
   if (s.phase === "write") return renderWrite();
   if (s.phase === "question") return renderQuestion();
@@ -289,7 +291,7 @@ function renderPodium() {
     art, h("div", { class: "kicker" }, "Game over"), h("div", { class: "big" }, `#${rank}`),
     h("p", { class: "muted", style: "margin:0" }, `${fmt(s.you.score)} points`),
     aw.map((a) => h("div", { class: "row", style: "display:flex;gap:10px;align-items:center" },
-      h("img", { src: `/art/awards/${a.title.toLowerCase().replace(/ /g, "-")}.png`, alt: "", width: 56, height: 56 }),
+      a.emoji ? h("span", { style: "font-size:40px;width:56px;text-align:center" }, a.emoji) : h("img", { src: `/art/awards/${a.title.toLowerCase().replace(/ /g, "-")}.png`, alt: "", width: 56, height: 56 }),
       h("b", { style: "color:var(--gold)" }, `${a.title}: ${a.detail}`))),
     null),
     recapCard(s.recapVideo),

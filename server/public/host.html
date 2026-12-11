@@ -59,7 +59,7 @@
   .step.p1 { background: var(--gold); color: var(--ink); }
   .who { display: flex; flex-direction: column; align-items: center; gap: 8px; font-family: PopB; font-size: 32px; margin-bottom: 14px; }
   .awards { display: flex; gap: 24px; justify-content: center; }
-  .award { width: 400px; }
+  .award { width: 400px; } .awards { flex-wrap: wrap; } .awards .award { width: 380px; padding: 24px; }
   .hint { position: absolute; right: 40px; bottom: 26px; font-size: 22px; color: var(--dim); }
   .snd { position: absolute; right: 40px; top: 22px; font-size: 20px; z-index: 5; }
   .qrwrap { position: relative; width: 330px; height: 330px; }
@@ -81,6 +81,7 @@
 <body>
 <div id="stage"><div id="scr" class="scr"></div><div class="hint" id="hint"></div></div>
 <script src="/common.js"></script>
+<script src="/host-pitch.js"></script>
 <script>
 const { h, api, connect, toast, fmt, badge, countdown, cue, soundToggle, avatar } = ST;
 if (localStorage.getItem("st-sound") === null) localStorage.setItem("st-sound", "on");
@@ -96,9 +97,11 @@ let conn, state, offset = 0, room, decks = [], lastKey = "";
 const show = (...k) => scr.replaceChildren(...k.filter((x) => x != null && x !== false));
 const primary = (label, fn, extra = {}) => h("button", { class: "btn primary", onclick: fn, ...extra }, label);
 async function act(a) { const r = await conn.act(a); if (r.error) toast(r.error); return r; }
-function next() { if (state && ["question", "write", "reveal", "leaderboard"].includes(state.phase)) act({ type: "next" }); }
+function next() { if (state && ["question", "write", "reveal", "leaderboard", ...PITCH_PHASES].includes(state.phase)) act({ type: "next" }); }
 addEventListener("keydown", (e) => {
   if (e.target.matches("input,select,textarea")) return;
+  if (state && state.phase === "pitch" && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+    const c = state.pitch.cur; act({ type: "slide", index: c.slideIndex + (e.key === "ArrowRight" ? 1 : -1) }); return; }
   if (e.key === "Enter" || e.key === " ") { e.preventDefault();
     if (state.phase === "lobby") act({ type: "start" }); else if (state.phase === "podium") act({ type: "again" }); else next(); }
 });
@@ -119,6 +122,14 @@ async function boot() {
 
 function draw() {
   const s = state;
+  prepBanner(s);
+  pitchReactions(s);
+  if (PITCH_PHASES.includes(s.phase)) {
+    const k = pitchKey(s), fresh = k !== lastKey;
+    lastKey = k;
+    document.getElementById("hint").textContent = pitchHint(s);
+    return pitchDraw(s, fresh);
+  }
   // keep lobby inputs stable: redraw lobby only when players/settings change
   const key = s.phase === "question" ? `q${s.round}` : s.phase === "write" ? "w" : s.phase === "lobby" ? "l" + JSON.stringify([s.players, s.settings, s.customDecks])
     : s.phase === "podium" ? "p" + s.round + (s.recapVideo ? s.recapVideo.status : "") : s.phase + s.round;
@@ -130,11 +141,12 @@ function draw() {
     const pc = document.getElementById("pcount");
     if (pc) pc.textContent = `${s.players.length} player${s.players.length === 1 ? "" : "s"} · click a name to remove`;
     const sb = document.getElementById("startBtn");
-    if (sb) { sb.disabled = s.players.length < 2; sb.textContent = s.players.length < 2 ? "Waiting for players…" : "Start game"; }
+    const need = s.settings.pitch && s.settings.pitch.on ? 3 : 2;
+    if (sb) { sb.disabled = s.players.length < need; sb.textContent = s.players.length < need ? "Waiting for players…" : "Start game"; }
     return;
   }
   const fresh = key !== lastKey; lastKey = key;
-  document.getElementById("hint").textContent = { lobby: "Enter: start", question: "Enter: end voting", write: "Enter: start playing", reveal: "Enter: leaderboard", leaderboard: "Enter: next take", podium: "Enter: play again" }[s.phase] || "";
+  document.getElementById("hint").textContent = s.phase === "leaderboard" && s.pitch && s.pitch.cur ? "Enter: next pitch" : { lobby: "Enter: start", question: "Enter: end voting", write: "Enter: start playing", reveal: "Enter: leaderboard", leaderboard: "Enter: next take", podium: "Enter: play again" }[s.phase] || "";
   if (s.phase === "lobby") { cheered = false; lastOrder = []; return lobby(); }
   if (s.phase === "write") return fresh ? writeScreen() : updateProgress();
   if (s.phase === "question") return fresh ? question() : updateProgress();
@@ -152,14 +164,25 @@ function chips(withStatus) {
     h("button", { class: "chip" + (p.connected ? "" : " off") + (withStatus && (p.answered || (p.written > 0)) ? " done" : ""),
       title: state.phase === "lobby" ? `Remove ${p.name}` : p.name,
       onclick: () => { if (state.phase === "lobby" && confirm(`Remove ${p.name} from the game?`)) act({ type: "kick", playerId: p.id }); } },
-      avatar(p.avatar, 56), p.name)));
+      avatar(p.avatar, 56), p.name, state.phase === "lobby" && state.settings.pitch && state.settings.pitch.on && p.skipPitch ? h("span", { class: "dim", style: "font-size:20px" }, "won't pitch") : null)));
 }
 
 let lobbySettingsKey = "";
 function lobby() {
   const s = state, st = s.settings;
   lobbySettingsKey = JSON.stringify([s.settings, s.customDecks, s.title]);
-  localStorage.setItem("st-host-settings", JSON.stringify({ rounds: st.rounds, timer: st.timer, decks: st.decks, writeRound: st.writeRound }));
+  localStorage.setItem("st-host-settings", JSON.stringify({ rounds: st.rounds, timer: st.timer, decks: st.decks, writeRound: st.writeRound, pitch: st.pitch }));
+  const ps = st.pitch || { on: false };
+  const psel = (label, val, opts, key, fmtv) => h("label", { class: "row" }, h("span", { class: "muted" }, label),
+    h("select", { class: "field", onchange: (e) => act({ type: "settings", settings: { pitch: { [key]: Number(e.target.value) } } }) },
+      opts.map((o) => h("option", { value: o, selected: o === val }, fmtv ? fmtv(o) : o))));
+  const mins = (v) => v === 0 ? "Off" : v < 60 ? `${v}s` : `${v / 60} min`;
+  const pitchRow = h("div", { class: "row" },
+    h("button", { class: "tog", "aria-pressed": !!ps.on, title: "Players are dealt unpopular takes to defend with slides", onclick: () => act({ type: "settings", settings: { pitch: { on: !ps.on } } }) }, "🎤 Pitch rounds"),
+    ps.on ? [psel("Presenters", ps.maxPresenters, [1, 2, 3, 4, 5, 6], "maxPresenters"),
+      ps.hotseat ? null : psel("Prep", ps.prep, [60, 120, 180, 300], "prep", mins),
+      psel("Pitch", ps.length, [60, 120, 180, 240, 300], "length", mins), psel("Q&A", ps.qa, [0, 30, 60, 90], "qa", mins),
+      h("button", { class: "tog", "aria-pressed": !!ps.hotseat, title: "No prep: prebuilt slides only", onclick: () => act({ type: "settings", settings: { pitch: { hotseat: !ps.hotseat } } }) }, "Hot seat")] : null);
   const deckToggles = decks.map((d) => h("button", { class: "tog", "aria-pressed": st.decks.includes(d.id), style: st.decks.includes(d.id) ? `background:${d.color};border-color:${d.color};color:var(--ink)` : "",
     onclick: () => act({ type: "settings", settings: { decks: st.decks.includes(d.id) ? st.decks.filter((x) => x !== d.id) : [...st.decks, d.id] } }) }, d.name));
   const custom = s.customDecks.map((d) => h("button", { class: "tog", "aria-pressed": "true", title: "Remove", onclick: () => act({ type: "removeDeck", code: d.code }) }, `${d.title} (${d.takes}) ✕`));
@@ -187,8 +210,9 @@ function lobby() {
         mine.length ? h("div", { class: "row" }, h("span", { class: "muted" }, "Your decks"), ...mine) : null,
         h("div", { class: "row" }, codeIn, h("button", { class: "tog", onclick: async () => { const r = await act({ type: "addDeck", code: codeIn.value }); if (r.ok) toast(`Added “${r.title}”`); } }, "Add deck")),
         h("div", { class: "row" }, sel("Takes", st.rounds, [5, 8, 10, 12, 15], "rounds"), sel("Timer", st.timer, [15, 20, 30, 45, 60], "timer"),
-          h("button", { class: "tog", "aria-pressed": st.writeRound, onclick: () => act({ type: "settings", settings: { writeRound: !st.writeRound } }) }, "Players write takes")),
-        Object.assign(primary(s.players.length < 2 ? "Waiting for players…" : "Start game", () => act({ type: "start" }), { disabled: s.players.length < 2 }), { id: "startBtn" }))));
+          ps.on ? null : h("button", { class: "tog", "aria-pressed": st.writeRound, onclick: () => act({ type: "settings", settings: { writeRound: !st.writeRound } }) }, "Players write takes")),
+        pitchRow,
+        Object.assign(primary(s.players.length < (ps.on ? 3 : 2) ? "Waiting for players…" : "Start game", () => act({ type: "start" }), { disabled: s.players.length < (ps.on ? 3 : 2) }), { id: "startBtn" }))));
 }
 
 function writeScreen() {
@@ -225,7 +249,8 @@ function updateProgress() {
   const count = s.phase === "question" ? s.answeredCount : s.writtenCount;
   if (count > lastAnswered) cue("lock-in");
   lastAnswered = count;
-  el.textContent = s.phase === "question" ? `${s.answeredCount} of ${s.players.length} locked in` : `${s.writtenCount} of ${s.writeTarget} takes written`;
+  const prepping = s.pitch && s.pitch.state === "prep" ? s.pitch.presenters.length : 0;
+  el.textContent = s.phase === "question" ? `${s.answeredCount} of ${s.players.length - prepping} locked in${prepping ? " · presenters are prepping" : ""}` : `${s.writtenCount} of ${s.writeTarget} takes written`;
   document.getElementById("chips").replaceWith(chips(true));
 }
 
@@ -275,8 +300,12 @@ function leaderboard() {
     });
     lastOrder = s.players.map((p) => p.id);
   });
-  show(h("div", { class: "row" }, h("img", { src: "/img/trophy.png", alt: "", style: "width:110px" }), h("h1", { class: "title grow" }, "Leaderboard"), primary("Next take", next)),
-    h("div", { class: "kicker" }, `After take ${s.round} of ${s.total}`),
+  const pt = s.pitch && (s.pitch.state === "pitching" || s.pitch.state === "ready") ? s.pitch : null;
+  const lastPitch = pt && pt.index >= pt.total;
+  const prepNext = s.pitch && s.pitch.state === "prep";
+  show(h("div", { class: "row" }, h("img", { src: "/img/trophy.png", alt: "", style: "width:110px" }), h("h1", { class: "title grow" }, "Leaderboard"),
+      primary(pt ? (lastPitch ? "Final results" : "Next pitch") : "Next take", next)),
+    h("div", { class: "kicker" }, pt ? `After pitch ${pt.index} of ${pt.total}` : prepNext ? `After take ${s.round} · pitches start when prep is done` : `After take ${s.round} of ${s.total}`),
     h("div", { class: "lb", style: "display:grid;gap:12px" }, s.players.slice(0, 8).map((p, i) => h("div", { class: "r" + (p.rank === 1 && p.score > 0 ? " first" : ""), "data-id": p.id, style: "animation:none" },
       p.rank <= 3 ? h("img", { class: "rankb", src: `/art/ranks/place-${p.rank}.png`, alt: `#${p.rank}` }) : h("span", { class: "display", style: "color:var(--dim)" }, p.rank), avatar(p.avatar, 62), h("span", {}, p.name),
       h("span", { class: "pill", style: `background:var(--gold);font-size:24px;visibility:${p.lastPoints ? "visible" : "hidden"}` }, `+${fmt(p.lastPoints)}`),
@@ -297,7 +326,8 @@ function podium() {
         h("img", { src: `/art/ranks/place-${Math.min(p.rank, 3)}.png`, alt: "", style: "width:70px;margin-top:8px" }))))),
     h("div", { class: "awards" }, (s.awards || []).map((a) => h("div", { class: "card award" },
       h("div", { class: "kicker", style: "color:var(--gold)" }, a.title), h("div", { class: "row", style: "gap:14px;margin-top:10px" },
-        h("img", { src: `/art/awards/${a.title.toLowerCase().replace(/ /g, "-")}.png`, alt: "", style: "width:84px;height:84px" }),
+        a.emoji ? h("div", { style: "width:84px;height:84px;display:grid;place-items:center;font-size:60px;background:var(--surface2);border-radius:50%" }, a.emoji)
+          : h("img", { src: `/art/awards/${a.title.toLowerCase().replace(/ /g, "-")}.png`, alt: "", style: "width:84px;height:84px" }),
         h("div", {}, h("div", { class: "bold", style: "font-size:30px" }, a.name), h("div", { class: "muted", style: "font-size:22px" }, a.detail)))))),
     h("div", { class: "row", style: "justify-content:center" }, primary("Play again", () => act({ type: "again" })),
       h("button", { class: "btn", onclick: () => { act({ type: "end" }); sessionStorage.removeItem("st-host"); location.reload(); } }, "New room"),

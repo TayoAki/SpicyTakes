@@ -98,5 +98,20 @@ const ST = (() => {
     return h("img", { class: "av", src: `/art/avatars/${AVATARS.includes(id) ? id : "disco"}.png`, alt: "", width: size, height: size, style: `width:${size}px;height:${size}px;${extra}` });
   }
   const COLORS = ["#FF7948", "#82E0A9", "#FFCC54", "#BB95FF", "#FF6690", "#6CC4FF", "#C8E86B", "#FFA24C", "#F2A0E6", "#7FE3E0", "#E8CAD7", "#FFD9A8"];
-  return { h, api, connect, toast, fmt, badge, countdown, COLORS, AVATARS, cue, buzz, soundToggle, countUp, avatar, reduced };
+  // A pitch slide (layouts: title, statement, points, story, objection, ask). Size it with font-size on a parent.
+  const SLIDE_ART = { title: null, statement: "/art/hosts/shocked.png", points: null, story: "/art/hosts/thinking.png", objection: null, ask: "/art/hosts/crowned.png" };
+  function slide(sl) {
+    if (!sl) return h("div", { class: "slide" });
+    const body = sl.body || [];
+    const kids = [sl.kicker ? h("div", { class: "sk" }, sl.kicker) : null];
+    if (sl.layout === "points") kids.push(h("div", { class: "sh", style: "font-size:1.6em" }, sl.headline), h("ol", {}, body.map((b) => h("li", {}, b))));
+    else if (sl.layout === "objection") kids.push(h("div", { class: "duel" }, h("div", { class: "box they" }, h("b", {}, "They say"), sl.headline),
+      h("div", { class: "box me" }, h("b", {}, "I say"), body[0] || "")));
+    else if (sl.layout === "story") kids.push(h("div", { class: "sb" }, body[0] || sl.headline));
+    else kids.push(h("div", { class: "sh" }, sl.headline), ...body.map((b) => h("div", { class: "sb" }, b)));
+    if (SLIDE_ART[sl.layout]) kids.push(h("img", { class: "art", src: SLIDE_ART[sl.layout], alt: "" }));
+    return h("div", { class: "slide L-" + (sl.layout || "statement") }, ...kids);
+  }
+  const REACT = { fire: "🔥", laugh: "😂", eyeroll: "🙄", clap: "👏" };
+  return { slide, REACT, h, api, connect, toast, fmt, badge, countdown, COLORS, AVATARS, cue, buzz, soundToggle, countUp, avatar, reduced };
 })();

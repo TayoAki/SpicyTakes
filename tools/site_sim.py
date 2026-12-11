@@ -106,20 +106,12 @@ async def main():
             await h.keyboard.press("Enter"); await h.wait_for_timeout(700)
             if rnd < 4: await h.keyboard.press("Enter")
         await h.wait_for_selector(".podium"); await h.wait_for_timeout(1500)
-        await shot(h, "12-host-podium-making")
-        await players[0].wait_for_selector("text=Making your recap video"); await shot(players[0], "13-phone-making")
-
-        # ---- recap video renders by itself ----
-        await h.wait_for_selector(".recapq img", timeout=300000); await h.wait_for_timeout(800)
-        await shot(h, "14-host-podium-qr")
-        await players[0].wait_for_selector("text=Watch your recap video", timeout=30000); await shot(players[0], "15-phone-ready")
-        href = await players[0].get_attribute("a:has-text('Watch your recap video')", "href")
-        await pc.goto(href); await pc.wait_for_selector("video"); await pc.wait_for_timeout(1500)
-        await shot(pc, "16-recap-page", True)
-        vsrc = await pc.get_attribute("video", "src")
-        vr = await pc.request.get(vsrc); assert vr.ok and len(await vr.body()) > 100000, "video download failed"
-
-        await h.goto(BASE + "/dashboard"); await h.wait_for_selector("text=Video ready"); await shot(h, "17-dashboard-after", True)
+        await h.wait_for_selector(".recapq img", timeout=15000); await shot(h, "12-host-podium-qr")
+        await players[0].wait_for_selector("text=Replay the game"); await shot(players[0], "13-phone-replay")
+        href = await players[0].get_attribute("a:has-text('Replay the game')", "href")
+        await pc.goto(href); await pc.wait_for_selector(".scene"); await pc.wait_for_timeout(2500)
+        await shot(pc, "16-recap-page")
+        await h.goto(BASE + "/dashboard"); await h.wait_for_selector("text=Replay recap"); await shot(h, "17-dashboard-after", True)
         await g.reload(); await g.wait_for_selector("text=just finished"); await shot(g, "18-invite-after", True)
 
         # ---- sign out ----

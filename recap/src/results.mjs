@@ -3,6 +3,7 @@
 //    Scores and ranks come from the server; best read = most exact guesses of the room's agree %.
 //  - otherwise: the pass-the-remote export (SPICY_RECAP), scored here with the minority rules.
 export function summarize(game) {
+  if (game && Array.isArray(game.rounds)) game = { ...game, rounds: game.rounds.filter((r) => r.type !== "pitch") }; // videos cover normal rounds only
   if (game && game.mode === 'live') return summarizeLive(game);
   return summarizeRemote(game);
 }
