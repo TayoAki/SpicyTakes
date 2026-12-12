@@ -114,7 +114,7 @@ function play(code, token) {
     state = s; offset = off;
     // Only redraw when something this phone shows has changed, so typing and the slider aren't interrupted.
     const key = [s.phase, s.round, !!s.myAnswer, (s.myTakes || []).length, s.you.score, s.you.rank,
-      s.phase === "lobby" ? s.playerCount : "", s.result ? s.result.verdict : "", s.recapVideo ? s.recapVideo.status : "", pitchPhoneKey(s), s.story && s.story.myVote2 || ""].join("|");
+      s.phase === "lobby" ? `${s.playerCount}${s.story && s.story.on ? "s" : ""}${s.pitch && s.pitch.on ? "p" : ""}` : "", s.result ? s.result.verdict : "", s.recapVideo ? s.recapVideo.status : "", pitchPhoneKey(s), s.story && s.story.myVote2 || ""].join("|");
     if (key !== lastKey) { lastKey = key; render(); } else pitchPhoneUpdate(s);
   }, (msg) => {
     localStorage.removeItem("st-player");
@@ -136,6 +136,13 @@ function timerBar() {
   return wrap;
 }
 
+function modeLine(s) {
+  const [name, what] = s.pitch && s.pitch.on ? ["🎤 Pitch Rounds", "Players defend takes with slides; the room votes before and after."]
+    : s.story && s.story.on ? ["🎬 Story Rounds", "Vote, watch a 2-minute story, then vote again."]
+    : ["🗳 Only Voting", "Vote Agree or Disagree, then guess how many people agree."];
+  return h("p", { style: "margin:4px 0" }, h("b", {}, `Mode: ${name}`), h("br"), h("span", { class: "muted" }, what));
+}
+
 function render() {
   const s = state;
   if (s.phase === "closed") return joinScreen("", "The host ended the game.");
@@ -146,6 +153,7 @@ function render() {
       h("img", { class: "hero-art pop", src: "/art/phone/waiting.png", alt: "" }),
       h("h2", {}, "You're in!"), h("p", { class: "muted" }, "Look for your name on the big screen. The game starts when the host is ready."),
       h("p", { class: "dim" }, `${s.playerCount} player${s.playerCount === 1 ? "" : "s"} in the room`),
+      modeLine(s),
       h("a", { href: "/rules", target: "_blank", rel: "noopener", style: "color:var(--gold);font-family:PopB" }, "How to play")), pitchLobbyBits(s));
   }
   if (s.phase === "write") return renderWrite();

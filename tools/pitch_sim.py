@@ -18,7 +18,7 @@ async def main():
         host = await (await b.new_context(viewport={"width": 1920, "height": 1080})).new_page(); watch(host, "host")
         await host.goto(BASE + "/host"); await host.wait_for_selector(".code")
         code = await host.inner_text(".code")
-        await host.click("text=🎤 Pitch rounds"); await host.wait_for_selector("button[aria-pressed]:has-text('Pitch rounds')")
+        await host.click("text=🎤 Pitch Rounds"); await host.wait_for_selector("text=Presenters")
         await host.select_option("label:has-text('Presenters') select", "2")
         await host.select_option("label:has-text('Prep') select", "60")
         await host.select_option("label:has-text('Pitch') select >> nth=0", "60")

@@ -217,8 +217,15 @@ function lobby() {
     h("select", { class: "field", onchange: (e) => act({ type: "settings", settings: { pitch: { [key]: Number(e.target.value) } } }) },
       opts.map((o) => h("option", { value: o, selected: o === val }, fmtv ? fmtv(o) : o))));
   const mins = (v) => v === 0 ? "Off" : v < 60 ? `${v}s` : `${v / 60} min`;
-  const pitchRow = h("div", { class: "row" },
-    h("button", { class: "tog", "aria-pressed": !!ps.on, title: "Players are dealt unpopular takes to defend with slides", onclick: () => act({ type: "settings", settings: { pitch: { on: !ps.on } } }) }, "🎤 Pitch rounds"),
+  const mode = ps.on ? "pitch" : st.story ? "story" : "vote";
+  const MODES = [
+    ["vote", "🗳 Only Voting", "Vote Agree or Disagree on each take, then guess how many people agree. Closest guess scores most.", { story: false, pitch: { on: false } }],
+    ...(s.story && s.story.available ? [["story", "🎬 Story Rounds", `Vote, watch a 2-minute animated story defending the take, then vote again. See who changed their mind. About 3 minutes per take.`, { story: true, pitch: { on: false } }]] : []),
+    ["pitch", "🎤 Pitch Rounds", "Players take turns defending a take with slides. The room votes before and after; you score by changing minds. Needs 3+ players.", { story: false, writeRound: false, pitch: { on: true } }]];
+  const modeRow = h("div", { class: "row" }, h("span", { class: "muted" }, "Mode"),
+    MODES.map(([id, label, , set]) => h("button", { class: "tog", "aria-pressed": mode === id, onclick: () => mode === id ? null : act({ type: "settings", settings: set }) }, label)));
+  const modeInfo = h("div", { class: "muted", style: "font-size:22px" }, MODES.find((m) => m[0] === mode)[2]);
+  const pitchRow = ps.on && h("div", { class: "row" },
     ps.on ? [psel("Presenters", ps.maxPresenters, [1, 2, 3, 4, 5, 6], "maxPresenters"),
       ps.hotseat ? null : psel("Prep", ps.prep, [60, 120, 180, 300], "prep", mins),
       psel("Pitch", ps.length, [60, 120, 180, 240, 300], "length", mins), psel("Q&A", ps.qa, [0, 30, 60, 90], "qa", mins),
@@ -246,15 +253,14 @@ function lobby() {
     h("div", { class: "row", style: "align-items:flex-start;gap:36px" },
       h("div", { class: "grow" }, h("div", { class: "kicker", id: "pcount", style: "margin-bottom:14px" }, `${s.players.length} player${s.players.length === 1 ? "" : "s"} · click a name to remove`), chips(false)),
       h("div", { class: "card opts", style: "width:760px" },
+        modeRow, modeInfo,
+        mode === "vote" ? h("div", { class: "row" }, h("button", { class: "tog", "aria-pressed": !!st.writeRound, title: "Before the game, everyone writes takes that get mixed in", onclick: () => act({ type: "settings", settings: { writeRound: !st.writeRound } }) }, "✍️ Players write takes")) : null,
+        pitchRow || null,
         h("div", { class: "row" }, ...deckToggles, ...custom),
         mine.length ? h("div", { class: "row" }, h("span", { class: "muted" }, "Your decks"), ...mine) : null,
         h("div", { class: "row" }, codeIn, h("button", { class: "tog", onclick: async () => { const r = await act({ type: "addDeck", code: codeIn.value }); if (r.ok) toast(`Added “${r.title}”`); } }, "Add deck")),
         h("div", { class: "row" }, sel("Takes", st.rounds, [5, 8, 10, 12, 15], "rounds"), sel("Timer", st.timer, [15, 20, 30, 45, 60], "timer"),
-          ps.on || st.story ? null : h("button", { class: "tog", "aria-pressed": st.writeRound, onclick: () => act({ type: "settings", settings: { writeRound: !st.writeRound } }) }, "Players write takes"),
-          s.story && s.story.available ? h("button", { class: "tog", "aria-pressed": !!st.story, title: "Vote, watch a 2-minute story defending the take, vote again",
-            onclick: () => act({ type: "settings", settings: { story: !st.story } }) }, "🎬 Story rounds") : null),
-        st.story ? h("div", { class: "muted", style: "font-size:22px" }, `Story rounds: vote, watch a 2-minute animated defense of the take, then vote again. ${s.story.available} stories so far; about 3 minutes per take.`) : null,
-        pitchRow,
+          null),
         h("div", { class: "row" },
           h("button", { class: "tog", title: "AI players vote and guess like everyone else. They only see the take.", disabled: s.players.filter((p) => p.bot).length >= 4,
             onclick: () => act({ type: "addBot" }) }, "🤖 + AI player"),

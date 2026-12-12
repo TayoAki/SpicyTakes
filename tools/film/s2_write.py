@@ -25,7 +25,7 @@ async def main():
                        f"Saving gives the deck a short code ({deck}). Share it, or type it on the TV, to play those takes.", cr, kind="desk")
         host, code = await new_host(b, BASE, errs)
         await host.fill("input[placeholder='Deck code']", deck); await host.click("text=Add deck"); await host.wait_for_timeout(500)
-        await host.click("text=Players write takes"); await host.wait_for_selector("button[aria-pressed]:has-text('Players write takes')")
+        await host.click("text=Players write takes"); await host.wait_for_selector("button[aria-pressed=true]:has-text('Players write takes')")
         sam = await join(b, BASE, code, "Sam", errs, swatch=0)
         priya = await join(b, BASE, code, "Priya", errs, swatch=2)
         jo = await join(b, BASE, code, "Jo", errs, swatch=4)

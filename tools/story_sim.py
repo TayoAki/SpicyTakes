@@ -8,7 +8,7 @@ async def main():
         b=await p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"]); errs=[]
         host=await (await b.new_context(viewport={"width":1920,"height":1080})).new_page(); host.on("pageerror",lambda e: errs.append("host "+str(e)))
         await host.goto(B+"/host"); await host.wait_for_selector(".code"); code=await host.inner_text(".code")
-        await host.click("text=🎬 Story rounds"); await host.wait_for_selector("text=Story rounds: vote")
+        await host.click("text=🎬 Story Rounds"); await host.wait_for_selector("text=watch a 2-minute animated story")
         await host.select_option("label:has-text('Takes') select","5")
         ph=[]
         for i,n in enumerate(["Sam","Priya","Jo"]):

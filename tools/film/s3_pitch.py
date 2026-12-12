@@ -13,7 +13,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         host, code = await new_host(b, BASE, errs)
-        await host.click("text=🎤 Pitch rounds"); await host.wait_for_selector("button[aria-pressed]:has-text('Pitch rounds')")
+        await host.click("text=🎤 Pitch Rounds"); await host.wait_for_selector("text=Presenters")
         await host.select_option("label:has-text('Presenters') select", "2")
         await host.select_option("label:has-text('Prep') select", "60")
         await host.select_option("label:has-text('Pitch') select >> nth=0", "60")
