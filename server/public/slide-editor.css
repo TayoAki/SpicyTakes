@@ -1,0 +1,90 @@
+/* Slide editor (slide-editor.js) and AI deck builder (slide-ai.js) */
+.sed { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; flex-direction: column; color: var(--text); }
+.sed .chip, .sai .chip { display: inline-block; border-radius: 999px; padding: 2px 9px; font-family: PopB; font-size: 11px; color: var(--ink); white-space: nowrap; }
+.sed-top { display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-bottom: 2px solid var(--surface2); background: var(--surface); }
+.sed-title { min-width: 0; flex: 1; } .sed-take { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 17px; }
+.sed-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.sed-tools .btn { min-height: 44px; padding: 8px 18px; font-size: 16px; }
+.sed .tog { padding: 7px 14px; font-size: 14px; }
+.sed .tog:disabled { opacity: .4; cursor: default; }
+.sed-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 190px 1fr 340px; }
+.sed-rail { overflow-y: auto; padding: 12px; display: grid; gap: 10px; align-content: start; border-right: 2px solid var(--surface2); }
+.sed-thumb { border-radius: 10px; padding: 5px; } .sed-thumb.on { background: var(--surface2); }
+.sed-thumb-btn { all: unset; cursor: pointer; display: grid; grid-template-columns: 16px 1fr; gap: 6px; align-items: start; width: 100%; }
+.sed-thumb-btn:focus-visible { outline: 3px solid var(--gold); border-radius: 6px; }
+.sed-thumb .n { font-family: PopB; font-size: 12px; color: var(--dim); }
+.mini { font-size: 4.6px; pointer-events: none; } .mini .slide { box-shadow: none; }
+.sed-thumb-ops { display: flex; gap: 4px; justify-content: flex-end; margin-top: 4px; }
+.sed-thumb-ops button, .sai-out-ops button { background: var(--surface); border: 0; color: var(--text); border-radius: 6px; width: 28px; height: 26px; cursor: pointer; font-size: 13px; }
+.sed-thumb-ops button:disabled, .sai-out-ops button:disabled { opacity: .35; cursor: default; }
+.sed-add { position: relative; } .sed-add .btn { min-height: 40px; font-size: 14px; padding: 6px 10px; }
+.sed-addmenu { display: grid; gap: 4px; margin-top: 6px; background: var(--surface); border-radius: 10px; padding: 6px; }
+.sed-addmenu button { all: unset; cursor: pointer; padding: 7px 10px; border-radius: 6px; font-size: 14px; } .sed-addmenu button:hover, .sed-addmenu button:focus-visible { background: var(--surface2); }
+.sed-stage { overflow: auto; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.sed-canvas-wrap { position: relative; width: min(100%, 960px); }
+.sed-canvas { width: 100%; touch-action: none; } .sed-canvas .smedia, .sed-canvas .stext { cursor: move; }
+.sed-handle { position: absolute; outline: 2px dashed var(--gold); outline-offset: 2px; pointer-events: none; border-radius: 4px; }
+.sed-handle .grip { position: absolute; right: -9px; bottom: -9px; width: 18px; height: 18px; background: var(--gold); border: 2px solid var(--ink); border-radius: 50%; cursor: nwse-resize; pointer-events: auto; touch-action: none; }
+.sed-hint { font-size: 13px; text-align: center; }
+.sed-panel { border-left: 2px solid var(--surface2); display: flex; flex-direction: column; min-height: 0; }
+.sed-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px; border-bottom: 2px solid var(--surface2); }
+.sed-tabs button { all: unset; cursor: pointer; padding: 7px 11px; border-radius: 8px; font-family: PopB; font-size: 13px; color: var(--muted); }
+.sed-tabs button.on { background: var(--surface2); color: var(--text); } .sed-tabs button:focus-visible { outline: 2px solid var(--gold); }
+.sed-tabbody { overflow-y: auto; padding: 14px; }
+.sed-stack { display: grid; gap: 12px; }
+.sed-field { display: grid; gap: 5px; } .sed-field > span { font-family: PopB; font-size: 13px; color: var(--muted); }
+.sed-field .field { font-size: 15px; padding: 9px 12px; } .sed-field textarea.field { min-height: 70px; resize: vertical; }
+.sed-field input[type=range] { width: 100%; accent-color: var(--primary); }
+.sed-field input[type=color] { width: 48px; height: 34px; border: 0; background: none; padding: 0; cursor: pointer; }
+.sed-sub { font-family: PopB; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); margin-top: 6px; }
+.sed-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.sed-grid button { all: unset; cursor: pointer; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--surface); display: grid; place-items: center; }
+.sed-grid button:focus-visible, .sed-grid button:hover { outline: 2px solid var(--gold); }
+.sed-grid img { width: 100%; height: 100%; object-fit: cover; } .sed-grid.stickers { grid-template-columns: repeat(4, 1fr); } .sed-grid.stickers img { object-fit: contain; padding: 6px; box-sizing: border-box; }
+.sed-preview { width: 100%; max-height: 140px; object-fit: contain; background: var(--surface); border-radius: 8px; }
+.sed-themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sed-theme { all: unset; cursor: pointer; display: grid; gap: 4px; font-size: 12px; text-align: center; padding: 4px; border-radius: 8px; }
+.sed-theme .mini { font-size: 3.4px; } .sed-theme.on { background: var(--surface2); outline: 2px solid var(--gold); }
+.sed-source { display: flex; gap: 8px; align-items: center; font-size: 14px; } .sed-source a { color: var(--gold); }
+.sed-start { margin: auto; max-width: 760px; padding: 30px 20px; display: grid; gap: 14px; text-align: center; }
+.sed-start h2 { font-size: 30px; margin: 0; }
+.sed-choices { display: grid; gap: 12px; text-align: left; }
+.sed-choice { all: unset; cursor: pointer; background: var(--surface); border: 2px solid var(--surface2); border-radius: 16px; padding: 16px 18px; display: grid; gap: 4px; }
+.sed-choice b { font-family: PopB; font-size: 18px; } .sed-choice span { color: var(--muted); font-size: 15px; }
+.sed-choice:hover, .sed-choice:focus-visible { border-color: var(--gold); } .sed-choice.ai { border-color: var(--primary); }
+.sed-present { position: fixed; inset: 0; z-index: 60; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; cursor: pointer; }
+.sed-present-slide { width: min(90vw, calc(78vh * 16 / 9)); }
+.sed-present-bar { display: flex; gap: 24px; color: var(--text); font-size: 15px; max-width: 90vw; }
+@media (max-width: 980px) {
+  .sed-body { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; overflow-y: auto; }
+  .sed-rail { grid-auto-flow: column; grid-auto-columns: 130px; overflow-x: auto; border-right: 0; border-bottom: 2px solid var(--surface2); }
+  .sed-panel { border-left: 0; } .sed-tabbody { overflow: visible; } .sed-stage { padding: 12px; }
+  .sed-top { flex-wrap: wrap; } .sed-tools { justify-content: flex-start; }
+}
+/* AI deck builder */
+.sai { position: fixed; inset: 0; z-index: 70; background: rgba(15,4,13,.78); display: grid; place-items: center; padding: 16px; }
+.sai-card { width: min(720px, 100%); max-height: 92vh; display: flex; flex-direction: column; background: var(--bg); border: 2px solid var(--surface2); border-radius: 22px; overflow: hidden; }
+.sai-head { display: flex; justify-content: space-between; gap: 12px; padding: 16px 20px 8px; } .sai-head .bold { font-size: 17px; }
+.sai-steps { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0 20px 10px; counter-reset: s; flex-wrap: wrap; }
+.sai-steps li { counter-increment: s; font-family: PopB; font-size: 13px; color: var(--dim); background: var(--surface); border-radius: 999px; padding: 5px 12px; }
+.sai-steps li::before { content: counter(s) " · "; } .sai-steps li.on { background: var(--primary); color: var(--ink); } .sai-steps li.done { color: var(--agree); }
+.sai-body { overflow-y: auto; padding: 8px 20px 16px; } .sai-stack { display: grid; gap: 12px; }
+.sai-foot { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; padding: 12px 20px; border-top: 2px solid var(--surface2); }
+.sai-foot .btn { min-height: 46px; padding: 8px 20px; font-size: 16px; }
+.sai .tog { padding: 7px 14px; font-size: 14px; }
+.sai-busy { display: grid; place-items: center; gap: 12px; padding: 40px 0; text-align: center; }
+.spin { width: 42px; height: 42px; border-radius: 50%; border: 4px solid var(--surface2); border-top-color: var(--primary); animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.sai-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); } .sai-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+.sai-finding { display: grid; grid-template-columns: 22px 1fr; gap: 10px; background: var(--surface); border-radius: 12px; padding: 12px; cursor: pointer; font-size: 15px; }
+.sai-finding.off { opacity: .5; } .sai-finding input { width: 18px; height: 18px; accent-color: var(--primary); margin-top: 2px; }
+.sai-meta { display: flex; gap: 8px; align-items: center; margin-top: 6px; font-size: 13px; flex-wrap: wrap; } .sai-meta a { color: var(--gold); }
+.sai-out { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: start; background: var(--surface); border-radius: 12px; padding: 10px; }
+.sai-out .n { font-family: Archivo; color: var(--dim); padding-top: 8px; } .sai-out-main { display: grid; gap: 6px; } .sai-out .field { font-size: 14px; padding: 8px 10px; }
+.sai-out-ops { display: flex; flex-direction: column; gap: 4px; }
+.sai-checks { display: grid; gap: 4px; font-size: 15px; } .sai-checks .ok { color: var(--agree); } .sai-checks .warn { color: var(--gold); }
+.sai-thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .sai-thumbs .mini { font-size: 5.6px; }
+.sed [hidden], .sai [hidden] { display: none !important; }
+.sed .tog, .sai .tog { border: 2px solid var(--surface2); background: transparent; border-radius: 999px; font-family: PopB; cursor: pointer; color: var(--muted); line-height: 1.2; }
+.sed .tog:hover:not(:disabled), .sai .tog:hover { border-color: var(--gold); color: var(--text); }
+.sed .tog[aria-pressed="true"], .sai .tog[aria-pressed="true"] { background: var(--text); color: var(--ink); border-color: var(--text); }

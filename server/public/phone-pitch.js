@@ -48,7 +48,7 @@ function renderPrep(s) {
   const swapOpen = me.swapsLeft > 0 && Date.now() + offset < pt.swapUntil;
   const takeCard = h("div", { class: "card", style: "display:grid;gap:8px;background:linear-gradient(135deg,#ff7948,#c2366a)" },
     h("div", { class: "kicker", style: "color:var(--ink)" }, "You're defending"), h("p", { class: "take", style: "margin:0;color:#fff" }, `“${me.take}”`),
-    h("div", { style: "color:#fff1d6;font-size:14px" }, `Only about ${me.start}% of people agree. Change their minds.`),
+    h("div", { style: "color:#fff1d6;font-size:14px" }, me.start == null ? "A take from this room's deck. Change their minds." : `Only about ${me.start}% of people agree. Change their minds.`),
     swapOpen ? h("button", { class: "btn", style: "background:rgba(0,0,0,.25);color:#fff", onclick: async () => { const r = await conn.act({ type: "swap" }); if (r.error) toast(r.error); else buzz(15); } }, "↻ Swap for another take (once)") : null);
   const prepLeft = h("div", { class: "dim center", id: "preptime" });
   const tick = () => { const left = Math.max(0, pt.prepEndsAt - (Date.now() + offset)); const t = Math.ceil(left / 1000);
@@ -71,7 +71,7 @@ function renderPrep(s) {
 function deckPreview(deck, title) {
   if (!deck) return h("div", { class: "card" }, "No slides yet.");
   return h("div", { class: "card", style: "display:grid;gap:12px" }, h("div", { class: "kicker" }, `${title} · ${deck.slides.length} slides`),
-    ...deck.slides.map((sl, i) => h("div", { style: "display:grid;gap:6px" }, h("div", { style: "font-size:8.5px" }, ST.slide(sl)),
+    ...deck.slides.map((sl, i) => h("div", { style: "display:grid;gap:6px" }, h("div", { style: "font-size:8.5px" }, ST.slide(sl, deck.theme)),
       sl.note ? h("div", { class: "dim", style: "font-size:13px" }, `${i + 1}. ${sl.note}`) : null)));
 }
 
@@ -167,7 +167,7 @@ function presenterWaiting(s, text) {
   screen(header(), timerBar(), h("div", { class: "card center", style: "display:grid;gap:10px;justify-items:center" },
     h("img", { class: "hero-art", src: "/art/hosts/shocked.png", alt: "", style: "max-height:150px" }), h("h2", {}, "You're up!"), h("p", { class: "muted", style: "margin:0" }, text),
     h("p", { class: "take", style: "margin:0" }, `“${c.take}”`)),
-    c.deck ? h("div", { style: "font-size:9px" }, ST.slide(c.deck.slides[0])) : null);
+    c.deck ? h("div", { style: "font-size:9px" }, ST.slide(c.deck.slides[0], c.deck.theme)) : null);
   return true;
 }
 
@@ -176,14 +176,14 @@ function presenterRemote(s) {
   const sl = d.slides[c.slideIndex];
   const go = (i) => conn.act({ type: "slide", index: i }).then((r) => { if (r.error) toast(r.error); else buzz(10); });
   screen(header(), timerBar(),
-    h("div", { style: "font-size:9.5px" }, ST.slide(sl)),
+    h("div", { style: "font-size:9.5px" }, ST.slide(sl, d.theme)),
     h("div", { class: "card", style: "display:grid;gap:4px" }, h("div", { class: "kicker" }, `Speaker note · ${c.slideIndex + 1} of ${d.slides.length}`), h("div", {}, sl.note || "Say it with confidence.")),
     h("div", { class: "vote", style: "grid-template-columns:1fr 1fr" },
       h("button", { class: "btn", style: "min-height:80px;font-size:22px", disabled: c.slideIndex === 0, onclick: () => go(c.slideIndex - 1) }, "◀ Back"),
       h("button", { class: "btn primary", style: "min-height:80px;font-size:22px", disabled: c.slideIndex >= d.slides.length - 1, onclick: () => go(c.slideIndex + 1) }, "Next ▶")),
     h("div", { style: "display:flex;gap:6px;overflow-x:auto;padding-bottom:4px" }, d.slides.map((x, i) => h("button", {
       style: `flex:none;width:96px;font-size:3.2px;border:0;padding:0;border-radius:6px;outline:${i === c.slideIndex ? "3px solid var(--gold)" : "none"};background:none;cursor:pointer`,
-      "aria-label": `Slide ${i + 1}`, onclick: () => go(i) }, ST.slide(x)))),
+      "aria-label": `Slide ${i + 1}`, onclick: () => go(i) }, ST.slide(x, d.theme, { noFoot: true })))),
     h("div", { class: "dim center", id: "qcount" }, `💬 ${c.questions.length} question${c.questions.length === 1 ? "" : "s"} waiting for Q&A`),
     h("button", { class: "btn block", onclick: () => conn.act({ type: "endPitch" }) }, "I'm done: go to Q&A"));
   return true;

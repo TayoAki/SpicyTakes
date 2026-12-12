@@ -98,20 +98,39 @@ const ST = (() => {
     return h("img", { class: "av", src: `/art/avatars/${AVATARS.includes(id) ? id : "disco"}.png`, alt: "", width: size, height: size, style: `width:${size}px;height:${size}px;${extra}` });
   }
   const COLORS = ["#FF7948", "#82E0A9", "#FFCC54", "#BB95FF", "#FF6690", "#6CC4FF", "#C8E86B", "#FFA24C", "#F2A0E6", "#7FE3E0", "#E8CAD7", "#FFD9A8"];
-  // A pitch slide (layouts: title, statement, points, story, objection, ask). Size it with font-size on a parent.
+  // A pitch slide. Layouts: title, statement, points, story, objection, ask, image, blank. Size it with font-size on a parent.
+  // Extras from the slide editor: theme (deck-wide), bg {color, image, dim}, media [{src,x,y,w,rot}] and texts [{text,x,y,w,size,color,bold,align}]
+  // positioned in % of the 16:9 slide, transition, credit (photo credit) and sources (shown small at the bottom).
   const SLIDE_ART = { title: null, statement: "/art/hosts/shocked.png", points: null, story: "/art/hosts/thinking.png", objection: null, ask: "/art/hosts/crowned.png" };
-  function slide(sl) {
+  const okSrc = (s) => typeof s === "string" && (/^\/(media|art)\//.test(s) || /^https:\/\/(media\d?\.giphy\.com|i\.giphy\.com|media1?\.tenor\.com|c\.tenor\.com|i\.imgur\.com|upload\.wikimedia\.org)\//.test(s));
+  function slide(sl, theme, opts = {}) {
     if (!sl) return h("div", { class: "slide" });
     const body = sl.body || [];
+    const custom = !!(sl.media || sl.texts || sl.bg);
     const kids = [sl.kicker ? h("div", { class: "sk" }, sl.kicker) : null];
     if (sl.layout === "points") kids.push(h("div", { class: "sh", style: "font-size:1.6em" }, sl.headline), h("ol", {}, body.map((b) => h("li", {}, b))));
     else if (sl.layout === "objection") kids.push(h("div", { class: "duel" }, h("div", { class: "box they" }, h("b", {}, "They say"), sl.headline),
       h("div", { class: "box me" }, h("b", {}, "I say"), body[0] || "")));
     else if (sl.layout === "story") kids.push(h("div", { class: "sb" }, body[0] || sl.headline));
-    else kids.push(h("div", { class: "sh" }, sl.headline), ...body.map((b) => h("div", { class: "sb" }, b)));
-    if (SLIDE_ART[sl.layout]) kids.push(h("img", { class: "art", src: SLIDE_ART[sl.layout], alt: "" }));
-    return h("div", { class: "slide L-" + (sl.layout || "statement") }, ...kids);
+    else if (sl.layout === "blank") { /* freeform only */ }
+    else kids.push(sl.headline ? h("div", { class: "sh" }, sl.headline) : null, ...body.map((b) => h("div", { class: "sb" }, b)));
+    if (SLIDE_ART[sl.layout] && !custom && !opts.noArt) kids.push(h("img", { class: "art", src: SLIDE_ART[sl.layout], alt: "" }));
+    const style = [];
+    if (sl.bg && sl.bg.color) style.push(`background:${sl.bg.color}`);
+    const layers = [];
+    if (sl.bg && okSrc(sl.bg.image)) layers.push(h("div", { class: "sbg", style: `background-image:url('${sl.bg.image}');--dim:${sl.bg.dim == null ? 0.35 : sl.bg.dim}` }));
+    (sl.media || []).forEach((m, i) => { if (okSrc(m.src)) layers.push(h("img", { class: "smedia", "data-i": i, "data-kind": "media", src: m.src, alt: m.alt || "", draggable: "false",
+      style: `left:${m.x}%;top:${m.y}%;width:${m.w}%;transform:rotate(${m.rot || 0}deg)` })); });
+    (sl.texts || []).forEach((t, i) => layers.push(h("div", { class: "stext", "data-i": i, "data-kind": "text",
+      style: `left:${t.x}%;top:${t.y}%;width:${t.w}%;font-size:${t.size}em;color:${t.color || "#fff1d6"};text-align:${t.align || "left"};font-family:${t.bold ? "Archivo" : "PopB"}` }, t.text)));
+    const foot = [];
+    if (sl.credit) foot.push(sl.credit);
+    if (sl.sources && sl.sources.length) foot.push("Sources: " + sl.sources.map((s) => s.title).join(" · "));
+    if (foot.length && !opts.noFoot) layers.push(h("div", { class: "sfoot" }, foot.join("  ·  ")));
+    return h("div", { class: `slide L-${sl.layout || "statement"} T-${theme || "spicy"}${custom ? " custom" : ""}${opts.animate && sl.transition ? " tr-" + sl.transition : ""}`, style: style.join(";") },
+      ...layers.slice(0, sl.bg && sl.bg.image ? 1 : 0), h("div", { class: "scontent" }, ...kids), ...layers.slice(sl.bg && sl.bg.image ? 1 : 0));
   }
+  const THEMES = { spicy: "Spicy", midnight: "Midnight", pop: "Pop", paper: "Paper", neon: "Neon" };
   const REACT = { fire: "🔥", laugh: "😂", eyeroll: "🙄", clap: "👏" };
-  return { slide, REACT, h, api, connect, toast, fmt, badge, countdown, COLORS, AVATARS, cue, buzz, soundToggle, countUp, avatar, reduced };
+  return { slide, THEMES, REACT, h, api, connect, toast, fmt, badge, countdown, COLORS, AVATARS, cue, buzz, soundToggle, countUp, avatar, reduced };
 })();

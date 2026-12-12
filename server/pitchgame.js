@@ -53,7 +53,15 @@ function startPitch(room) {
   const pool = shuffle([...room.players.values()].filter((p) => !p.skipPitch && p.connected));
   if (!pool.length) return { error: "Everyone tapped Skip me. Someone has to pitch!" };
   const chosen = pool.slice(0, ps.maxPresenters);
-  const takes = shuffle(DEALABLE.filter((o) => room.settings.decks.includes(o.deck)).slice());
+  // Takes from the room's own decks that have slides go first (the host chose them), then built-in takes.
+  const custom = [];
+  for (const code of room.settings.customDecks || []) {
+    const d = room.customDecks[code];
+    if (!d || !d.pitch) continue;
+    d.takes.forEach((text, i) => { const sd = d.pitch[i]; if (sd && sd.slides && sd.slides.length) custom.push({ id: `c:${code}:${i}`, text, crowd: null, slides: sd }); });
+  }
+  room.pitchCustom = Object.fromEntries(custom.map((t) => [t.id, t]));
+  const takes = [...shuffle(custom), ...shuffle(DEALABLE.filter((o) => room.settings.decks.includes(o.deck)).slice())];
   const fallback = shuffle(DEALABLE.slice());
   const used = new Set();
   const draw = () => {
@@ -67,7 +75,7 @@ function startPitch(room) {
     prepEndsAt: ps.hotseat ? now() : now() + DEAL_MS + ps.prep * 1000,
     presenters: chosen.map((p) => {
       const t = draw();
-      return { id: p.id, takeId: t.id, take: t.text, start: t.crowd, swapsLeft: ps.hotseat ? 0 : 1, deck: prebuilt(t.id), source: "prebuilt",
+      return { id: p.id, takeId: t.id, take: t.text, start: t.crowd, swapsLeft: ps.hotseat ? 0 : 1, deck: deckOf(room, t.id), source: t.slides ? "custom" : "prebuilt",
         ready: !!ps.hotseat, making: false, error: null };
     }),
     used, draw, idx: -1, cur: null, rounds: [],
@@ -82,6 +90,13 @@ function startPitch(room) {
   });
   room.bump();
   return { ok: true };
+}
+
+// A take's slides: a room deck's own slides, or the built-in ready-made deck.
+function deckOf(room, takeId) {
+  const c = room.pitchCustom && room.pitchCustom[takeId];
+  if (c) return { source: "custom", take: c.text, theme: c.slides.theme || "spicy", slides: JSON.parse(JSON.stringify(c.slides.slides)) };
+  return prebuilt(takeId);
 }
 
 const presenterOf = (room, pid) => room.pitch && room.pitch.presenters.find((x) => x.id === pid);
@@ -139,7 +154,7 @@ function beginPitchRound(room, i) {
   pt.idx = i;
   const pr = pt.presenters[i];
   pt.cur = { i, presenterId: pr.id, before: {}, after: {}, slide: 0, questions: [], qPick: null, reactions: [], lastReact: {},
-    voteOpenedAt: now(), endsAt: now() + VOTE_MS, results: null, deck: pr.deck || prebuilt(pr.takeId) };
+    voteOpenedAt: now(), endsAt: now() + VOTE_MS, results: null, deck: pr.deck || deckOf(room, pr.takeId) };
   room.phase = "pitch-vote";
   room.schedule(VOTE_MS + 200, () => { if (room.phase === "pitch-vote") beginPitch(room); });
   room.bump();
@@ -284,12 +299,12 @@ async function action(room, p, isHost, msg) {
     if (now() > pt.dealtAt + DEAL_MS + SWAP_MS) return { error: "The swap window has closed." };
     const nt = pt.draw();
     if (!nt) return { error: "No more takes to swap to." };
-    Object.assign(mine, { takeId: nt.id, take: nt.text, start: nt.crowd, deck: prebuilt(nt.id), source: "prebuilt", swapsLeft: mine.swapsLeft - 1, ready: false, error: null });
+    Object.assign(mine, { takeId: nt.id, take: nt.text, start: nt.crowd, deck: deckOf(room, nt.id), source: nt.slides ? "custom" : "prebuilt", swapsLeft: mine.swapsLeft - 1, ready: false, error: null });
     room.bump(); return { ok: true };
   }
   if (t === "useDeck") {
     if (!mine) return { error: "Only presenters have slides." };
-    mine.deck = prebuilt(mine.takeId); mine.source = "prebuilt"; mine.error = null; room.bump(); return { ok: true };
+    mine.deck = deckOf(room, mine.takeId); mine.source = room.pitchCustom && room.pitchCustom[mine.takeId] ? "custom" : "prebuilt"; mine.error = null; room.bump(); return { ok: true };
   }
   if (t === "make") {
     if (!mine) return { error: "Only presenters have slides." };
@@ -297,7 +312,7 @@ async function action(room, p, isHost, msg) {
     if (mine.making) return { error: "Already making your slides…" };
     mine.making = true; mine.error = null; room.bump();
     const takeId = mine.takeId;
-    const r = await makeItMine(takeId, msg.answers || {});
+    const r = await makeItMine(takeId, msg.answers || {}, deckOf(room, takeId));
     mine.making = false;
     if (mine.takeId !== takeId) { room.bump(); return { error: "You swapped takes while we were writing. Try again." }; }
     if (r.error) { mine.error = r.error; room.bump(); return { error: r.error }; }
@@ -396,7 +411,7 @@ function baseView(room, viewerId) {
     v.cur = {
       presenter: p ? { id: p.id, name: p.name, avatar: p.avatar, color: p.color } : null,
       take: pr.take, slideIndex: c.slide, slideCount: c.deck ? c.deck.slides.length : 0,
-      slide: c.deck && room.phase === "pitch" ? publicSlide(c.deck.slides[c.slide]) : null,
+      slide: c.deck && room.phase === "pitch" ? publicSlide(c.deck.slides[c.slide]) : null, theme: (c.deck && c.deck.theme) || "spicy",
       endsAt: c.endsAt, beforeCount: Object.keys(c.before).length, afterCount: Object.keys(c.after).length,
       eligible: eligibleVoters(room).length, questions: qView(c, viewerId),
       qPick: c.qPick ? (qView(c, viewerId).find((q) => q.id === c.qPick) || null) : null,
@@ -405,7 +420,9 @@ function baseView(room, viewerId) {
   }
   return v;
 }
-const publicSlide = (s) => s && { layout: s.layout, kicker: s.kicker, headline: s.headline, body: s.body };
+// What the big screen gets: everything but the speaker note.
+const publicSlide = (s) => s && { layout: s.layout, kicker: s.kicker, headline: s.headline, body: s.body,
+  media: s.media, texts: s.texts, bg: s.bg, transition: s.transition, credit: s.credit, sources: s.sources && s.sources.map((x) => ({ title: x.title })) };
 
 function hostExtra(room, v) {
   const c = room.pitch && room.pitch.cur;

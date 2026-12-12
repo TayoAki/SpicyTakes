@@ -55,3 +55,23 @@ Pitch rounds appear in the animated recap as a swing scene: the verdict stamp, b
 
 - `server/test/pitch.test.js` covers dealing, skipping, swaps, Make it mine, a full round with Q&A and small-room scoring, big-room scoring, a backfire, and the friend guard.
 - `tools/pitch_sim.py BASE OUT` plays a full game in real browsers (host plus 4 phones, 2 presenters, one using Make it mine and one swapping) and screenshots every screen, including the recap's pitch scene.
+
+## Slides people make (deck editor) and AI decks
+
+Any take in a deck made at `/create` can get its own slides (**🎞 Slides** next to the take). Those takes are dealt to presenters first when the deck is added to a pitch game; built-in takes fill the rest.
+
+**The editor** (`public/slide-editor.js`, a simplified, browser-only take on [DeckCraft](https://github.com/storytold/deckcraft)):
+- Slide list with add (8 layouts: title, big statement, three points, story, they say / I say, the ask, big picture, blank), duplicate, reorder, delete. Up to 12 slides.
+- Freeform pieces on a 16:9 canvas, positioned in percent: uploaded GIFs and pictures (up to 3 MB, stored in Postgres `media`), pasted Giphy/Tenor/Imgur links, free Wikimedia Commons photos (credit added automatically), and the game's stickers. Drag to move, corner to resize, rotate, bring to front, use as background. Up to 6 pictures and 4 text boxes per slide.
+- Five themes (Spicy, Midnight, Pop, Paper, Neon), per-slide background color or picture with darkening, transitions (fade, slide, zoom, pop), speaker notes, undo/redo, a full-screen Present preview.
+- The server re-checks everything (`server/slides.js`): allowed picture sources only, numbers clamped, word filter, size limits.
+
+**AI decks** (`server/aideck.js`, `public/slide-ai.js`), in the staged pattern of [family-migration-story](https://github.com/f/family-migration-story):
+0. Questions: your best reason, a story from your life, tone, audience, pitch length, slide count.
+1. Research: web search through OpenRouter; each finding gets a source and a grade: documented, likely, your story, guess (a "fact" without a link drops to guess). You untick what you don't want.
+2. Outline: you rename, reorder and remove slides before anything is written.
+3. Slides: wording matches each grade (facts plain, likely hedged, your story in first person, guesses as guesses), speaker notes, sources on each slide, up to 3 free photos.
+4. Checks: talk time vs. pitch length, every fact sourced, headline length, ends with the ask.
+Each stage is saved in the browser, so closing the window resumes where you left off. AI decks need a free account (daily cap of 40 AI steps per account) and `OPENROUTER_API_KEY`.
+
+**Models:** `AI_MODEL` (default `typesafe/jev-router`, which picks a model and reasoning effort per request) with `AI_FALLBACK_MODEL` (default `~anthropic/claude-sonnet-latest`) as OpenRouter's automatic backup and our retry when a reply doesn't fit. "Make it mine" uses the same pair.

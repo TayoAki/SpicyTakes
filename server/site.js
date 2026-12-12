@@ -165,7 +165,7 @@ function createSite({ app, store, rooms, auth, attach, publicUrl, limit, prefetc
     if (!sc.settings.decks.length) room.settings.decks = [];
     for (const code of sc.settings.customDecks) {
       const d = await store.getDeck(code);
-      if (d) { room.addCustomDeck(code, { title: d.title, takes: d.takes }); store.countPlay(code).catch(() => {}); }
+      if (d) { room.addCustomDeck(code, { title: d.title, takes: d.takes, pitch: d.pitch || null }); store.countPlay(code).catch(() => {}); }
     }
     attach(room);
     prefetchCrowd(room);

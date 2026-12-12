@@ -78,6 +78,31 @@ a { color: var(--gold); }
 .slide.L-objection .box b { display: block; font-family: PopB; font-size: .7em; letter-spacing: .1em; text-transform: uppercase; margin-bottom: .3em; color: var(--ink); }
 .slide.L-objection .they { background: var(--disagree); color: var(--ink); font-size: 1.15em; } .slide.L-objection .me { background: var(--agree); color: var(--ink); font-size: 1.15em; }
 .slide.L-ask { background: linear-gradient(135deg, #2a0f27, #4d1d3e); text-align: center; align-items: center; } .slide.L-ask .sh { color: var(--gold); font-size: 2.6em; } .slide.L-ask .sb { font-size: 1em; }
+/* slide editor extras: content wrapper, freeform pieces, themes, transitions */
+.slide { isolation: isolate; }
+.slide .scontent { display: flex; flex-direction: column; justify-content: center; gap: .6em; height: 100%; min-height: 0; }
+.slide.L-statement .scontent, .slide.L-ask .scontent { align-items: center; }
+.slide.L-image .scontent { justify-content: flex-end; } .slide.L-image .sh { font-size: 1.6em; text-shadow: 0 .08em .3em rgba(0,0,0,.6); }
+.slide .sbg { position: absolute; inset: 0; z-index: -1; background-size: cover; background-position: center; }
+.slide .sbg::after { content: ""; position: absolute; inset: 0; background: rgba(20,6,18,var(--dim,.35)); }
+.slide .smedia { position: absolute; z-index: 2; height: auto; border-radius: .35em; box-shadow: 0 .3em .9em rgba(0,0,0,.35); user-select: none; }
+.slide .smedia[src^="/art/"] { box-shadow: none; border-radius: 0; }
+.slide .stext { position: absolute; z-index: 3; line-height: 1.15; text-shadow: 0 .05em .25em rgba(0,0,0,.45); overflow-wrap: anywhere; }
+.slide .sfoot { position: absolute; z-index: 4; left: 1.6em; right: 1.6em; bottom: .45em; font-size: .42em; color: rgba(255,241,214,.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slide.T-midnight { background: linear-gradient(135deg, #10172e, #1d1240); } .slide.T-midnight.L-title { background: linear-gradient(135deg, #3a4bd8, #7a3fd1); }
+.slide.T-midnight .sk { color: #8fb4ff; } .slide.T-midnight.L-ask .sh { color: #9fe0ff; }
+.slide.T-pop { background: linear-gradient(135deg, #ffcc54, #ff9a3c); color: var(--ink); } .slide.T-pop .sb { color: #4a2440; } .slide.T-pop .sk { color: #b8264f; }
+.slide.T-pop.L-title { background: linear-gradient(135deg, #ff6690, #bb95ff); } .slide.T-pop.L-ask .sh { color: #8a1238; } .slide.T-pop.L-points li { background: rgba(37,14,35,.1); }
+.slide.T-paper { background: #fbf3e4; color: #2b1a24; } .slide.T-paper .sb { color: #5a4450; } .slide.T-paper .sk { color: #d2452a; }
+.slide.T-paper.L-title { background: #2b1a24; color: #fbf3e4; } .slide.T-paper.L-ask .sh { color: #d2452a; } .slide.T-paper.L-points li { background: rgba(43,26,36,.07); }
+.slide.T-paper .sfoot { color: rgba(43,26,36,.6); } .slide.T-paper .stext { text-shadow: none; }
+.slide.T-neon { background: #0b0b12; } .slide.T-neon .sh { color: #7dffb0; text-shadow: 0 0 .4em rgba(125,255,176,.45); } .slide.T-neon .sk { color: #ff5ad1; }
+.slide.T-neon.L-title { background: linear-gradient(135deg, #12001f, #2a0040); } .slide.T-neon.L-ask .sh { color: #ffe75a; }
+.slide.tr-fade { animation: trFade .5s ease both; } .slide.tr-slide { animation: trSlide .5s cubic-bezier(.2,.8,.2,1) both; }
+.slide.tr-zoom { animation: trZoom .5s cubic-bezier(.2,.8,.2,1) both; } .slide.tr-pop { animation: trPop .55s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes trFade { from { opacity: 0; } } @keyframes trSlide { from { transform: translateX(8%); opacity: 0; } }
+@keyframes trZoom { from { transform: scale(.85); opacity: 0; } } @keyframes trPop { from { transform: scale(.6) rotate(-3deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .slide[class*=" tr-"] { animation: none; } }
 .react-float { position: absolute; bottom: 60px; font-size: 64px; animation: floatup 3.4s ease-out forwards; pointer-events: none; z-index: 6; }
 @keyframes floatup { 0% { transform: translateY(0) scale(.6); opacity: 0; } 10% { opacity: 1; transform: translateY(-40px) scale(1.1); } 100% { transform: translateY(-560px) scale(1); opacity: 0; } }
 .pstamp { display: inline-block; font-family: Archivo; font-size: 72px; padding: 10px 34px; border: 8px solid currentColor; border-radius: 18px; transform: rotate(-4deg); animation: pslam .45s 1.6s both cubic-bezier(.2,1.6,.4,1); }

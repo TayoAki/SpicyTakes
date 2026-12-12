@@ -95,7 +95,13 @@ function pitchScreen(s) {
   const c = s.pitch.cur;
   lastPCount = 0;
   const existing = document.getElementById("pslide");
-  const slideBox = h("div", { id: "pslide", style: "font-size:27px;width:1100px;margin:0 auto" }, ST.slide(c.slide));
+  const key = `${s.pitch.index}:${c.slideIndex}`;
+  if (existing && document.getElementById("pitchscr") && existing.dataset.key === key) {
+    document.getElementById("pq").textContent = `💬 ${c.questions.length} question${c.questions.length === 1 ? "" : "s"}`;
+    return;
+  }
+  // Animate only when the slide changes, not on every update (reactions arrive all the time).
+  const slideBox = h("div", { id: "pslide", "data-key": key, style: "font-size:27px;width:1100px;margin:0 auto" }, ST.slide(c.slide, c.theme, { animate: true }));
   if (existing && document.getElementById("pitchscr")) {
     existing.replaceWith(slideBox);
     document.getElementById("pcount").textContent = `${c.slideIndex + 1} / ${c.slideCount}`;

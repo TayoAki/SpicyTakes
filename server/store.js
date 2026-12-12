@@ -17,6 +17,20 @@ class FileStore {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     this.data = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
     for (const k of ["decks", "votes", "users", "schedules", "games"]) this.data[k] = this.data[k] || {};
+    this.mediaDir = path.join(path.dirname(file), "media");
+  }
+  // ---------- uploaded pictures / GIFs for slides ----------
+  async putMedia(m) {
+    fs.mkdirSync(this.mediaDir, { recursive: true });
+    const id = crypto.randomBytes(12).toString("base64url");
+    fs.writeFileSync(path.join(this.mediaDir, id), m.data);
+    fs.writeFileSync(path.join(this.mediaDir, id + ".json"), JSON.stringify({ mime: m.mime, size: m.data.length, ownerId: m.ownerId || null }));
+    return id;
+  }
+  async getMedia(id) {
+    const f = path.join(this.mediaDir, id);
+    if (!/^[A-Za-z0-9_-]{8,40}$/.test(id) || !fs.existsSync(f)) return null;
+    return { ...JSON.parse(fs.readFileSync(f + ".json", "utf8")), data: fs.readFileSync(f) };
   }
   async init() {}
   save() { fs.writeFileSync(this.file, JSON.stringify(this.data)); }
@@ -124,10 +138,14 @@ class PgStore {
         id TEXT PRIMARY KEY, owner_id TEXT, schedule_id TEXT, room_code TEXT,
         recap JSONB NOT NULL, video JSONB NOT NULL DEFAULT '{}'::jsonb,
         played_at TIMESTAMPTZ NOT NULL DEFAULT now());
-      CREATE INDEX IF NOT EXISTS games_owner ON games(owner_id, played_at DESC);`);
+      CREATE INDEX IF NOT EXISTS games_owner ON games(owner_id, played_at DESC);
+      ALTER TABLE decks ADD COLUMN IF NOT EXISTS pitch JSONB;
+      CREATE TABLE IF NOT EXISTS media (
+        id TEXT PRIMARY KEY, owner_id TEXT, mime TEXT NOT NULL, size INT NOT NULL, data BYTEA NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now());`);
   }
   row(r) {
-    return r && { code: r.code, editToken: r.edit_token, title: r.title, takes: r.takes, plays: r.plays, ownerId: r.owner_id,
+    return r && { code: r.code, editToken: r.edit_token, title: r.title, takes: r.takes, pitch: r.pitch || null, plays: r.plays, ownerId: r.owner_id,
       createdAt: +r.created_at, updatedAt: +r.updated_at };
   }
   async createDeck(deck) {
@@ -135,8 +153,8 @@ class PgStore {
       const code = makeCode(6);
       const editToken = crypto.randomBytes(16).toString("hex");
       const res = await this.pool.query(
-        "INSERT INTO decks(code, edit_token, title, takes, owner_id) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING code",
-        [code, editToken, deck.title, JSON.stringify(deck.takes), deck.ownerId || null]);
+        "INSERT INTO decks(code, edit_token, title, takes, owner_id, pitch) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING RETURNING code",
+        [code, editToken, deck.title, JSON.stringify(deck.takes), deck.ownerId || null, deck.pitch ? JSON.stringify(deck.pitch) : null]);
       if (res.rowCount) return { code, editToken };
     }
     throw new Error("Could not allocate a deck code");
@@ -147,8 +165,8 @@ class PgStore {
   }
   async updateDeck(code, deck) {
     const r = await this.pool.query(
-      "UPDATE decks SET title=$2, takes=$3, updated_at=now() WHERE code=$1 RETURNING *",
-      [code, deck.title, JSON.stringify(deck.takes)]);
+      "UPDATE decks SET title=$2, takes=$3, pitch=$4, updated_at=now() WHERE code=$1 RETURNING *",
+      [code, deck.title, JSON.stringify(deck.takes), deck.pitch ? JSON.stringify(deck.pitch) : null]);
     return this.row(r.rows[0]);
   }
   async countPlay(code) { await this.pool.query("UPDATE decks SET plays=plays+1 WHERE code=$1", [code]); }
@@ -156,6 +174,16 @@ class PgStore {
   async decksByOwner(ownerId) {
     const r = await this.pool.query("SELECT * FROM decks WHERE owner_id=$1 ORDER BY updated_at DESC LIMIT 200", [ownerId]);
     return r.rows.map((x) => this.row(x));
+  }
+  async putMedia(m) {
+    const id = crypto.randomBytes(12).toString("base64url");
+    await this.pool.query("INSERT INTO media(id, owner_id, mime, size, data) VALUES($1,$2,$3,$4,$5)", [id, m.ownerId || null, m.mime, m.data.length, m.data]);
+    return id;
+  }
+  async getMedia(id) {
+    if (!/^[A-Za-z0-9_-]{8,40}$/.test(id)) return null;
+    const r = await this.pool.query("SELECT mime, size, data, owner_id FROM media WHERE id=$1", [id]);
+    return r.rows[0] ? { mime: r.rows[0].mime, size: r.rows[0].size, data: r.rows[0].data, ownerId: r.rows[0].owner_id } : null;
   }
   userRow(r) {
     return r && { id: r.id, email: r.email, firstName: r.first_name, lastName: r.last_name, picture: r.picture, createdAt: +r.created_at };

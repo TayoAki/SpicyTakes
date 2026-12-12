@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spicy Takes · Make a deck</title>
-<link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/slide-editor.css">
 <style>
   .wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 120px; display: grid; gap: 20px; }
   header { display: flex; align-items: center; gap: 18px; }
@@ -23,6 +23,8 @@
   .saved .code { font-family: Archivo; font-size: 56px; letter-spacing: .12em; color: var(--gold); }
   .copy { display: flex; gap: 10px; } .copy input { flex: 1; font-size: 15px; }
   .ideas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .slidesbtn { background: transparent; border: 2px solid var(--surface2); border-radius: 999px; padding: 4px 12px; color: var(--muted); font-family: PopB; font-size: 13px; cursor: pointer; }
+  .slidesbtn.has { border-color: var(--violet); color: var(--text); } .slidesbtn:hover { border-color: var(--gold); }
   .idea { background: transparent; border: 2px dashed var(--surface2); border-radius: 999px; padding: 8px 14px; color: var(--muted); cursor: pointer; font-family: PopB; font-size: 14px; }
 </style>
 </head>
@@ -32,7 +34,8 @@
   <section class="card" style="display:grid;gap:12px">
     <label class="muted" for="title">Deck title</label>
     <input id="title" class="field" maxlength="40" placeholder="Office Wars, Family Feuds, Road Trip…">
-    <p class="dim" style="margin:0">Write opinions people will argue about. Players say Agree or Disagree, then guess how the room voted. 3 to 100 takes, up to 120 characters each.</p>
+    <p class="dim" style="margin:0">Write opinions people will argue about. Players say Agree or Disagree, then guess how the room voted. 3 to 100 takes, up to 120 characters each.
+      Give a take <b>🎞 Slides</b> (pictures, GIFs, or an AI-made deck) and it can be dealt to a presenter in pitch rounds.</p>
     <div class="ideas" id="ideas"></div>
   </section>
   <section class="takes" id="takes" aria-label="Takes"></section>
@@ -42,6 +45,8 @@
 <div class="bar2"><div class="in"><span class="dim grow" id="count" style="flex:1"></span><span class="err" id="err"></span><button class="btn primary" id="save">Save deck</button></div></div>
 <script src="/common.js"></script>
 <script src="/site-nav.js"></script>
+<script src="/slide-editor.js"></script>
+<script src="/slide-ai.js"></script>
 <script>
 SITE.mount();
 const { h, api, toast } = ST;
@@ -59,18 +64,36 @@ SITE.me.then(({ user, accounts }) => {
 const list = document.getElementById("takes"), title = document.getElementById("title");
 const IDEAS = ["Our group chat is too active.", "Board game night beats a night out.", "The best vacation is staying home.", "Leftovers are better the next day."];
 
-function addTake(text = "") {
+function addTake(text = "", slides = null) {
   const ta = h("textarea", { class: "field", maxlength: 120, placeholder: "Type a hot take…", "aria-label": "Take" });
   ta.value = text;
   const n = h("span", { class: "dim" }, `${text.length}/120`);
   ta.addEventListener("input", () => { n.textContent = `${ta.value.length}/120`; updateCount(); });
-  const row = h("div", { class: "take" }, h("div", {}, ta, h("div", { class: "meta" }, h("span"), n)),
+  const sb = h("button", { class: "slidesbtn", type: "button" });
+  const paintSb = () => { sb.textContent = row._slides ? `🎞 ${row._slides.slides.length} slides · Edit` : "🎞 Slides"; sb.classList.toggle("has", !!row._slides); };
+  sb.onclick = () => {
+    if (ta.value.trim().length < 8) { toast("Write the take first."); ta.focus(); return; }
+    SlideEditor.open({ take: ta.value.trim(), deck: row._slides, onSave: (d) => { row._slides = d; paintSb(); } });
+  };
+  const row = h("div", { class: "take" }, h("div", {}, ta, h("div", { class: "meta" }, sb, n)),
     h("button", { class: "x", type: "button", "aria-label": "Remove take", onclick: () => { row.remove(); updateCount(); } }, "×"));
+  row._slides = slides;
+  paintSb();
   list.append(row);
   updateCount();
   return ta;
 }
 function takes() { return [...list.querySelectorAll("textarea")].map((t) => t.value.trim()).filter(Boolean); }
+function pitchMap() {
+  const out = {}; let i = 0;
+  for (const row of list.querySelectorAll(".take")) {
+    const t = row.querySelector("textarea").value.trim();
+    if (!t) continue;
+    if (row._slides) out[i] = row._slides;
+    i++;
+  }
+  return Object.keys(out).length ? out : null;
+}
 function updateCount() { const n = takes().length; document.getElementById("count").textContent = `${n} take${n === 1 ? "" : "s"}${n < 3 ? " · need at least 3" : ""}`; }
 document.getElementById("add").onclick = () => addTake().focus();
 document.getElementById("ideas").append(...IDEAS.map((t) => h("button", { class: "idea", type: "button", onclick: () => addTake(t) }, "+ " + t)));
@@ -98,7 +121,7 @@ function showSaved(c, tok) {
 document.getElementById("save").onclick = async (e) => {
   const err = document.getElementById("err"); err.textContent = ""; e.target.disabled = true;
   try {
-    const body = { title: title.value, takes: takes() };
+    const body = { title: title.value, takes: takes(), pitch: pitchMap() };
     if (code && (editToken || canEdit)) { await api("PUT", `/api/decks/${code}`, body, editToken ? { "x-edit-token": editToken } : {}); toast("Deck updated"); showSaved(code, editToken); }
     else {
       const r = await api("POST", "/api/decks", body);
@@ -115,7 +138,7 @@ document.getElementById("save").onclick = async (e) => {
   if (code) {
     try {
       const d = await api("GET", `/api/decks/${code}`, null, editToken ? { "x-edit-token": editToken } : {});
-      title.value = d.title; d.takes.forEach((t) => addTake(t));
+      title.value = d.title; d.takes.forEach((t, i) => addTake(t, (d.pitch && d.pitch[i]) || null));
       canEdit = d.canEdit;
       if (!d.canEdit) {
         document.getElementById("heading").textContent = `${d.title} (${code})`;

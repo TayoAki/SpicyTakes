@@ -14,6 +14,7 @@ const { createAuth } = require("./auth");
 const { createRecaps } = require("./recaps");
 const { createSite } = require("./site");
 const pitchgame = require("./pitchgame");
+const slidekit = require("./slides");
 
 const PORT = process.env.PORT || 8080;
 const ROOT = path.join(__dirname, "..");
@@ -133,7 +134,7 @@ async function handleAction(room, tok, msg) {
       const code = String(msg.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
       const d = await store.getDeck(code);
       if (!d) return { error: "No deck with that code." };
-      room.addCustomDeck(code, { title: d.title, takes: d.takes });
+      room.addCustomDeck(code, { title: d.title, takes: d.takes, pitch: d.pitch || null });
       store.countPlay(code).catch(() => {});
       return { ok: true, title: d.title };
     }
@@ -227,7 +228,19 @@ function cleanDeck(body) {
     if (!c.ok) return { error: `Take ${i + 1}: ${c.error}` };
     out.push(c.text);
   }
-  return { deck: { title, takes: out } };
+  // Slides per take: { "<take index>": {theme, slides} }. Only takes that exist; each deck checked on its own.
+  let pitch = null;
+  if (body.pitch && typeof body.pitch === "object") {
+    for (const [k, v] of Object.entries(body.pitch)) {
+      const i = Number(k);
+      if (!Number.isInteger(i) || i < 0 || i >= out.length || !v) continue;
+      const c = slidekit.cleanSlideDeck(v, out[i]);
+      if (c.error) return { error: `Take ${i + 1} slides: ${c.error}` };
+      (pitch = pitch || {})[i] = c.deck;
+    }
+    if (pitch && JSON.stringify(pitch).length > 900000) return { error: "This deck's slides are too big. Remove some pictures or slides." };
+  }
+  return { deck: { title, takes: out, pitch } };
 }
 app.post("/api/decks", limit("deck", 10, 60000), async (req, res) => {
   const c = cleanDeck(req.body);
@@ -241,7 +254,7 @@ app.get("/api/decks/:code", async (req, res) => {
   const user = d.ownerId ? await auth.currentUser(req, res) : null;
   const isOwner = !!(user && user.id === d.ownerId);
   const canEdit = isOwner || (req.get("x-edit-token") && req.get("x-edit-token") === d.editToken);
-  res.json({ code: d.code, title: d.title, takes: d.takes, plays: d.plays || 0, canEdit: !!canEdit, isOwner });
+  res.json({ code: d.code, title: d.title, takes: d.takes, pitch: d.pitch || null, plays: d.plays || 0, canEdit: !!canEdit, isOwner });
 });
 app.put("/api/decks/:code", limit("deck", 30, 60000), async (req, res) => {
   const code = String(req.params.code).toUpperCase();
@@ -253,6 +266,47 @@ app.put("/api/decks/:code", limit("deck", 30, 60000), async (req, res) => {
   if (c.error) return res.status(400).json({ error: c.error });
   await store.updateDeck(code, c.deck);
   res.json({ ok: true, code });
+});
+
+// ---------- pictures and GIFs for slides ----------
+const MEDIA_TYPES = { gif: "image/gif", png: "image/png", jpeg: "image/jpeg", webp: "image/webp" };
+function sniff(b) {
+  if (b.length < 12) return null;
+  if (b.slice(0, 6).toString("latin1") === "GIF87a" || b.slice(0, 6).toString("latin1") === "GIF89a") return MEDIA_TYPES.gif;
+  if (b[0] === 0x89 && b.slice(1, 4).toString("latin1") === "PNG") return MEDIA_TYPES.png;
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return MEDIA_TYPES.jpeg;
+  if (b.slice(0, 4).toString("latin1") === "RIFF" && b.slice(8, 12).toString("latin1") === "WEBP") return MEDIA_TYPES.webp;
+  return null;
+}
+app.post("/api/media", limit("media", 20, 60000), express.raw({ type: () => true, limit: "3mb" }), async (req, res) => {
+  const buf = Buffer.isBuffer(req.body) ? req.body : null;
+  if (!buf || !buf.length) return res.status(400).json({ error: "Choose a GIF or picture to upload." });
+  const mime = sniff(buf);
+  if (!mime) return res.status(400).json({ error: "Only GIF, PNG, JPEG or WebP pictures." });
+  const user = await auth.currentUser(req, res);
+  const id = await store.putMedia({ mime, data: buf, ownerId: user ? user.id : null });
+  res.json({ src: `/media/${id}` });
+});
+app.use("/api/media", (err, req, res, next) => err && err.type === "entity.too.large" ? res.status(413).json({ error: "Pictures can be up to 3 MB." }) : next(err));
+app.get("/media/:id", async (req, res) => {
+  const m = await store.getMedia(String(req.params.id));
+  if (!m) return res.status(404).end();
+  res.set({ "Content-Type": m.mime, "Cache-Control": "public, max-age=31536000, immutable", "Content-Security-Policy": "default-src 'none'" }).send(m.data);
+});
+// A pasted Giphy/Tenor/Imgur link -> a direct picture link (pages: read their preview image; allowed sites only).
+app.post("/api/media/link", limit("medialink", 30, 60000), async (req, res) => {
+  const r = slidekit.resolveLink(req.body && req.body.link);
+  if (r.error || r.src) return r.error ? res.status(400).json({ error: r.error }) : res.json({ src: r.src });
+  try {
+    const page = await fetch(r.page, { redirect: "follow", signal: AbortSignal.timeout(6000), headers: { "user-agent": "SpicyTakesBot/1.0" } });
+    const host = new URL(page.url).hostname;
+    if (!/(^|\.)(tenor\.com|imgur\.com)$/.test(host)) throw new Error("left the site");
+    const html = (await page.text()).slice(0, 400000);
+    const m = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+    const src = m && slidekit.safeSrc(m[1].replace(/&amp;/g, "&").replace(/\?.*$/, ""));
+    if (!src) throw new Error("no picture");
+    res.json({ src });
+  } catch { res.status(400).json({ error: "Couldn't find a GIF on that page. Try the GIF's direct link (right-click → Copy image address)." }); }
 });
 
 // ---------- QR code for the join link ----------
@@ -272,6 +326,7 @@ app.get("/qr/recap/:id.png", async (req, res) => {
 // ---------- accounts, scheduled games, recap pages ----------
 auth.routes(app, publicUrl);
 recaps.routes(app, auth.requireUser);
+require("./aideck").routes(app, { requireUser: auth.requireUser, limit });
 createSite({ app, store, rooms, auth, attach, publicUrl, limit, prefetchCrowd });
 
 // ---------- static web apps + shared art ----------
