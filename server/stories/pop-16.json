@@ -1,0 +1,308 @@
+{
+ "id": "pop-16",
+ "take": "Movie theaters should allow talking.",
+ "duration": 115.55,
+ "audio": "/stories/pop-16.mp3",
+ "words": 308,
+ "formula": {
+  "emotion": "longing",
+  "common": false,
+  "context": "a silent movie theater",
+  "structure": "exaggeration",
+  "logic": "movies were made to be reacted to; silence turns a crowd of strangers into a library with popcorn",
+  "zoom_out": "early cinema audiences cheered, booed and talked back to the screen"
+ },
+ "research": [
+  {
+   "id": "r1",
+   "claim": "Early film audiences talked, laughed, booed and cheered; quiet theaters came later.",
+   "grade": "documented",
+   "source": {
+    "title": "JSTOR Daily: When People Talked at the Movies",
+    "url": "https://daily.jstor.org/people-talked-movies"
+   }
+  },
+  {
+   "id": "r2",
+   "claim": "Silent-era theaters showed etiquette slides like 'Loud talking or whistling not allowed', which means people were doing it.",
+   "grade": "documented",
+   "source": {
+    "title": "Smithsonian: How to Mind Your Manners at Silent Movies",
+    "url": "https://www.smithsonianmag.com/smart-news/manners-silent-movies-180954009/"
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "kind": "open",
+   "kicker": "A defense in two minutes",
+   "title": "Movie theaters should allow talking.",
+   "visual": {
+    "emoji": "\ud83c\udf7f",
+    "color": "#d31027"
+   },
+   "start": 0.8,
+   "end": 7.23,
+   "lines": [
+    {
+     "text": "Before anyone shushes me, hear me out.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 0.8,
+     "end": 3.63,
+     "sources": []
+    },
+    {
+     "text": "Movie theaters should let people talk.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 4.08,
+     "end": 6.13,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "The feeling",
+   "title": "I miss the noise",
+   "visual": {
+    "emoji": "\ud83d\udce3",
+    "color": "#ea384d"
+   },
+   "start": 7.23,
+   "end": 19.33,
+   "lines": [
+    {
+     "text": "When the hero shows up at the last second, I need to yell something. It's a medical need.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 7.23,
+     "end": 11.77,
+     "sources": []
+    },
+    {
+     "text": "Instead, two hundred strangers sit in total silence, like we're all at the same very expensive funeral.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 12.22,
+     "end": 18.23,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "The logic",
+   "title": "A library with popcorn",
+   "visual": {
+    "emoji": "\ud83d\udcda",
+    "color": "#b21f1f"
+   },
+   "start": 19.33,
+   "end": 36.64,
+   "lines": [
+    {
+     "text": "We pay fifteen dollars to watch a movie together, and then we're not allowed to be together.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 19.33,
+     "end": 23.93,
+     "sources": []
+    },
+    {
+     "text": "Concerts let you sing. Sports let you scream. Theaters hand you a forty-ounce soda and say, now be absolutely still.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 24.38,
+     "end": 32.1,
+     "sources": []
+    },
+    {
+     "text": "That's not a cinema. That's a library that sells nachos.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 32.55,
+     "end": 35.54,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "Picture this",
+   "title": "The perfect screening",
+   "visual": {
+    "emoji": "\ud83c\udfac",
+    "color": "#93291e"
+   },
+   "start": 36.64,
+   "end": 57.38,
+   "lines": [
+    {
+     "text": "Now, picture this. The villain reveals the twist. Somebody in row F says, I knew it. Somebody in row C says, no way. A grandma in the back says, he was never your friend, honey.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 36.64,
+     "end": 47.66,
+     "sources": []
+    },
+    {
+     "text": "Everyone laughs. Strangers turn around and nod at each other. For two hours, the whole room is in on the same story. Tell me that's worse than silence.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 48.11,
+     "end": 56.28,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "fact",
+   "kicker": "The evidence",
+   "title": "It used to be loud",
+   "visual": {
+    "emoji": "\ud83c\udf9e\ufe0f",
+    "color": "#5f2c82"
+   },
+   "start": 57.38,
+   "end": 77.29,
+   "lines": [
+    {
+     "text": "And it used to be this way. Historians describe early film audiences talking, laughing, booing and cheering at the screen.",
+     "voice": "narrator",
+     "grade": "documented",
+     "start": 57.38,
+     "end": 65.04,
+     "sources": [
+      {
+       "title": "JSTOR Daily: When People Talked at the Movies",
+       "url": "https://daily.jstor.org/people-talked-movies",
+       "grade": "documented"
+      }
+     ]
+    },
+    {
+     "text": "Theaters even put up slides that said, loud talking or whistling not allowed.",
+     "voice": "narrator",
+     "grade": "documented",
+     "start": 65.49,
+     "end": 69.7,
+     "sources": [
+      {
+       "title": "Smithsonian: How to Mind Your Manners at Silent Movies",
+       "url": "https://www.smithsonianmag.com/smart-news/manners-silent-movies-180954009/",
+       "grade": "documented"
+      }
+     ]
+    },
+    {
+     "text": "You don't make a sign for something nobody does. Our great-grandparents were heckling Charlie Chaplin, and they were right.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 70.15,
+     "end": 76.19,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "meanwhile",
+   "kicker": "Meanwhile, at home",
+   "title": "We already do it",
+   "visual": {
+    "emoji": "\ud83d\udecb\ufe0f",
+    "color": "#49a09d"
+   },
+   "start": 77.29,
+   "end": 89.25,
+   "lines": [
+    {
+     "text": "Meanwhile, at home, everybody talks through movies. We pause to argue. We guess the twist. We yell at the screen.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 77.29,
+     "end": 84.17,
+     "sources": []
+    },
+    {
+     "text": "That's the fun part. The theater just charges you more to have less of it.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 84.62,
+     "end": 88.15,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "objection",
+   "kicker": "But what about",
+   "title": "\"I paid to hear the movie.\"",
+   "visual": {
+    "emoji": "\ud83e\udd2b",
+    "color": "#8e2de2"
+   },
+   "start": 89.25,
+   "end": 106.72,
+   "lines": [
+    {
+     "text": "I paid to hear the movie, not your opinions about it.",
+     "voice": "crowd",
+     "grade": null,
+     "start": 89.25,
+     "end": 92.22,
+     "sources": []
+    },
+    {
+     "text": "Fair. So, one talking screen per theater. Like a smoking section, but for joy.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 92.67,
+     "end": 99.22,
+     "sources": []
+    },
+    {
+     "text": "You keep your silence. We'll be next door, gasping at the plot twist like our ancestors intended.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 99.67,
+     "end": 105.62,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "ask",
+   "kicker": "So, vote with me",
+   "title": "Say it out loud. Agree.",
+   "visual": {
+    "sticker": "hosts/crowned",
+    "color": "#ff7948"
+   },
+   "start": 106.72,
+   "end": 115.55,
+   "lines": [
+    {
+     "text": "So go ahead. Say it out loud for once.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 106.72,
+     "end": 109.35,
+     "sources": []
+    },
+    {
+     "text": "Movie theaters should allow talking. Vote agree, and feel free to cheer.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 109.8,
+     "end": 114.05,
+     "sources": []
+    }
+   ]
+  }
+ ],
+ "credits": {
+  "voices": "Piper TTS voices 'norman' and 'kristin' (trained on public-domain LibriVox recordings)"
+ }
+}

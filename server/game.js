@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const { OPINIONS, DECK_BY_ID, checkTake, checkName } = require("./content");
 const { makeCode } = require("./store");
 const pitchgame = require("./pitchgame");
+const storygame = require("./storygame");
 
 const PLAYER_COLORS = ["#FF7948", "#82E0A9", "#FFCC54", "#BB95FF", "#FF6690", "#6CC4FF", "#C8E86B", "#FFA24C",
   "#F2A0E6", "#7FE3E0", "#E8CAD7", "#FFD9A8"];
@@ -54,7 +55,9 @@ class Room {
       writeRound: !!settings.writeRound,
       writeCount: clampInt(settings.writeCount, 1, 3, 2),
       pitch: pitchgame.applySettings(pitchgame.defaultSettings(), settings.pitch),
+      story: !!settings.story,
     };
+    if (this.settings.story) { this.settings.pitch.on = false; this.settings.writeRound = false; }
     this.pitch = null;
     this.customDecks = decks; // code -> {title, takes[]}
     this.players = new Map();
@@ -125,6 +128,10 @@ class Room {
     }
     if (s.writeRound !== undefined) this.settings.writeRound = !!s.writeRound;
     if (s.pitch !== undefined) this.settings.pitch = pitchgame.applySettings(this.settings.pitch, s.pitch);
+    // Story rounds replace pitch rounds and the writing round (one special mode at a time).
+    if (s.story !== undefined) this.settings.story = !!s.story;
+    if (s.story) { this.settings.pitch.on = false; this.settings.writeRound = false; }
+    else if ((s.pitch && s.pitch.on) || s.writeRound) this.settings.story = false;
     this.bump();
     return { ok: true };
   }
@@ -160,6 +167,16 @@ class Room {
       return { ok: true };
     }
     this.pitch = null;
+    if (this.settings.story) {
+      // Story rounds: only built-in takes that have a story, from the chosen decks first.
+      const all = shuffle(OPINIONS.filter((o) => storygame.has(o.id)).map((o) => ({ id: o.id, text: o.text, deckName: DECK_BY_ID[o.deck].name,
+        deckColor: DECK_BY_ID[o.deck].color, seed: o.crowd, source: "deck", deck: o.deck })));
+      const picked = [...all.filter((t) => this.settings.decks.includes(t.deck)), ...all.filter((t) => !this.settings.decks.includes(t.deck))];
+      if (!picked.length) return { error: "No story takes are available yet." };
+      this.queue = picked.slice(0, Math.min(this.settings.rounds, picked.length));
+      this.beginQuestion();
+      return { ok: true };
+    }
     if (this.settings.writeRound) {
       this.phase = "write";
       this.written = new Map();
@@ -250,6 +267,7 @@ class Room {
 
   reveal() {
     if (this.phase !== "question") return;
+    if (storygame.interceptReveal(this)) return;
     this.clearTimers();
     const { take, answers, startedAt, endsAt } = this.current;
     const ids = Object.keys(answers).filter((id) => this.players.has(id));
@@ -290,6 +308,7 @@ class Room {
       crowd: this.crowdPct(take, agreeIds.length, n), closest, closestError: bestErr, minoritySide, verdict,
       minorityNames: per.filter((x) => x.minority).map((x) => x.name), perPlayer: per,
       author: take.author ? "Written by someone in this room" : null,
+      story: storygame.revealExtra(this),
     };
     // round record for the recap video
     (this.history || (this.history = [])).push({
@@ -311,7 +330,7 @@ class Room {
   }
 
   next() {
-    const handled = pitchgame.next(this);
+    const handled = pitchgame.next(this) || storygame.next(this);
     if (handled) return handled;
     if (this.phase === "question") { this.reveal(); return { ok: true }; }
     if (this.phase === "write") { this.finishWrite(); return { ok: true }; }
@@ -375,7 +394,8 @@ class Room {
       take: t ? { text: t.text, deckName: t.deckName, deckColor: t.deckColor, fromRoom: t.source === "room" } : null,
       endsAt: this.phase === "question" ? this.current.endsAt : this.phase === "write" ? this.writeEndsAt
         : this.phase === "prep-wait" && this.pitch ? this.pitch.prepEndsAt
-        : ["pitch-vote", "pitch", "qa", "pitch-vote2"].includes(this.phase) && this.pitch && this.pitch.cur ? this.pitch.cur.endsAt : null,
+        : ["pitch-vote", "pitch", "qa", "pitch-vote2"].includes(this.phase) && this.pitch && this.pitch.cur ? this.pitch.cur.endsAt
+        : storygame.endsAt(this),
       title: this.title || undefined,
       recapVideo: this.phase === "podium" && this.recapVideo ? this.recapVideo : undefined,
     };
@@ -399,6 +419,7 @@ class Room {
     v.results = this.results;
     if (this.phase === "podium") v.awards = this.awards();
     v.pitch = pitchgame.hostExtra(this, pitchgame.baseView(this, null));
+    v.story = storygame.hostExtra(this);
     return v;
   }
 
@@ -421,6 +442,8 @@ class Room {
     }
     if (this.phase === "podium") v.awards = this.awards();
     v.pitch = pitchgame.playerExtra(this, p, pitchgame.baseView(this, p.id));
+    v.story = storygame.playerExtra(this, p);
+    if (this.results && v.result) v.result.story = this.results.story || null;
     return v;
   }
 }

@@ -1,0 +1,320 @@
+{
+ "id": "classic-29",
+ "take": "Turbulence makes flying more fun.",
+ "duration": 113.16,
+ "audio": "/stories/classic-29.mp3",
+ "words": 315,
+ "formula": {
+  "emotion": "excitement",
+  "common": false,
+  "context": "a bumpy flight",
+  "structure": "uncommon-emotion",
+  "logic": "a smooth flight is a waiting room at 35,000 feet; turbulence is the only free ride you get for the ticket price",
+  "zoom_out": "we pay for roller coasters that do the same thing for two minutes"
+ },
+ "research": [
+  {
+   "id": "r1",
+   "claim": "From 2009 to 2021, FAA data counted 30 passengers and 116 crew seriously injured by turbulence, out of the millions who fly each year.",
+   "grade": "documented",
+   "source": {
+    "title": "NPR: How dangerous is turbulence?",
+    "url": "https://www.npr.org/2023/03/05/1161196591/turbulence-airplanes-injuries-death-safety"
+   }
+  },
+  {
+   "id": "r2",
+   "claim": "Most passengers seriously injured by turbulence weren't wearing seatbelts.",
+   "grade": "documented",
+   "source": {
+    "title": "NPR: How dangerous is turbulence?",
+    "url": "https://www.npr.org/2023/03/05/1161196591/turbulence-airplanes-injuries-death-safety"
+   }
+  },
+  {
+   "id": "r3",
+   "claim": "Modern airliners are built to withstand even severe turbulence.",
+   "grade": "likely",
+   "source": {
+    "title": "PBS NewsHour: How dangerous is turbulence?",
+    "url": "https://www.pbs.org/newshour/science/airplane-turbulence-how-dangerous-is-it"
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "kind": "open",
+   "kicker": "A defense in two minutes",
+   "title": "Turbulence makes flying more fun.",
+   "visual": {
+    "emoji": "\u2708\ufe0f",
+    "color": "#2193b0"
+   },
+   "start": 0.8,
+   "end": 8.36,
+   "lines": [
+    {
+     "text": "Please return your seats to the upright position, because I'm about to say it.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 0.8,
+     "end": 4.6,
+     "sources": []
+    },
+    {
+     "text": "Turbulence makes flying more fun.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 5.05,
+     "end": 7.26,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "The feeling",
+   "title": "Wheee",
+   "visual": {
+    "emoji": "\ud83c\udfa2",
+    "color": "#6dd5ed"
+   },
+   "start": 8.36,
+   "end": 21.67,
+   "lines": [
+    {
+     "text": "The seatbelt sign dings, the plane drops a little, and everyone grips the armrest. Not me. I'm smiling.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 8.36,
+     "end": 15.81,
+     "sources": []
+    },
+    {
+     "text": "That little stomach float? That's the most I've felt since they took away the free peanuts.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 16.26,
+     "end": 20.57,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "The logic",
+   "title": "A free ride",
+   "visual": {
+    "emoji": "\ud83c\udf9f\ufe0f",
+    "color": "#1c92d2"
+   },
+   "start": 21.67,
+   "end": 36.09,
+   "lines": [
+    {
+     "text": "A smooth flight is a waiting room at thirty five thousand feet. You sit there, you stare at a tiny map, and you eat a pretzel the size of a coin.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 21.67,
+     "end": 29.52,
+     "sources": []
+    },
+    {
+     "text": "Turbulence is the only thing on that plane they don't charge extra for. It's the bonus round.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 29.97,
+     "end": 34.99,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "Picture this",
+   "title": "The bump heard round the cabin",
+   "visual": {
+    "emoji": "\ud83e\udd64",
+    "color": "#00c6ff"
+   },
+   "start": 36.09,
+   "end": 55.24,
+   "lines": [
+    {
+     "text": "Now, picture this. The cart is halfway down the aisle. The plane dips. Two hundred people gasp at the same time, like a choir that only knows one note.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 36.09,
+     "end": 44.4,
+     "sources": []
+    },
+    {
+     "text": "Then everyone looks at each other and laughs. Strangers who didn't speak for three hours are suddenly a team. Turbulence is the icebreaker the airline forgot to put on the menu.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 44.85,
+     "end": 54.14,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "fact",
+   "kicker": "The evidence",
+   "title": "It's safer than it feels",
+   "visual": {
+    "emoji": "\ud83d\udee1\ufe0f",
+    "color": "#11998e"
+   },
+   "start": 55.24,
+   "end": 76.9,
+   "lines": [
+    {
+     "text": "And it's much safer than it feels. From 2009 to 2021, federal data counted thirty passengers seriously hurt by turbulence,",
+     "voice": "narrator",
+     "grade": "documented",
+     "start": 55.24,
+     "end": 64.25,
+     "sources": [
+      {
+       "title": "NPR: How dangerous is turbulence?",
+       "url": "https://www.npr.org/2023/03/05/1161196591/turbulence-airplanes-injuries-death-safety",
+       "grade": "documented"
+      }
+     ]
+    },
+    {
+     "text": "out of the millions of people who fly every year. And most of them weren't wearing a seatbelt.",
+     "voice": "narrator",
+     "grade": "documented",
+     "start": 64.7,
+     "end": 68.82,
+     "sources": [
+      {
+       "title": "NPR: How dangerous is turbulence?",
+       "url": "https://www.npr.org/2023/03/05/1161196591/turbulence-airplanes-injuries-death-safety",
+       "grade": "documented"
+      },
+      {
+       "title": "NPR: How dangerous is turbulence?",
+       "url": "https://www.npr.org/2023/03/05/1161196591/turbulence-airplanes-injuries-death-safety",
+       "grade": "documented"
+      }
+     ]
+    },
+    {
+     "text": "Experts say modern planes are built to handle even severe turbulence. So buckle up, and enjoy the show.",
+     "voice": "narrator",
+     "grade": "likely",
+     "start": 69.27,
+     "end": 75.8,
+     "sources": [
+      {
+       "title": "PBS NewsHour: How dangerous is turbulence?",
+       "url": "https://www.pbs.org/newshour/science/airplane-turbulence-how-dangerous-is-it",
+       "grade": "likely"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "meanwhile",
+   "kicker": "Meanwhile, at the theme park",
+   "title": "We pay for this",
+   "visual": {
+    "emoji": "\ud83c\udfa1",
+    "color": "#f12711"
+   },
+   "start": 76.9,
+   "end": 88.53,
+   "lines": [
+    {
+     "text": "Meanwhile, people wait two hours in the sun and pay ninety dollars for a roller coaster that does exactly this for two minutes.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 76.9,
+     "end": 83.95,
+     "sources": []
+    },
+    {
+     "text": "The airline throws it in for free, with a ginger ale.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 84.4,
+     "end": 87.43,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "objection",
+   "kicker": "But what about",
+   "title": "\"It's terrifying!\"",
+   "visual": {
+    "emoji": "\ud83d\ude31",
+    "color": "#8e2de2"
+   },
+   "start": 88.53,
+   "end": 102.67,
+   "lines": [
+    {
+     "text": "It's terrifying. I spilled my drink. The baby screamed.",
+     "voice": "crowd",
+     "grade": null,
+     "start": 88.53,
+     "end": 92.19,
+     "sources": []
+    },
+    {
+     "text": "The baby was cheering. I've listened carefully. That was a cheer.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 92.64,
+     "end": 96.02,
+     "sources": []
+    },
+    {
+     "text": "And the flight attendants? They walk around during it like it's nothing, because to them, it is.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 96.47,
+     "end": 101.57,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "ask",
+   "kicker": "So, vote with me",
+   "title": "Buckle up. Agree.",
+   "visual": {
+    "sticker": "hosts/crowned",
+    "color": "#ff7948"
+   },
+   "start": 102.67,
+   "end": 113.16,
+   "lines": [
+    {
+     "text": "So next time the plane starts bouncing, keep your seatbelt on, and lift your hands like you're on a ride.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 102.67,
+     "end": 108.02,
+     "sources": []
+    },
+    {
+     "text": "Turbulence makes flying more fun. Vote agree.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 108.47,
+     "end": 111.66,
+     "sources": []
+    }
+   ]
+  }
+ ],
+ "credits": {
+  "voices": "Piper TTS voices 'norman' and 'kristin' (trained on public-domain LibriVox recordings)"
+ }
+}

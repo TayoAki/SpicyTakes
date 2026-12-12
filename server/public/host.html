@@ -87,6 +87,7 @@
 <div id="stage"><div id="scr" class="scr"></div><div class="hint" id="hint"></div></div>
 <script src="/common.js"></script>
 <script src="/host-pitch.js"></script>
+<script src="/story-player.js"></script>
 <script>
 const { h, api, connect, toast, fmt, badge, countdown, cue, soundToggle, avatar } = ST;
 if (localStorage.getItem("st-sound") === null) localStorage.setItem("st-sound", "on");
@@ -102,7 +103,7 @@ let conn, state, offset = 0, room, decks = [], lastKey = "";
 const show = (...k) => { scr.classList.remove("tight", "tighter"); scr.replaceChildren(...k.filter((x) => x != null && x !== false)); };
 const primary = (label, fn, extra = {}) => h("button", { class: "btn primary", onclick: fn, ...extra }, label);
 async function act(a) { const r = await conn.act(a); if (r.error) toast(r.error); return r; }
-function next() { if (state && ["question", "write", "reveal", "leaderboard", ...PITCH_PHASES].includes(state.phase)) act({ type: "next" }); }
+function next() { if (state && ["question", "write", "reveal", "leaderboard", "story", "question2", ...PITCH_PHASES].includes(state.phase)) act({ type: "next" }); }
 addEventListener("keydown", (e) => {
   if (e.target.matches("input,select,textarea")) return;
   if (state && state.phase === "pitch" && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
@@ -125,8 +126,41 @@ async function boot() {
   conn = connect(room.code, room.token, (s, off) => { state = s; offset = off; draw(); }, () => { sessionStorage.removeItem("st-host"); location.reload(); });
 }
 
+let storyStop = null, storyKey = "";
+function stopStory() { if (storyStop) { storyStop(); storyStop = null; storyKey = ""; } }
+// Story round: the player takes over the whole stage while the story plays.
+function storyScreen(s) {
+  const k = `${s.round}:${s.story.story.startedAt}`;
+  if (k === storyKey) return;
+  stopStory(); storyKey = k; lastKey = "story" + k;
+  show();
+  document.getElementById("hint").textContent = "";
+  storyStop = StoryPlayer.mount(stage, s.story.story, s.story.story.startedAt, offset, { round: s.round, total: s.total });
+}
+function vote2Screen(s, fresh) {
+  if (!fresh) { const el = document.getElementById("progress"); if (el) el.textContent = `${s.story.revoted || 0} of ${s.story.voters || 0} voted again`; return; }
+  show(h("div", { class: "row" }, h("div", { class: "kicker grow" }, `Take ${s.round} of ${s.total} · after the story`),
+      h("span", { class: "pill", style: `background:${s.take.deckColor};font-size:22px` }, s.take.deckName)),
+    h("div", { class: "card", style: "flex:1;display:grid;place-items:center;position:relative;gap:20px;text-align:center" },
+      h("img", { src: "/art/hosts/thinking.png", alt: "", style: "position:absolute;right:24px;top:10px;width:170px" }),
+      h("div", { class: "display", style: "font-size:64px;color:var(--gold)" }, "Vote again"),
+      h("div", { class: "take" }, `“${s.take.text}”`),
+      h("div", { class: "muted", style: "font-size:34px" }, "Did the story change your mind? Same buttons on your phone.")),
+    h("div", { class: "row" }, h("div", { class: "ring", id: "ring" }, h("span", { id: "secs" }, "")),
+      h("div", { class: "grow" }, h("div", { class: "url", id: "progress" }, `${s.story.revoted || 0} of ${s.story.voters || 0} voted again`)),
+      primary("Reveal", next)));
+  startRing();
+}
+
 function draw() {
   const s = state;
+  if (s.phase === "story" && s.story && s.story.story) return storyScreen(s);
+  stopStory();
+  if (s.phase === "question2") {
+    const k = "v2" + s.round, fresh = k !== lastKey; lastKey = k;
+    document.getElementById("hint").textContent = "Enter: reveal";
+    return vote2Screen(s, fresh);
+  }
   prepBanner(s);
   pitchReactions(s);
   if (PITCH_PHASES.includes(s.phase)) {
@@ -215,7 +249,10 @@ function lobby() {
         mine.length ? h("div", { class: "row" }, h("span", { class: "muted" }, "Your decks"), ...mine) : null,
         h("div", { class: "row" }, codeIn, h("button", { class: "tog", onclick: async () => { const r = await act({ type: "addDeck", code: codeIn.value }); if (r.ok) toast(`Added “${r.title}”`); } }, "Add deck")),
         h("div", { class: "row" }, sel("Takes", st.rounds, [5, 8, 10, 12, 15], "rounds"), sel("Timer", st.timer, [15, 20, 30, 45, 60], "timer"),
-          ps.on ? null : h("button", { class: "tog", "aria-pressed": st.writeRound, onclick: () => act({ type: "settings", settings: { writeRound: !st.writeRound } }) }, "Players write takes")),
+          ps.on || st.story ? null : h("button", { class: "tog", "aria-pressed": st.writeRound, onclick: () => act({ type: "settings", settings: { writeRound: !st.writeRound } }) }, "Players write takes"),
+          s.story && s.story.available ? h("button", { class: "tog", "aria-pressed": !!st.story, title: "Vote, watch a 2-minute story defending the take, vote again",
+            onclick: () => act({ type: "settings", settings: { story: !st.story } }) }, "🎬 Story rounds") : null),
+        st.story ? h("div", { class: "muted", style: "font-size:22px" }, `Story rounds: vote, watch a 2-minute animated defense of the take, then vote again. ${s.story.available} stories so far; about 3 minutes per take.`) : null,
         pitchRow,
         Object.assign(primary(s.players.length < (ps.on ? 3 : 2) ? "Waiting for players…" : "Start game", () => act({ type: "start" }), { disabled: s.players.length < (ps.on ? 3 : 2) }), { id: "startBtn" }))));
   fitLobby();
@@ -280,11 +317,16 @@ function reveal() {
     h("div", { class: "row display", style: "font-size:48px" }, h("span", { style: "color:var(--disagree)" }, `DISAGREE ${r.disagree}`), h("span", { class: "grow" }),
       h("span", { style: "color:var(--agree)" }, `${r.agree} AGREE · ${r.actualPct}%`)),
     bar,
+    r.story ? h("div", { class: "card", style: "padding:14px 26px;display:flex;align-items:center;gap:26px;font-size:30px" },
+      h("span", { class: "muted" }, "🎬 Before the story"), h("b", { style: "font-size:40px" }, `${r.story.beforePct}%`), h("span", { style: "font-size:40px" }, "→"),
+      h("span", { class: "muted" }, "after"), h("b", { style: "font-size:40px;color:var(--agree)" }, `${r.actualPct}%`),
+      h("span", { class: "pill", style: `background:${r.story.verdict === "MIND CHANGER" ? "var(--agree)" : r.story.verdict === "BACKFIRED" ? "var(--disagree)" : "var(--gold)"};color:var(--ink);font-size:24px` }, r.story.verdict),
+      h("span", { class: "muted grow", style: "font-size:24px;text-align:right" }, r.story.toward.length ? `Switched to agree: ${r.story.toward.join(", ")}` : r.story.away.length ? `Switched to disagree: ${r.story.away.join(", ")}` : "Nobody switched")) : null,
     h("div", { class: "row" }, h("div", { class: "grow", style: "display:flex;align-items:center;gap:20px" },
         r.verdict === "NO VOTES" ? h("div", { class: "display", style: "font-size:90px;color:var(--muted)" }, "NO VOTES") : h("img", { class: "stampimg", src: `/art/verdicts/${{ "HIVE MIND": "hive-mind", "SPLIT DECISION": "split-decision", "LONE WOLF": "lone-wolf" }[r.verdict] || "unpopular"}.png`, alt: r.verdict }),
         h("img", { src: `/art/hosts/${r.verdict === "NO VOTES" ? "deflated" : r.verdict === "HIVE MIND" ? "shrug" : r.verdict === "SPLIT DECISION" ? "thinking" : "shocked"}.png`, alt: "", style: "width:170px" })),
       h("div", { class: "card", style: "width:620px;font-size:28px;display:grid;gap:8px" },
-        h("div", {}, h("span", { class: "muted" }, "Room guessed "), h("b", {}, r.avgPredict === null ? "-" : `${r.avgPredict}%`), h("span", { class: "muted" }, " (gold line)")),
+        h("div", {}, h("span", { class: "muted" }, r.story ? "Room predicted " : "Room guessed "), h("b", {}, r.avgPredict === null ? "-" : `${r.avgPredict}%`), h("span", { class: "muted" }, " (gold line)")),
         r.closest.length ? h("div", {}, h("span", { class: "muted" }, "Best read: "), h("b", {}, r.closest.join(" & ")), h("span", { class: "muted" }, r.closestError === 0 ? " · perfect!" : ` · ${r.closestError} off`)) : null,
         r.crowd !== null ? h("div", {}, h("span", { class: "muted" }, "Everyone who's played: "), h("b", {}, `${r.crowd}% agree`)) : null,
         r.author ? h("div", { class: "dim" }, r.author) : null)),

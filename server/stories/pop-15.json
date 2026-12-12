@@ -1,0 +1,293 @@
+{
+ "id": "pop-15",
+ "take": "Laugh tracks made sitcoms funnier.",
+ "duration": 103.87,
+ "audio": "/stories/pop-15.mp3",
+ "words": 291,
+ "formula": {
+  "emotion": "gratitude",
+  "common": false,
+  "context": "canned laughter",
+  "structure": "misdirection",
+  "logic": "most people hate laugh tracks because they're fake (A); I love them because they're the only friends who laugh at everything (X)",
+  "zoom_out": "watching a sitcom alone at 1 a.m. with no laugh track is just watching people talk in a kitchen"
+ },
+ "research": [
+  {
+   "id": "r1",
+   "claim": "CBS sound engineer Charley Douglass pioneered sweetening shows with recorded laughter in the early 1950s and built the 'laff box'.",
+   "grade": "documented",
+   "source": {
+    "title": "Laugh track, Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Laugh_track"
+   }
+  },
+  {
+   "id": "r2",
+   "claim": "A 1974 study found people laughed more and rated jokes funnier when recorded laughter followed them.",
+   "grade": "likely",
+   "source": {
+    "title": "Design Observer on Charles Douglass",
+    "url": "https://designobserver.com/article.php?id=29758"
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "kind": "open",
+   "kicker": "A defense in two minutes",
+   "title": "Laugh tracks made sitcoms funnier.",
+   "visual": {
+    "emoji": "\ud83d\udcfa",
+    "color": "#8e2de2"
+   },
+   "start": 0.8,
+   "end": 9.36,
+   "lines": [
+    {
+     "text": "Everybody loves to make fun of laugh tracks.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 0.8,
+     "end": 3.17,
+     "sources": []
+    },
+    {
+     "text": "I'm here to say: they made sitcoms funnier. And honestly? They made me feel less alone.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 3.62,
+     "end": 8.26,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "The feeling",
+   "title": "My most supportive friends",
+   "visual": {
+    "emoji": "\ud83e\udd79",
+    "color": "#4a00e0"
+   },
+   "start": 9.36,
+   "end": 27.56,
+   "lines": [
+    {
+     "text": "Most people hate the laugh track because it's fake. That's fair. That's not my reason.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 9.36,
+     "end": 14.81,
+     "sources": []
+    },
+    {
+     "text": "I love it because it's the only audience in my life that laughs at everything.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 15.26,
+     "end": 19.03,
+     "sources": []
+    },
+    {
+     "text": "A man walks into a room. Huge laugh. Someone says hello. Standing ovation. Where were these people at my wedding toast?",
+     "voice": "narrator",
+     "grade": null,
+     "start": 19.48,
+     "end": 26.46,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "Picture this",
+   "title": "Life with a laugh track",
+   "visual": {
+    "emoji": "\ud83c\udfa4",
+    "color": "#6a3093"
+   },
+   "start": 27.56,
+   "end": 44.84,
+   "lines": [
+    {
+     "text": "Now, picture this. Your whole life with a laugh track. You drop your keys. Big laugh. You get the boss's name wrong in a meeting. Huge laugh, a few whistles.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 27.56,
+     "end": 37.44,
+     "sources": []
+    },
+    {
+     "text": "Suddenly nothing is embarrassing anymore. It's just a bit. You're not having a bad day. You're having a great episode.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 37.89,
+     "end": 43.74,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "fact",
+   "kicker": "The evidence",
+   "title": "The laff box",
+   "visual": {
+    "emoji": "\ud83c\udf9b\ufe0f",
+    "color": "#3f2b96"
+   },
+   "start": 44.84,
+   "end": 63.98,
+   "lines": [
+    {
+     "text": "This wasn't an accident. In the early 1950s, a CBS sound engineer named Charley Douglass started adding recorded laughs,",
+     "voice": "narrator",
+     "grade": "documented",
+     "start": 44.84,
+     "end": 52.64,
+     "sources": [
+      {
+       "title": "Laugh track, Wikipedia",
+       "url": "https://en.wikipedia.org/wiki/Laugh_track",
+       "grade": "documented"
+      }
+     ]
+    },
+    {
+     "text": "and built a machine for it, the laff box.",
+     "voice": "narrator",
+     "grade": "documented",
+     "start": 53.09,
+     "end": 55.41,
+     "sources": [
+      {
+       "title": "Laugh track, Wikipedia",
+       "url": "https://en.wikipedia.org/wiki/Laugh_track",
+       "grade": "documented"
+      }
+     ]
+    },
+    {
+     "text": "And a study back in 1974 found that people likely laughed more, and rated jokes funnier, when canned laughter followed them.",
+     "voice": "narrator",
+     "grade": "likely",
+     "start": 55.86,
+     "end": 62.88,
+     "sources": [
+      {
+       "title": "Design Observer on Charles Douglass",
+       "url": "https://designobserver.com/article.php?id=29758",
+       "grade": "likely"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "meanwhile",
+   "kicker": "Meanwhile, at 1 a.m.",
+   "title": "Silence in a kitchen",
+   "visual": {
+    "emoji": "\ud83c\udf19",
+    "color": "#141e30"
+   },
+   "start": 63.98,
+   "end": 78.98,
+   "lines": [
+    {
+     "text": "Meanwhile, try watching a sitcom with the laugh track removed. People have done it online.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 63.98,
+     "end": 69.1,
+     "sources": []
+    },
+    {
+     "text": "It's not a comedy anymore. It's two adults pausing in a kitchen, waiting for something that never comes.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 69.55,
+     "end": 75.35,
+     "sources": []
+    },
+    {
+     "text": "That's not a show. That's my Tuesday.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 75.8,
+     "end": 77.88,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "objection",
+   "kicker": "But what about",
+   "title": "\"It tells me when to laugh.\"",
+   "visual": {
+    "emoji": "\ud83d\ude12",
+    "color": "#8e2de2"
+   },
+   "start": 78.98,
+   "end": 93.17,
+   "lines": [
+    {
+     "text": "I don't need a machine to tell me when something is funny.",
+     "voice": "crowd",
+     "grade": null,
+     "start": 78.98,
+     "end": 81.99,
+     "sources": []
+    },
+    {
+     "text": "You need a red light to tell you when to stop. You need a tiny man on a sign to tell you when to walk.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 82.44,
+     "end": 87.52,
+     "sources": []
+    },
+    {
+     "text": "A little guidance never hurt anybody. Especially at a joke about a casserole.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 87.97,
+     "end": 92.07,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "ask",
+   "kicker": "So, vote with me",
+   "title": "Laugh along. Agree.",
+   "visual": {
+    "sticker": "hosts/crowned",
+    "color": "#ff7948"
+   },
+   "start": 93.17,
+   "end": 103.87,
+   "lines": [
+    {
+     "text": "So next time you hear that warm, invisible crowd, don't roll your eyes.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 93.17,
+     "end": 97.87,
+     "sources": []
+    },
+    {
+     "text": "They're laughing with you. Vote agree, and I'll add a laugh track to it.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 98.32,
+     "end": 102.37,
+     "sources": []
+    }
+   ]
+  }
+ ],
+ "credits": {
+  "voices": "Piper TTS voices 'norman' and 'kristin' (trained on public-domain LibriVox recordings)"
+ }
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story · Spicy Takes</title>
+<link rel="stylesheet" href="/app.css">
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; background: #000; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; background: var(--bg); overflow: hidden; }
+  .start { position: absolute; inset: 0; display: grid; place-items: center; z-index: 5; background: radial-gradient(circle at 30% 30%, #ff7948, #250e23 70%); color: var(--text); text-align: center; }
+  .start h1 { font-family: Archivo; font-size: 96px; margin: 0 0 20px; } .start p { font-size: 34px; color: var(--muted); }
+  .start button { font-family: PopB; font-size: 40px; padding: 26px 60px; border-radius: 999px; border: 0; background: var(--text); color: var(--ink); cursor: pointer; margin-top: 30px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="/common.js"></script>
+<script src="/story-player.js"></script>
+<script>
+const stage = document.getElementById("stage");
+const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(-50%,-50%) scale(${s})`; };
+addEventListener("resize", fit); fit();
+const id = location.pathname.split("/").pop();
+const auto = new URLSearchParams(location.search).has("autoplay");
+let stop = null;
+ST.api("GET", "/api/stories/" + encodeURIComponent(id)).then((story) => {
+  document.title = `${story.take} · Spicy Takes story`;
+  const play = () => { start.remove(); stop = StoryPlayer.mount(stage, story, Date.now() + 400, 0, {}); setTimeout(() => { stop && stop(); showStart(); }, story.duration * 1000 + 2500); };
+  const start = ST.h("div", { class: "start" }, ST.h("div", {}, ST.h("p", {}, "🎬 A Spicy Takes story · " + Math.round(story.duration) + " seconds"),
+    ST.h("h1", {}, `“${story.take}”`), ST.h("button", { type: "button", onclick: play }, "▶ Play")));
+  function showStart() { stage.append(start); }
+  showStart();
+  if (auto) play();
+}).catch(() => { stage.append(ST.h("div", { class: "start" }, ST.h("h1", {}, "No story for that take."))); });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && stop) { stop(); stop = null; location.reload(); } });
+</script>
+</body>
+</html>

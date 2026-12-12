@@ -15,6 +15,7 @@ const { createRecaps } = require("./recaps");
 const { createSite } = require("./site");
 const pitchgame = require("./pitchgame");
 const slidekit = require("./slides");
+const storygame = require("./storygame");
 
 const PORT = process.env.PORT || 8080;
 const ROOT = path.join(__dirname, "..");
@@ -140,7 +141,7 @@ async function handleAction(room, tok, msg) {
     }
     return { error: "Unknown host action." };
   }
-  if (t === "answer") return room.answer(player, msg.vote, msg.predict);
+  if (t === "answer") return room.phase === "question2" ? storygame.answer2(room, player, msg.vote) : room.answer(player, msg.vote, msg.predict);
   if (t === "write") return room.submitTake(player, msg.text);
   if (t === "leave") { room.kick(player.id); return { ok: true }; }
   return { error: "Unknown action." };
@@ -308,6 +309,11 @@ app.post("/api/media/link", limit("medialink", 30, 60000), async (req, res) => {
     res.json({ src });
   } catch { res.status(400).json({ error: "Couldn't find a GIF on that page. Try the GIF's direct link (right-click → Copy image address)." }); }
 });
+
+// ---------- Story Round films (pre-made) ----------
+app.get("/api/stories", (req, res) => res.json({ stories: Object.values(storygame.STORIES).map((s) => ({ id: s.id, take: s.take, duration: s.duration })) }));
+app.get("/api/stories/:id", (req, res) => { const s = storygame.STORIES[req.params.id]; s ? res.json(s) : res.status(404).json({ error: "No story for that take." }); });
+app.get("/story/:id", (req, res) => res.sendFile(path.join(__dirname, "public", "story.html")));
 
 // ---------- QR code for the join link ----------
 app.get("/qr/:code.png", async (req, res) => {

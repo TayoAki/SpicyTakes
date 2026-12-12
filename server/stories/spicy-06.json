@@ -1,0 +1,308 @@
+{
+ "id": "spicy-06",
+ "take": "Kids' menus should be banned.",
+ "duration": 116.9,
+ "audio": "/stories/spicy-06.mp3",
+ "words": 320,
+ "formula": {
+  "emotion": "pity",
+  "common": false,
+  "context": "a children's menu with crayons",
+  "structure": "exaggeration",
+  "logic": "the kids' menu trains children to believe all food is beige and shaped like a dinosaur",
+  "zoom_out": "kids' menus were a business idea, not a law of nature"
+ },
+ "research": [
+  {
+   "id": "r1",
+   "claim": "Children's menus spread in the 1920s, when Prohibition cut restaurants' alcohol sales and they courted families.",
+   "grade": "likely",
+   "source": {
+    "title": "Mental Floss: How restaurant menus changed food history",
+    "url": "https://www.mentalfloss.com/food/restaurants/how-restaurant-menus-changed-food-history"
+   }
+  },
+  {
+   "id": "r2",
+   "claim": "New York's Waldorf-Astoria offered a children's menu in 1921 with lamb chops and something called prune whip.",
+   "grade": "documented",
+   "source": {
+    "title": "Tasting Table: earliest children's menus",
+    "url": "https://www.tastingtable.com/1171453/historys-earliest-restaurant-childrens-menus-looked-remarkably-different"
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "kind": "open",
+   "kicker": "A defense in two minutes",
+   "title": "Kids' menus should be banned.",
+   "visual": {
+    "emoji": "\ud83c\udf57",
+    "color": "#f7b733"
+   },
+   "start": 0.8,
+   "end": 7.13,
+   "lines": [
+    {
+     "text": "I'm not against children. I'm against what we're feeding them.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 0.8,
+     "end": 3.96,
+     "sources": []
+    },
+    {
+     "text": "Kids' menus should be banned.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 4.41,
+     "end": 6.03,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "The feeling",
+   "title": "I feel sorry for them",
+   "visual": {
+    "emoji": "\ud83e\udd7a",
+    "color": "#fc4a1a"
+   },
+   "start": 7.13,
+   "end": 17.6,
+   "lines": [
+    {
+     "text": "When I see a child at a restaurant, I don't feel annoyed. I feel pity.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 7.13,
+     "end": 11.31,
+     "sources": []
+    },
+    {
+     "text": "Because their whole menu is a sheet of paper with a maze on it, and the maze is the best thing on it.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 11.76,
+     "end": 16.5,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "The logic",
+   "title": "Everything is beige",
+   "visual": {
+    "emoji": "\ud83e\udd96",
+    "color": "#e65c00"
+   },
+   "start": 17.6,
+   "end": 37.26,
+   "lines": [
+    {
+     "text": "Chicken fingers. Fries. Mac and cheese. Grilled cheese. It's a color palette, not a menu. The color is beige.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 17.6,
+     "end": 25.92,
+     "sources": []
+    },
+    {
+     "text": "We are raising a generation that thinks chicken is naturally shaped like a dinosaur.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 26.37,
+     "end": 30.68,
+     "sources": []
+    },
+    {
+     "text": "Somewhere a kid is going to see a real chicken and ask why it isn't a stegosaurus.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 31.13,
+     "end": 36.16,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "Picture this",
+   "title": "The brave eight-year-old",
+   "visual": {
+    "emoji": "\ud83c\udf2e",
+    "color": "#ff5f6d"
+   },
+   "start": 37.26,
+   "end": 55.5,
+   "lines": [
+    {
+     "text": "Now, picture this. A kid sits down, ignores the crayons, and says, I'll have what she's having. The parents freeze. The waiter freezes.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 37.26,
+     "end": 46.35,
+     "sources": []
+    },
+    {
+     "text": "Ten minutes later that kid is eating shrimp tacos with the confidence of a food critic. That's not a picky eater. That's a future person with taste.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 46.8,
+     "end": 54.4,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "fact",
+   "kicker": "The evidence",
+   "title": "It started with a business problem",
+   "visual": {
+    "emoji": "\ud83c\udfdb\ufe0f",
+    "color": "#5f2c82"
+   },
+   "start": 55.5,
+   "end": 78.75,
+   "lines": [
+    {
+     "text": "And kids' menus weren't always a thing. They likely spread in the 1920s, when Prohibition took away restaurants' alcohol money and they needed families instead.",
+     "voice": "narrator",
+     "grade": "likely",
+     "start": 55.5,
+     "end": 63.96,
+     "sources": [
+      {
+       "title": "Mental Floss: How restaurant menus changed food history",
+       "url": "https://www.mentalfloss.com/food/restaurants/how-restaurant-menus-changed-food-history",
+       "grade": "likely"
+      }
+     ]
+    },
+    {
+     "text": "One of the early ones, at New York's Waldorf-Astoria in 1921, offered lamb chops, chicken with rice, and something called prune whip.",
+     "voice": "narrator",
+     "grade": "documented",
+     "start": 64.41,
+     "end": 72.73,
+     "sources": [
+      {
+       "title": "Tasting Table: earliest children's menus",
+       "url": "https://www.tastingtable.com/1171453/historys-earliest-restaurant-childrens-menus-looked-remarkably-different",
+       "grade": "documented"
+      }
+     ]
+    },
+    {
+     "text": "Lamb chops! For children! We went from that to a hot dog cut into an octopus.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 73.18,
+     "end": 77.65,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "meanwhile",
+   "kicker": "Meanwhile, around the world",
+   "title": "Kids eat what's on the table",
+   "visual": {
+    "emoji": "\ud83c\udf0d",
+    "color": "#11998e"
+   },
+   "start": 78.75,
+   "end": 91.27,
+   "lines": [
+    {
+     "text": "Meanwhile, in plenty of families, kids just eat what the adults eat, in a smaller bowl.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 78.75,
+     "end": 83.61,
+     "sources": []
+    },
+    {
+     "text": "I'd bet those kids aren't suffering. They're out there enjoying curry while ours negotiate over a single pea.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 84.06,
+     "end": 90.17,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "objection",
+   "kicker": "But what about",
+   "title": "\"Kids are picky!\"",
+   "visual": {
+    "emoji": "\ud83d\ude24",
+    "color": "#8e2de2"
+   },
+   "start": 91.27,
+   "end": 107.33,
+   "lines": [
+    {
+     "text": "Kids are picky. You have to give them something they'll eat.",
+     "voice": "crowd",
+     "grade": null,
+     "start": 91.27,
+     "end": 94.58,
+     "sources": []
+    },
+    {
+     "text": "They're picky because we keep handing them a menu that says, you only like four foods.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 95.03,
+     "end": 99.57,
+     "sources": []
+    },
+    {
+     "text": "Give them a half portion of the real thing. Worst case, they eat the bread. Best case, they discover tacos.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 100.02,
+     "end": 106.23,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "ask",
+   "kicker": "So, vote with me",
+   "title": "Free the children. Agree.",
+   "visual": {
+    "sticker": "hosts/crowned",
+    "color": "#ff7948"
+   },
+   "start": 107.33,
+   "end": 116.9,
+   "lines": [
+    {
+     "text": "Let the kids have the real menu. Smaller plate, same food.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 107.33,
+     "end": 111.29,
+     "sources": []
+    },
+    {
+     "text": "Kids' menus should be banned. Vote agree, and pass the prune whip.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 111.74,
+     "end": 115.4,
+     "sources": []
+    }
+   ]
+  }
+ ],
+ "credits": {
+  "voices": "Piper TTS voices 'norman' and 'kristin' (trained on public-domain LibriVox recordings)"
+ }
+}

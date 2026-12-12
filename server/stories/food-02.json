@@ -1,0 +1,308 @@
+{
+ "id": "food-02",
+ "take": "Cereal is a soup.",
+ "duration": 110.26,
+ "audio": "/stories/food-02.mp3",
+ "words": 304,
+ "formula": {
+  "emotion": "certainty",
+  "common": false,
+  "context": "a bowl of cereal",
+  "structure": "uncommon-emotion",
+  "logic": "it meets every rule we use for soup: solids, cold liquid, a bowl, a spoon, slurping",
+  "zoom_out": "cereal was invented by people trying to make a digestible bread substitute, so it was never a 'breakfast' with rules"
+ },
+ "research": [
+  {
+   "id": "r1",
+   "claim": "Flaked cereal was created at the Battle Creek Sanitarium in Michigan in 1894.",
+   "grade": "documented",
+   "source": {
+    "title": "Corn flakes, Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Corn_flakes"
+   }
+  },
+  {
+   "id": "r2",
+   "claim": "The Kellogg brothers were trying to make an easily digestible substitute for bread, not a breakfast food.",
+   "grade": "likely",
+   "source": {
+    "title": "Lemelson Center, MIT: Will Kellogg",
+    "url": "https://lemelson.mit.edu/resources/will-kellogg"
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "kind": "open",
+   "kicker": "A defense in two minutes",
+   "title": "Cereal is a soup.",
+   "visual": {
+    "emoji": "\ud83e\udd63",
+    "color": "#f7971e"
+   },
+   "start": 0.8,
+   "end": 9.01,
+   "lines": [
+    {
+     "text": "I'm not here to start a fight. I'm here to finish one.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 0.8,
+     "end": 3.74,
+     "sources": []
+    },
+    {
+     "text": "Here it is. Cereal is a soup. A cold, crunchy soup.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 4.19,
+     "end": 7.91,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "The feeling",
+   "title": "I'm calm about this",
+   "visual": {
+    "emoji": "\ud83e\uddd8",
+    "color": "#e96443"
+   },
+   "start": 9.01,
+   "end": 18.55,
+   "lines": [
+    {
+     "text": "People get angry when I say it. I don't get angry. I feel peace.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 9.01,
+     "end": 13.66,
+     "sources": []
+    },
+    {
+     "text": "The peace of a person who has looked at a bowl of cornflakes and seen the truth.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 14.11,
+     "end": 17.45,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "The logic",
+   "title": "Check the boxes",
+   "visual": {
+    "emoji": "\u2705",
+    "color": "#c94b4b"
+   },
+   "start": 18.55,
+   "end": 35.26,
+   "lines": [
+    {
+     "text": "It has solid things floating in a liquid, and it comes in a bowl.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 18.55,
+     "end": 21.54,
+     "sources": []
+    },
+    {
+     "text": "Eaten with a spoon? Absolutely. Slurping what's left at the end, when nobody's looking? Every single time.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 21.99,
+     "end": 28.48,
+     "sources": []
+    },
+    {
+     "text": "If you drink the leftover milk from the bowl, congratulations. You've been drinking broth this whole time.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 28.93,
+     "end": 34.16,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "Picture this",
+   "title": "The restaurant test",
+   "visual": {
+    "emoji": "\ud83e\uddd1\u200d\ud83c\udf73",
+    "color": "#cc2b5e"
+   },
+   "start": 35.26,
+   "end": 55.4,
+   "lines": [
+    {
+     "text": "Now, picture this. A fancy restaurant puts a small bowl in front of you. Cold milk, crunchy golden pieces, a little sprinkle of sugar on top.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 35.26,
+     "end": 43.41,
+     "sources": []
+    },
+    {
+     "text": "The waiter says, our chilled corn bisque. You'd pay eighteen dollars. You'd post a picture of it. You'd call it bold. That's cereal, my friend. You just met it in a nicer outfit.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 43.86,
+     "end": 54.3,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "fact",
+   "kicker": "The evidence",
+   "title": "Michigan, 1894",
+   "visual": {
+    "emoji": "\ud83c\udfe5",
+    "color": "#614385"
+   },
+   "start": 55.4,
+   "end": 74.35,
+   "lines": [
+    {
+     "text": "And history is on my side. Flaked cereal was created in eighteen ninety four, at a health sanitarium in Michigan.",
+     "voice": "narrator",
+     "grade": "documented",
+     "start": 55.4,
+     "end": 61.97,
+     "sources": [
+      {
+       "title": "Corn flakes, Wikipedia",
+       "url": "https://en.wikipedia.org/wiki/Corn_flakes",
+       "grade": "documented"
+      }
+     ]
+    },
+    {
+     "text": "From what historians say, the Kellogg brothers were likely trying to make something easier to digest than bread.",
+     "voice": "narrator",
+     "grade": "likely",
+     "start": 62.42,
+     "end": 67.81,
+     "sources": [
+      {
+       "title": "Lemelson Center, MIT: Will Kellogg",
+       "url": "https://lemelson.mit.edu/resources/will-kellogg",
+       "grade": "likely"
+      }
+     ]
+    },
+    {
+     "text": "Nobody wrote a law that said this must be breakfast. It was a sick-person food. Like soup.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 68.26,
+     "end": 73.25,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "meanwhile",
+   "kicker": "Meanwhile, at lunch",
+   "title": "Gazpacho gets a pass",
+   "visual": {
+    "emoji": "\ud83c\udf45",
+    "color": "#d31027"
+   },
+   "start": 74.35,
+   "end": 88.07,
+   "lines": [
+    {
+     "text": "Meanwhile, gazpacho is served cold, and fancy restaurants call it soup with a straight face.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 74.35,
+     "end": 80.04,
+     "sources": []
+    },
+    {
+     "text": "Cold tomato water gets a cloth napkin, and cold corn and milk gets a cartoon tiger. How is that fair?",
+     "voice": "narrator",
+     "grade": null,
+     "start": 80.49,
+     "end": 86.97,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "objection",
+   "kicker": "But what about",
+   "title": "\"Soup is savory!\"",
+   "visual": {
+    "emoji": "\ud83e\udd28",
+    "color": "#8e2de2"
+   },
+   "start": 88.07,
+   "end": 102.47,
+   "lines": [
+    {
+     "text": "Soup is savory. Cereal is sweet. Case closed.",
+     "voice": "crowd",
+     "grade": null,
+     "start": 88.07,
+     "end": 91.82,
+     "sources": []
+    },
+    {
+     "text": "Then explain dessert soups. Explain fruit soup. Explain the sugar in your tomato soup can.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 92.27,
+     "end": 97.69,
+     "sources": []
+    },
+    {
+     "text": "Sweetness isn't a disqualifier. It's a personality.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 98.14,
+     "end": 101.37,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "ask",
+   "kicker": "So, vote with me",
+   "title": "Grab a spoon. Agree.",
+   "visual": {
+    "sticker": "hosts/crowned",
+    "color": "#ff7948"
+   },
+   "start": 102.47,
+   "end": 110.26,
+   "lines": [
+    {
+     "text": "You don't have to like it. You just have to admit it.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 102.47,
+     "end": 105.15,
+     "sources": []
+    },
+    {
+     "text": "Cereal is a soup. Pick up your spoon, and vote agree.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 105.6,
+     "end": 108.76,
+     "sources": []
+    }
+   ]
+  }
+ ],
+ "credits": {
+  "voices": "Piper TTS voices 'norman' and 'kristin' (trained on public-domain LibriVox recordings)"
+ }
+}

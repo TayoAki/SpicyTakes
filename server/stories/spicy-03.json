@@ -1,0 +1,314 @@
+{
+ "id": "spicy-03",
+ "take": "Couples shouldn't have to share a bed.",
+ "duration": 109.39,
+ "audio": "/stories/spicy-03.mp3",
+ "words": 310,
+ "formula": {
+  "emotion": "love",
+  "common": true,
+  "context": "a partner who snores and steals blankets",
+  "structure": "misdirection",
+  "logic": "people say separate beds mean the romance is dead (A); I want separate beds BECAUSE I love them and want them to survive (X)",
+  "zoom_out": "nobody shares a toothbrush to prove love"
+ },
+ "research": [
+  {
+   "id": "r1",
+   "claim": "In a 2023 American Academy of Sleep Medicine survey, more than a third of US adults said they occasionally or consistently sleep in another room to accommodate a bed partner.",
+   "grade": "documented",
+   "source": {
+    "title": "AASM: Over a third of Americans opt for 'sleep divorce'",
+    "url": "https://aasm.org/over-a-third-americans-opt-sleep-divorce/"
+   }
+  },
+  {
+   "id": "r2",
+   "claim": "Sleep-deprived partners are more likely to argue, according to the AASM's spokesperson.",
+   "grade": "likely",
+   "source": {
+    "title": "AASM news release",
+    "url": "https://aasm.org/over-a-third-americans-opt-sleep-divorce/"
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "kind": "open",
+   "kicker": "A defense in two minutes",
+   "title": "Couples shouldn't have to share a bed.",
+   "visual": {
+    "emoji": "\ud83d\udecf\ufe0f",
+    "color": "#ff6690"
+   },
+   "start": 0.8,
+   "end": 6.46,
+   "lines": [
+    {
+     "text": "This is a love story. I promise.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 0.8,
+     "end": 2.9,
+     "sources": []
+    },
+    {
+     "text": "Couples should not have to share a bed.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 3.35,
+     "end": 5.36,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "The feeling",
+   "title": "I love you. Go away.",
+   "visual": {
+    "emoji": "\ud83d\udc95",
+    "color": "#ee0979"
+   },
+   "start": 6.46,
+   "end": 23.98,
+   "lines": [
+    {
+     "text": "People think separate beds mean the romance is dead. That's not my reason.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 6.46,
+     "end": 10.37,
+     "sources": []
+    },
+    {
+     "text": "I want my own bed because I love my partner, and I would like them to survive the night.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 10.82,
+     "end": 15.33,
+     "sources": []
+    },
+    {
+     "text": "At 3 a.m., they make a sound like a leaf blower full of gravel. And in that moment, I am not a romantic. I am a suspect.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 15.78,
+     "end": 22.88,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "The logic",
+   "title": "The blanket war",
+   "visual": {
+    "emoji": "\ud83c\udf2f",
+    "color": "#cb356b"
+   },
+   "start": 23.98,
+   "end": 37.19,
+   "lines": [
+    {
+     "text": "Every night, one person is freezing and one person is a human furnace.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 23.98,
+     "end": 27.99,
+     "sources": []
+    },
+    {
+     "text": "Somewhere around midnight, I wake up with no blanket while they're rolled up like a burrito, sleeping peacefully on my side of history.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 28.44,
+     "end": 36.09,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "Picture this",
+   "title": "Two good mornings",
+   "visual": {
+    "emoji": "\u2600\ufe0f",
+    "color": "#f2994a"
+   },
+   "start": 37.19,
+   "end": 54.28,
+   "lines": [
+    {
+     "text": "Now, picture this. Two people wake up in two separate beds. Both slept eight hours. Nobody got kicked. Nobody heard the leaf blower.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 37.19,
+     "end": 45.22,
+     "sources": []
+    },
+    {
+     "text": "They meet in the kitchen, rested and kind, and say good morning like they mean it. That's not a broken relationship. That's a commercial for a relationship.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 45.67,
+     "end": 53.18,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "fact",
+   "kicker": "The evidence",
+   "title": "A third of us already do it",
+   "visual": {
+    "emoji": "\ud83d\udcca",
+    "color": "#614385"
+   },
+   "start": 54.28,
+   "end": 72.46,
+   "lines": [
+    {
+     "text": "And I'm not alone. In a 2023 survey by the American Academy of Sleep Medicine,",
+     "voice": "narrator",
+     "grade": "documented",
+     "start": 54.28,
+     "end": 59.3,
+     "sources": [
+      {
+       "title": "AASM: Over a third of Americans opt for 'sleep divorce'",
+       "url": "https://aasm.org/over-a-third-americans-opt-sleep-divorce/",
+       "grade": "documented"
+      }
+     ]
+    },
+    {
+     "text": "more than a third of American adults said they sometimes or always sleep in another room for their partner.",
+     "voice": "narrator",
+     "grade": "documented",
+     "start": 59.75,
+     "end": 64.74,
+     "sources": [
+      {
+       "title": "AASM: Over a third of Americans opt for 'sleep divorce'",
+       "url": "https://aasm.org/over-a-third-americans-opt-sleep-divorce/",
+       "grade": "documented"
+      }
+     ]
+    },
+    {
+     "text": "And sleep doctors say tired partners are more likely to argue. Separate beds aren't a breakup. They're prevention.",
+     "voice": "narrator",
+     "grade": "likely",
+     "start": 65.19,
+     "end": 71.36,
+     "sources": [
+      {
+       "title": "AASM news release",
+       "url": "https://aasm.org/over-a-third-americans-opt-sleep-divorce/",
+       "grade": "likely"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "meanwhile",
+   "kicker": "Meanwhile, in the bathroom",
+   "title": "Nobody shares a toothbrush",
+   "visual": {
+    "emoji": "\ud83e\udea5",
+    "color": "#00b09b"
+   },
+   "start": 72.46,
+   "end": 85.51,
+   "lines": [
+    {
+     "text": "Meanwhile, we don't share toothbrushes to prove our love. We don't share a single chair at dinner.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 72.46,
+     "end": 78.2,
+     "sources": []
+    },
+    {
+     "text": "But the one thing that decides whether you're a functioning adult tomorrow? Sure, let's split that with a person who kicks.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 78.65,
+     "end": 84.41,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "objection",
+   "kicker": "But what about",
+   "title": "\"That's not romantic.\"",
+   "visual": {
+    "emoji": "\ud83e\udd40",
+    "color": "#8e2de2"
+   },
+   "start": 85.51,
+   "end": 100.64,
+   "lines": [
+    {
+     "text": "But cuddling! Falling asleep together! That's not romantic at all.",
+     "voice": "crowd",
+     "grade": null,
+     "start": 85.51,
+     "end": 89.66,
+     "sources": []
+    },
+    {
+     "text": "Cuddle all you want. Then say goodnight, and walk to your own private cloud.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 90.11,
+     "end": 94.67,
+     "sources": []
+    },
+    {
+     "text": "You know what's not romantic? Whispering, are you awake, with your hands around a pillow.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 95.12,
+     "end": 99.54,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "ask",
+   "kicker": "So, vote with me",
+   "title": "Sleep well. Agree.",
+   "visual": {
+    "sticker": "hosts/crowned",
+    "color": "#ff7948"
+   },
+   "start": 100.64,
+   "end": 109.39,
+   "lines": [
+    {
+     "text": "Love is giving someone eight full hours of silence.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 100.64,
+     "end": 103.31,
+     "sources": []
+    },
+    {
+     "text": "Couples shouldn't have to share a bed. Vote agree, and sleep well.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 103.76,
+     "end": 107.89,
+     "sources": []
+    }
+   ]
+  }
+ ],
+ "credits": {
+  "voices": "Piper TTS voices 'norman' and 'kristin' (trained on public-domain LibriVox recordings)"
+ }
+}

@@ -60,6 +60,7 @@ flowchart LR
 | 15 | [Website, accounts, scheduling, auto recaps](15-website-accounts-scheduling.md) | Landing, dashboard, scheduled games with invite pages, WorkOS AuthKit, recap worker | `server/site.js`, `server/auth.js`, `server/recaps.js`, `recap/worker.mjs` |
 | 16 | [100-user load test](16-load-test.md) | Results, what broke, what changed | `tools/loadtest.js`, `tools/loadtest_accounts.js` |
 | 17 | [Pitch rounds](17-pitch-rounds.md) | Dealt takes, prep, slides, before/after votes, swing scoring, Q&A | `server/pitchgame.js`, `server/pitch.js`, `public/host-pitch.js`, `public/phone-pitch.js` |
+| 18 | [Story Rounds](18-story-rounds.md) | Vote, a 2-minute animated story defending the take, vote again | `server/storygame.js`, `server/public/story-player.js`, `tools/stories/` |
 
 ## Game rules in one paragraph
 

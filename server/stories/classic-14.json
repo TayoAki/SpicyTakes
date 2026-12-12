@@ -1,0 +1,330 @@
+{
+ "id": "classic-14",
+ "take": "Cold showers beat hot showers.",
+ "duration": 119.53,
+ "audio": "/stories/classic-14.mp3",
+ "words": 329,
+ "formula": {
+  "emotion": "joy",
+  "common": false,
+  "context": "a freezing shower at 7 a.m.",
+  "structure": "uncommon-emotion",
+  "logic": "the cold is a free personality, a daily act of courage you can complete before breakfast",
+  "zoom_out": "the hot shower is where your day goes to die: 25 minutes of rehearsing arguments you'll never have"
+ },
+ "research": [
+  {
+   "id": "r1",
+   "claim": "In a Dutch trial of about 3,000 adults, ending showers with 30 to 90 seconds of cold water came with 29% less self-reported sick leave.",
+   "grade": "documented",
+   "source": {
+    "title": "Buijze et al., PLOS ONE (2016)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5025014"
+   }
+  },
+  {
+   "id": "r2",
+   "claim": "Illness days themselves did not drop; people felt sick just as often but missed less work.",
+   "grade": "documented",
+   "source": {
+    "title": "Buijze et al., PLOS ONE (2016)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5025014"
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "kind": "open",
+   "kicker": "A defense in two minutes",
+   "title": "Cold showers beat hot showers.",
+   "visual": {
+    "emoji": "\ud83e\udd76",
+    "color": "#3a7bd5"
+   },
+   "start": 0.8,
+   "end": 7.85,
+   "lines": [
+    {
+     "text": "I'm going to say something, and I need everyone to stay seated.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 0.8,
+     "end": 4.02,
+     "sources": []
+    },
+    {
+     "text": "Cold showers are better than hot showers.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 4.47,
+     "end": 6.75,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "The feeling",
+   "title": "I love it. Genuinely.",
+   "visual": {
+    "emoji": "\ud83d\udebf",
+    "color": "#2b5876"
+   },
+   "start": 7.85,
+   "end": 25.62,
+   "lines": [
+    {
+     "text": "Every morning I turn that handle all the way to blue, and I feel joy. Real joy.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 7.85,
+     "end": 12.85,
+     "sources": []
+    },
+    {
+     "text": "Not because it feels good. It feels like being slapped by a glacier.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 13.3,
+     "end": 18.17,
+     "sources": []
+    },
+    {
+     "text": "I love it because by 7:04 a.m., I have already done the hardest thing I will do all day.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 18.62,
+     "end": 24.52,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "The logic",
+   "title": "Free personality",
+   "visual": {
+    "emoji": "\ud83e\uddb8",
+    "color": "#4e54c8"
+   },
+   "start": 25.62,
+   "end": 43.79,
+   "lines": [
+    {
+     "text": "Think about it. Other people pay for courage. Skydiving, tattoos, singing in front of strangers.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 25.62,
+     "end": 31.74,
+     "sources": []
+    },
+    {
+     "text": "I get mine from the bathroom, for the price of water I was going to use anyway.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 32.19,
+     "end": 36.18,
+     "sources": []
+    },
+    {
+     "text": "Nobody has ever stepped out of a cold shower and said, I'm too relaxed to text my landlord back.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 36.63,
+     "end": 42.69,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "Picture this",
+   "title": "The neighbor test",
+   "visual": {
+    "emoji": "\ud83c\udfc3",
+    "color": "#1e3c72"
+   },
+   "start": 43.79,
+   "end": 64.1,
+   "lines": [
+    {
+     "text": "Now, picture this. It's January. Your neighbor shuffles out to the car, wrapped in a blanket, holding a coffee like it owes them money.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 43.79,
+     "end": 51.76,
+     "sources": []
+    },
+    {
+     "text": "And then there's me, already awake, glowing, waving, a person who has nothing left to fear. Icy sidewalks don't scare me, and the wind is just a cold shower with ambition.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 52.21,
+     "end": 63.0,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "fact",
+   "kicker": "The evidence",
+   "title": "29% less sick leave",
+   "visual": {
+    "emoji": "\ud83d\udcca",
+    "color": "#11998e"
+   },
+   "start": 64.1,
+   "end": 79.36,
+   "lines": [
+    {
+     "text": "And this isn't just me being dramatic. In a study of about three thousand people in the Netherlands,",
+     "voice": "narrator",
+     "grade": "documented",
+     "start": 64.1,
+     "end": 69.07,
+     "sources": [
+      {
+       "title": "Buijze et al., PLOS ONE (2016)",
+       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5025014",
+       "grade": "documented"
+      }
+     ]
+    },
+    {
+     "text": "the ones who finished their shower cold called in sick twenty nine percent less.",
+     "voice": "narrator",
+     "grade": "documented",
+     "start": 69.52,
+     "end": 73.88,
+     "sources": [
+      {
+       "title": "Buijze et al., PLOS ONE (2016)",
+       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5025014",
+       "grade": "documented"
+      }
+     ]
+    },
+    {
+     "text": "To be fair, they got sick just as often. They just stopped letting it win.",
+     "voice": "narrator",
+     "grade": "documented",
+     "start": 74.33,
+     "end": 78.26,
+     "sources": [
+      {
+       "title": "Buijze et al., PLOS ONE (2016)",
+       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5025014",
+       "grade": "documented"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "meanwhile",
+   "kicker": "Meanwhile, in a hot shower",
+   "title": "Where your day goes to die",
+   "visual": {
+    "emoji": "\u2668\ufe0f",
+    "color": "#c94b4b"
+   },
+   "start": 79.36,
+   "end": 95.18,
+   "lines": [
+    {
+     "text": "Meanwhile, what is the hot shower person doing? Standing in fog for twenty five minutes,",
+     "voice": "narrator",
+     "grade": null,
+     "start": 79.36,
+     "end": 84.89,
+     "sources": []
+    },
+    {
+     "text": "winning an argument from 2019 against someone who isn't even there.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 85.34,
+     "end": 89.34,
+     "sources": []
+    },
+    {
+     "text": "They come out pink, sleepy, and somehow late for something that starts in an hour.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 89.79,
+     "end": 94.08,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "objection",
+   "kicker": "But what about",
+   "title": "\"It's miserable.\"",
+   "visual": {
+    "emoji": "\ud83d\ude45",
+    "color": "#8e2de2"
+   },
+   "start": 95.18,
+   "end": 110.22,
+   "lines": [
+    {
+     "text": "Okay, but it's miserable. Why would anyone choose to suffer?",
+     "voice": "crowd",
+     "grade": null,
+     "start": 95.18,
+     "end": 98.74,
+     "sources": []
+    },
+    {
+     "text": "You chose to suffer through a full season of a show you hated, just to see how it ended.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 99.19,
+     "end": 103.45,
+     "sources": []
+    },
+    {
+     "text": "My suffering is thirty seconds long, and the ending is always the same. I win.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 103.9,
+     "end": 109.12,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "ask",
+   "kicker": "So, vote with me",
+   "title": "Turn the dial. Agree.",
+   "visual": {
+    "sticker": "hosts/crowned",
+    "color": "#ff7948"
+   },
+   "start": 110.22,
+   "end": 119.53,
+   "lines": [
+    {
+     "text": "So tomorrow, just for the last thirty seconds, turn the dial.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 110.22,
+     "end": 113.9,
+     "sources": []
+    },
+    {
+     "text": "Scream if you need to. Then come back here and vote agree.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 114.35,
+     "end": 118.03,
+     "sources": []
+    }
+   ]
+  }
+ ],
+ "credits": {
+  "voices": "Piper TTS voices 'norman' and 'kristin' (trained on public-domain LibriVox recordings)"
+ }
+}

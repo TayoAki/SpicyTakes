@@ -114,7 +114,7 @@ function play(code, token) {
     state = s; offset = off;
     // Only redraw when something this phone shows has changed, so typing and the slider aren't interrupted.
     const key = [s.phase, s.round, !!s.myAnswer, (s.myTakes || []).length, s.you.score, s.you.rank,
-      s.phase === "lobby" ? s.playerCount : "", s.result ? s.result.verdict : "", s.recapVideo ? s.recapVideo.status : "", pitchPhoneKey(s)].join("|");
+      s.phase === "lobby" ? s.playerCount : "", s.result ? s.result.verdict : "", s.recapVideo ? s.recapVideo.status : "", pitchPhoneKey(s), s.story && s.story.myVote2 || ""].join("|");
     if (key !== lastKey) { lastKey = key; render(); } else pitchPhoneUpdate(s);
   }, (msg) => {
     localStorage.removeItem("st-player");
@@ -149,6 +149,10 @@ function render() {
   }
   if (s.phase === "write") return renderWrite();
   if (s.phase === "question") return renderQuestion();
+  if (s.phase === "story") return screen(header(), timerBar(), h("div", { class: "card center", style: "display:grid;gap:10px;justify-items:center" },
+    h("div", { style: "font-size:72px" }, "🎬"), h("h2", {}, "Story time"), h("p", { class: "take", style: "margin:0" }, `“${s.take.text}”`),
+    h("p", { class: "muted", style: "margin:0" }, "Watch the TV: a 2-minute defense of this take is playing. You'll vote again right after.")));
+  if (s.phase === "question2") return renderVote2();
   if (s.phase === "reveal" || s.phase === "leaderboard") return renderResult();
   if (s.phase === "podium") return renderPodium();
 }
@@ -224,12 +228,27 @@ function renderQuestion() {
   };
   const hint = finePointer ? h("p", { class: "center dim keyhint" }, "Keys: A / D to vote · ↑ ↓ or 0–9 to guess · Enter to lock in") : null;
   screen(header(), timerBar(),
-    h("div", { class: "card" }, h("div", { class: "kicker" }, `Take ${s.round} of ${s.total}`), h("p", { class: "take" }, `“${s.take.text}”`)),
+    h("div", { class: "card" }, h("div", { class: "kicker" }, s.story && s.story.round ? `🎬 Story round · take ${s.round} of ${s.total}` : `Take ${s.round} of ${s.total}`), h("p", { class: "take" }, `“${s.take.text}”`),
+      s.story && s.story.round ? h("p", { class: "dim", style: "margin:0" }, "Vote now, watch a 2-minute story defending it, then vote again.") : null),
     h("div", {}, h("div", { class: "kicker", style: "margin:4px 0 10px" }, "1 · What do you really think?"), vote),
     h("div", { class: "card" + (draft.vote ? "" : " dim"), style: "display:grid;gap:8px" },
-      h("div", { class: "kicker" }, "2 · Read the room: what % agrees?"), pct, slider,
+      h("div", { class: "kicker" }, s.story && s.story.round ? "2 · After the story, what % will agree?" : "2 · Read the room: what % agrees?"), pct, slider,
       h("div", { class: "scale" }, h("span", {}, "Nobody"), h("span", {}, "Half"), h("span", {}, "Everyone"))),
     err, lock, hint);
+}
+// After a story: the same Agree / Disagree buttons, one tap, no guess.
+function renderVote2() {
+  const s = state, st = s.story || {};
+  if (!st.firstVote) return screen(header(), timerBar(), h("div", { class: "card center" }, h("h2", {}, "Vote again"), h("p", { class: "muted" }, "Only people who voted before the story vote again. Eyes on the big screen.")));
+  if (st.myVote2) return screen(header(), timerBar(), h("div", { class: "card center" }, sealArt(), h("h2", {}, "Locked in"),
+    h("p", { class: "muted" }, st.myVote2 === st.firstVote ? `Still ${st.myVote2.toUpperCase()}. You held your ground.` : `You switched to ${st.myVote2.toUpperCase()}. The story got you.`)));
+  const send = async (v) => { const r = await conn.act({ type: "answer", vote: v }); if (r.error) toast(r.error); else { cue("lock-in"); buzz(25); } };
+  screen(header(), timerBar(),
+    h("div", { class: "card" }, h("div", { class: "kicker" }, "🎬 After the story"), h("p", { class: "take" }, `“${s.take.text}”`),
+      h("p", { class: "dim", style: "margin:0" }, `Before, you said ${st.firstVote.toUpperCase()}. Did it change your mind?`)),
+    h("div", { class: "vote", role: "group", "aria-label": "Vote again" },
+      h("button", { class: "vbtn dis", onclick: () => send("disagree") }, h("img", { src: "/img/vote_disagree.png", alt: "" }), "DISAGREE"),
+      h("button", { class: "vbtn agr", onclick: () => send("agree") }, h("img", { src: "/img/vote_agree.png", alt: "" }), "AGREE")));
 }
 let keys = null;
 const finePointer = matchMedia("(pointer: fine)").matches;
@@ -267,6 +286,7 @@ function renderResult() {
     if (first) countUp(pts, m.points);
     lines.push(pts);
     lines.push(h("p", { class: "muted" }, `The room: ${r.actualPct}% agree. You guessed ${m.predict}% (${m.error === 0 ? "perfect read!" : m.error + " off"}).`));
+    if (r.story) lines.push(h("p", { class: "bold", style: "margin:0" }, `🎬 Before the story ${r.story.beforePct}% → after ${r.actualPct}% · ${r.story.verdict}`));
     if (m.minority) lines.push(h("p", { class: "bold", style: "color:var(--disagree)" }, "Your take was UNPOPULAR. Respect."));
     if (first) { cue("stamp-hit"); buzz([15, 35, 20]); }
   }

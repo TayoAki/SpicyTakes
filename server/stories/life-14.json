@@ -1,0 +1,291 @@
+{
+ "id": "life-14",
+ "take": "Retiring early sounds boring.",
+ "duration": 115.03,
+ "audio": "/stories/life-14.mp3",
+ "words": 311,
+ "formula": {
+  "emotion": "dread",
+  "common": false,
+  "context": "retiring at 45 with plenty of money",
+  "structure": "uncommon-emotion",
+  "logic": "a job gives you problems, people and a reason to put on real pants; retirement removes all three",
+  "zoom_out": "early retirees reinvent work anyway: they call it 'my projects' and run spreadsheets about birds"
+ },
+ "research": [
+  {
+   "id": "r1",
+   "claim": "Comparing countries with different retirement ages, economists found early retirement had a significant negative effect on cognitive scores of people in their early 60s.",
+   "grade": "likely",
+   "source": {
+    "title": "Rohwedder & Willis, 'Mental Retirement', J. Economic Perspectives (2010)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2958696"
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "kind": "open",
+   "kicker": "A defense in two minutes",
+   "title": "Retiring early sounds boring.",
+   "visual": {
+    "emoji": "\ud83c\udfd6\ufe0f",
+    "color": "#11998e"
+   },
+   "start": 0.8,
+   "end": 9.15,
+   "lines": [
+    {
+     "text": "Everyone has the same dream. Quit at forty five. Never work again.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 0.8,
+     "end": 4.96,
+     "sources": []
+    },
+    {
+     "text": "And I'm here to say: that sounds incredibly boring.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 5.41,
+     "end": 8.05,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "The feeling",
+   "title": "Pure dread",
+   "visual": {
+    "emoji": "\ud83d\ude30",
+    "color": "#0f9b0f"
+   },
+   "start": 9.15,
+   "end": 27.38,
+   "lines": [
+    {
+     "text": "When I picture an empty calendar, I don't feel free. I feel the specific fear of a Sunday afternoon that never ends.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 9.15,
+     "end": 15.75,
+     "sources": []
+    },
+    {
+     "text": "Day one, hammock. Day two, hammock. Day three, I'm alphabetizing the spice rack and making eye contact with the dog for too long.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 16.2,
+     "end": 26.28,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "The logic",
+   "title": "Problems are the point",
+   "visual": {
+    "emoji": "\ud83e\udde9",
+    "color": "#1d976c"
+   },
+   "start": 27.38,
+   "end": 41.36,
+   "lines": [
+    {
+     "text": "A job gives you three things money can't buy: problems to solve, people to complain about, and a reason to wear real pants.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 27.38,
+     "end": 34.6,
+     "sources": []
+    },
+    {
+     "text": "Take that away and you don't get peace. You get a forty-five year old yelling at a lawn mower for fun.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 35.05,
+     "end": 40.26,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "kicker": "Picture this",
+   "title": "Tuesday, forever",
+   "visual": {
+    "emoji": "\ud83d\udcc5",
+    "color": "#3a6073"
+   },
+   "start": 41.36,
+   "end": 60.72,
+   "lines": [
+    {
+     "text": "Now, picture this. It's a Tuesday. You're forty seven, rich, and free. You wake up at nine, with nowhere to be, ever again.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 41.36,
+     "end": 49.94,
+     "sources": []
+    },
+    {
+     "text": "By eleven you've read the whole news. By noon you've called your old office just to ask how the big project is going. They don't call you back. They're busy. They have a reason to be.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 50.39,
+     "end": 59.62,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "fact",
+   "kicker": "The evidence",
+   "title": "Use it or lose it",
+   "visual": {
+    "emoji": "\ud83e\udde0",
+    "color": "#4568dc"
+   },
+   "start": 60.72,
+   "end": 76.4,
+   "lines": [
+    {
+     "text": "And there's research that points this way. Economists compared countries with different retirement ages,",
+     "voice": "narrator",
+     "grade": "likely",
+     "start": 60.72,
+     "end": 66.18,
+     "sources": [
+      {
+       "title": "Rohwedder & Willis, 'Mental Retirement', J. Economic Perspectives (2010)",
+       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2958696",
+       "grade": "likely"
+      }
+     ]
+    },
+    {
+     "text": "and found that retiring early likely came with lower memory and thinking scores in people's early sixties.",
+     "voice": "narrator",
+     "grade": "likely",
+     "start": 66.63,
+     "end": 71.79,
+     "sources": [
+      {
+       "title": "Rohwedder & Willis, 'Mental Retirement', J. Economic Perspectives (2010)",
+       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2958696",
+       "grade": "likely"
+      }
+     ]
+    },
+    {
+     "text": "Your brain, it turns out, also wants a job.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 72.24,
+     "end": 75.3,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "meanwhile",
+   "kicker": "Meanwhile, the early retirees",
+   "title": "They go back to work",
+   "visual": {
+    "emoji": "\ud83d\udccb",
+    "color": "#b06ab3"
+   },
+   "start": 76.4,
+   "end": 91.01,
+   "lines": [
+    {
+     "text": "Meanwhile, watch what early retirees actually do. They start a podcast. They consult. They build a shed, then a business selling sheds.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 76.4,
+     "end": 85.05,
+     "sources": []
+    },
+    {
+     "text": "I'd bet half of them are working harder than before. They just call it, my projects.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 85.5,
+     "end": 89.91,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "objection",
+   "kicker": "But what about",
+   "title": "\"You'd finally travel!\"",
+   "visual": {
+    "emoji": "\u2708\ufe0f",
+    "color": "#8e2de2"
+   },
+   "start": 91.01,
+   "end": 104.44,
+   "lines": [
+    {
+     "text": "But you could travel the world! No alarm clock, ever!",
+     "voice": "crowd",
+     "grade": null,
+     "start": 91.01,
+     "end": 94.51,
+     "sources": []
+    },
+    {
+     "text": "You can travel with a job. It's called a vacation, and it's fun because it ends.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 94.96,
+     "end": 99.1,
+     "sources": []
+    },
+    {
+     "text": "A vacation that never ends is just moving somewhere with worse Wi-Fi.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 99.55,
+     "end": 103.34,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "kind": "ask",
+   "kicker": "So, vote with me",
+   "title": "Keep the job. Agree.",
+   "visual": {
+    "sticker": "hosts/crowned",
+    "color": "#ff7948"
+   },
+   "start": 104.44,
+   "end": 115.03,
+   "lines": [
+    {
+     "text": "So save your money, sure. Take the long trip. But keep something to show up for.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 104.44,
+     "end": 108.92,
+     "sources": []
+    },
+    {
+     "text": "Retiring early sounds boring. Vote agree, before you get bored.",
+     "voice": "narrator",
+     "grade": null,
+     "start": 109.37,
+     "end": 113.53,
+     "sources": []
+    }
+   ]
+  }
+ ],
+ "credits": {
+  "voices": "Piper TTS voices 'norman' and 'kristin' (trained on public-domain LibriVox recordings)"
+ }
+}
