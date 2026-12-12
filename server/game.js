@@ -211,7 +211,7 @@ class Room {
     mine.push(c.text);
     this.written.set(p.id, mine);
     this.bump();
-    const everyoneDone = [...this.players.values()].filter((x) => x.connected)
+    const everyoneDone = [...this.players.values()].filter((x) => x.connected && !x.bot)
       .every((x) => (this.written.get(x.id) || []).length >= this.settings.writeCount);
     if (everyoneDone) this.finishWrite();
     return { ok: true, count: mine.length };
@@ -410,12 +410,12 @@ class Room {
     v.customDecks = this.settings.customDecks.map((c) => ({ code: c, title: this.customDecks[c] ? this.customDecks[c].title : c,
       takes: this.customDecks[c] ? this.customDecks[c].takes.length : 0 }));
     v.players = this.ranked().map((p) => ({ id: p.id, name: p.name, color: p.color, avatar: p.avatar, score: p.score, lastPoints: p.lastPoints,
-      connected: p.connected, rank: this.rankOf(p.score), skipPitch: !!p.skipPitch,
+      connected: p.connected, rank: this.rankOf(p.score), skipPitch: !!p.skipPitch, bot: p.bot || undefined,
       answered: this.phase === "question" ? !!this.current.answers[p.id] : undefined,
       written: this.phase === "write" ? (this.written.get(p.id) || []).length : undefined }));
     v.answeredCount = this.phase === "question" ? Object.keys(this.current.answers).length : 0;
     v.writtenCount = this.phase === "write" ? [...this.written.values()].reduce((s, l) => s + l.length, 0) : 0;
-    v.writeTarget = this.players.size * this.settings.writeCount;
+    v.writeTarget = [...this.players.values()].filter((p) => !p.bot).length * this.settings.writeCount;
     v.results = this.results;
     if (this.phase === "podium") v.awards = this.awards();
     v.pitch = pitchgame.hostExtra(this, pitchgame.baseView(this, null));

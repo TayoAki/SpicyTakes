@@ -61,6 +61,7 @@ flowchart LR
 | 16 | [100-user load test](16-load-test.md) | Results, what broke, what changed | `tools/loadtest.js`, `tools/loadtest_accounts.js` |
 | 17 | [Pitch rounds](17-pitch-rounds.md) | Dealt takes, prep, slides, before/after votes, swing scoring, Q&A | `server/pitchgame.js`, `server/pitch.js`, `public/host-pitch.js`, `public/phone-pitch.js` |
 | 18 | [Story Rounds](18-story-rounds.md) | Vote, a 2-minute animated story defending the take, vote again | `server/storygame.js`, `server/public/story-player.js`, `tools/stories/` |
+| 19 | [AI players](19-ai-players.md) | Up to 4 server-side players with Easy / Medium / Sharp skill | `server/bots.js` |
 
 ## Game rules in one paragraph
 

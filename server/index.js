@@ -16,6 +16,7 @@ const { createSite } = require("./site");
 const pitchgame = require("./pitchgame");
 const slidekit = require("./slides");
 const storygame = require("./storygame");
+const bots = require("./bots");
 
 const PORT = process.env.PORT || 8080;
 const ROOT = path.join(__dirname, "..");
@@ -128,6 +129,8 @@ async function handleAction(room, tok, msg) {
     if (t === "next") return room.next();
     if (t === "settings") return room.updateSettings(msg.settings || {});
     if (t === "kick") { room.kick(String(msg.playerId)); return { ok: true }; }
+    if (t === "addBot") return bots.add(room, room.botLevel || "medium");
+    if (t === "botLevel") return bots.setDifficulty(room, String(msg.level));
     if (t === "again") return room.playAgain();
     if (t === "end") { room.close(); rooms.sweep(); return { ok: true }; }
     if (t === "removeDeck") { room.removeCustomDeck(String(msg.code)); return { ok: true }; }

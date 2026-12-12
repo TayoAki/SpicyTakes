@@ -174,7 +174,7 @@ function draw() {
     : s.phase === "podium" ? "p" + s.round + (s.recapVideo ? s.recapVideo.status : "") : s.phase + s.round;
   if (key === lastKey && s.phase !== "question" && s.phase !== "write") return;
   // Lobby: when only the player list changed, update it in place so a host's click or typing isn't lost to a redraw.
-  if (s.phase === "lobby" && lastKey.startsWith("l") && lobbySettingsKey === JSON.stringify([s.settings, s.customDecks, s.title]) && document.getElementById("chips")) {
+  if (s.phase === "lobby" && lastKey.startsWith("l") && lobbySettingsKey === JSON.stringify([s.settings, s.customDecks, s.title, s.players.filter((p) => p.bot).map((p) => p.bot)]) && document.getElementById("chips")) {
     lastKey = key;
     document.getElementById("chips").replaceWith(chips(false));
     const pc = document.getElementById("pcount");
@@ -203,13 +203,14 @@ function chips(withStatus) {
     h("button", { class: "chip" + (p.connected ? "" : " off") + (withStatus && (p.answered || (p.written > 0)) ? " done" : ""),
       title: state.phase === "lobby" ? `Remove ${p.name}` : p.name,
       onclick: () => { if (state.phase === "lobby" && confirm(`Remove ${p.name} from the game?`)) act({ type: "kick", playerId: p.id }); } },
-      avatar(p.avatar, 56), p.name, state.phase === "lobby" && state.settings.pitch && state.settings.pitch.on && p.skipPitch ? h("span", { class: "dim", style: "font-size:20px" }, "won't pitch") : null)));
+      avatar(p.avatar, 56), p.name, p.bot ? h("span", { class: "dim", style: "font-size:20px" }, `🤖 ${p.bot}`)
+        : state.phase === "lobby" && state.settings.pitch && state.settings.pitch.on && p.skipPitch ? h("span", { class: "dim", style: "font-size:20px" }, "won't pitch") : null)));
 }
 
 let lobbySettingsKey = "";
 function lobby() {
   const s = state, st = s.settings;
-  lobbySettingsKey = JSON.stringify([s.settings, s.customDecks, s.title]);
+  lobbySettingsKey = JSON.stringify([s.settings, s.customDecks, s.title, s.players.filter((p) => p.bot).map((p) => p.bot)]);
   localStorage.setItem("st-host-settings", JSON.stringify({ rounds: st.rounds, timer: st.timer, decks: st.decks, writeRound: st.writeRound, pitch: st.pitch }));
   const ps = st.pitch || { on: false };
   const psel = (label, val, opts, key, fmtv) => h("label", { class: "row" }, h("span", { class: "muted" }, label),
@@ -254,6 +255,12 @@ function lobby() {
             onclick: () => act({ type: "settings", settings: { story: !st.story } }) }, "🎬 Story rounds") : null),
         st.story ? h("div", { class: "muted", style: "font-size:22px" }, `Story rounds: vote, watch a 2-minute animated defense of the take, then vote again. ${s.story.available} stories so far; about 3 minutes per take.`) : null,
         pitchRow,
+        h("div", { class: "row" },
+          h("button", { class: "tog", title: "AI players vote and guess like everyone else. They only see the take.", disabled: s.players.filter((p) => p.bot).length >= 4,
+            onclick: () => act({ type: "addBot" }) }, "🤖 + AI player"),
+          s.players.some((p) => p.bot) ? h("label", { class: "row" }, h("span", { class: "muted" }, "AI skill"),
+            h("select", { class: "field", onchange: (e) => act({ type: "botLevel", level: e.target.value }) },
+              ...["easy", "medium", "sharp"].map((l) => h("option", { value: l, selected: (s.players.find((p) => p.bot) || {}).bot === l }, l[0].toUpperCase() + l.slice(1))))) : null),
         Object.assign(primary(s.players.length < (ps.on ? 3 : 2) ? "Waiting for players…" : "Start game", () => act({ type: "start" }), { disabled: s.players.length < (ps.on ? 3 : 2) }), { id: "startBtn" }))));
   fitLobby();
 }
