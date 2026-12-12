@@ -16,6 +16,9 @@ const SITE = (() => {
     const nav = h("nav", { class: "site-nav", "aria-label": "Main" },
       h("div", { class: "in" }, h("a", { class: "brand", href: "/" }, h("img", { src: "/img/brand.png", alt: "Spicy Takes home" })), links));
     document.body.prepend(nav);
+    if (!document.querySelector(".site-foot")) document.body.append(h("footer", { class: "site-foot", style: "text-align:center;padding:28px 16px 36px;font-size:14px;opacity:.75" },
+      ...[["/rules", "How to play"], ["/support", "Support"], ["/privacy", "Privacy"], ["/terms", "Terms"]].flatMap(([u, t], i) => [i ? " · " : "", h("a", { href: u, style: "color:inherit" }, t)]),
+      h("div", { style: "margin-top:6px" }, "© 2026 UGCMediakits")));
     me.then(({ user, accounts }) => {
       if (user) {
         const name = user.firstName || (user.email || "").split("@")[0];
