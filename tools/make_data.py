@@ -13,6 +13,10 @@ raw = {
 "life":[("Working from home is less productive than the office.",36),("Meetings should never run longer than 15 minutes.",74),("A four-day work week would never work.",27),("Gym memberships are a waste of money.",41),("Renting is smarter than buying a home.",45),("Saying 'per my last email' is totally fine.",43),("You don't need a college degree to be successful.",71),("Weddings should be small or skipped entirely.",53),("Inbox zero is a myth.",64),("Morning routines are mostly hype.",48),("A daily nap is the sign of a great life.",69),("Small talk is actually important.",52),("Splitting the bill evenly is always fair.",37),("Retiring early sounds boring.",32),("Paper planners beat any app.",42),("Voicemail should be retired forever.",77)],
 "spicy":[("Most people's pets are not as cute as they think.",39),("All baby photos look basically the same.",47),("Couples shouldn't have to share a bed.",19),("Destination weddings are selfish.",46),("It's okay to regift a gift.",68),("Kids' menus should be banned.",20),("Ghosting is kinder than an awkward goodbye.",26),("Throwing away a book is fine.",34),("Golf isn't a real sport.",49),("Cruises are just floating malls.",51),("Sharing a streaming password is fair game.",63),("Parents should stop posting their kids online.",58),("Matching couple outfits are cute.",22),("Talking to your plants is weird.",35),("Reading the last page of a book first is fine.",18),("Gift cards are a lazy present.",44)],
 }
+# Second batch: topics researched from r/unpopularopinion's top posts, written fresh (tools/reddit_takes.py).
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from reddit_takes import NEW
+for d, items in NEW.items(): raw[d] = raw[d] + items
 ops=[]
 for d,items in raw.items():
     for i,(t,c) in enumerate(items):

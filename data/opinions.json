@@ -131,6 +131,150 @@
    "crowd": 45
   },
   {
+   "id": "classic-17",
+   "deck": "classic",
+   "text": "Being too cold beats being too hot, every time.",
+   "crowd": 44
+  },
+  {
+   "id": "classic-18",
+   "deck": "classic",
+   "text": "Showering at night is better than showering in the morning.",
+   "crowd": 52
+  },
+  {
+   "id": "classic-19",
+   "deck": "classic",
+   "text": "Rainy days are better than sunny days.",
+   "crowd": 30
+  },
+  {
+   "id": "classic-20",
+   "deck": "classic",
+   "text": "The idea of the beach is better than the actual beach.",
+   "crowd": 46
+  },
+  {
+   "id": "classic-21",
+   "deck": "classic",
+   "text": "Sleeping with the bedroom door closed is not optional.",
+   "crowd": 55
+  },
+  {
+   "id": "classic-22",
+   "deck": "classic",
+   "text": "Wearing shoes inside the house is gross.",
+   "crowd": 58
+  },
+  {
+   "id": "classic-23",
+   "deck": "classic",
+   "text": "Sand in the bed is weirdly comforting.",
+   "crowd": 6
+  },
+  {
+   "id": "classic-24",
+   "deck": "classic",
+   "text": "Mosquito bites are kind of satisfying.",
+   "crowd": 9
+  },
+  {
+   "id": "classic-25",
+   "deck": "classic",
+   "text": "Sticky restaurant tables are part of the charm.",
+   "crowd": 8
+  },
+  {
+   "id": "classic-26",
+   "deck": "classic",
+   "text": "Blasting music from your car with the windows down is a public service.",
+   "crowd": 17
+  },
+  {
+   "id": "classic-27",
+   "deck": "classic",
+   "text": "Sleeping in your day clothes is fine.",
+   "crowd": 23
+  },
+  {
+   "id": "classic-28",
+   "deck": "classic",
+   "text": "A 5 a.m. flight is the best way to travel.",
+   "crowd": 15
+  },
+  {
+   "id": "classic-29",
+   "deck": "classic",
+   "text": "Turbulence makes flying more fun.",
+   "crowd": 20
+  },
+  {
+   "id": "classic-30",
+   "deck": "classic",
+   "text": "Airports are one of the best places on earth.",
+   "crowd": 24
+  },
+  {
+   "id": "classic-31",
+   "deck": "classic",
+   "text": "Having a fever feels kind of nice.",
+   "crowd": 12
+  },
+  {
+   "id": "classic-32",
+   "deck": "classic",
+   "text": "Carpet does not belong in houses.",
+   "crowd": 38
+  },
+  {
+   "id": "classic-33",
+   "deck": "classic",
+   "text": "Taking Wednesday off beats taking Friday off.",
+   "crowd": 42
+  },
+  {
+   "id": "classic-34",
+   "deck": "classic",
+   "text": "Sitting in traffic after work is secretly relaxing.",
+   "crowd": 18
+  },
+  {
+   "id": "classic-35",
+   "deck": "classic",
+   "text": "Socks don't need to match.",
+   "crowd": 49
+  },
+  {
+   "id": "classic-36",
+   "deck": "classic",
+   "text": "Line-drying laundry beats the dryer.",
+   "crowd": 33
+  },
+  {
+   "id": "classic-37",
+   "deck": "classic",
+   "text": "Glasses are better than contacts.",
+   "crowd": 37
+  },
+  {
+   "id": "classic-38",
+   "deck": "classic",
+   "text": "Wired earphones are better than wireless ones.",
+   "crowd": 31
+  },
+  {
+   "id": "classic-39",
+   "deck": "classic",
+   "text": "Waiting at an empty gate beats the airport lounge.",
+   "crowd": 40
+  },
+  {
+   "id": "classic-40",
+   "deck": "classic",
+   "text": "Old rough towels are better than fluffy ones.",
+   "crowd": 21
+  },
+  {
    "id": "food-01",
    "deck": "food",
    "text": "Pineapple belongs on pizza.",
@@ -225,6 +369,150 @@
    "deck": "food",
    "text": "Fruit doesn't count as dessert.",
    "crowd": 49
+  },
+  {
+   "id": "food-17",
+   "deck": "food",
+   "text": "Dessert should come before dinner.",
+   "crowd": 28
+  },
+  {
+   "id": "food-18",
+   "deck": "food",
+   "text": "Coffee smells way better than it tastes.",
+   "crowd": 54
+  },
+  {
+   "id": "food-19",
+   "deck": "food",
+   "text": "The toppings are the best part of yogurt, not the yogurt.",
+   "crowd": 47
+  },
+  {
+   "id": "food-20",
+   "deck": "food",
+   "text": "Meat lovers pizza is the worst pizza.",
+   "crowd": 22
+  },
+  {
+   "id": "food-21",
+   "deck": "food",
+   "text": "Giant stacked burgers are a mess, not a meal.",
+   "crowd": 50
+  },
+  {
+   "id": "food-22",
+   "deck": "food",
+   "text": "Broccoli is genuinely delicious.",
+   "crowd": 51
+  },
+  {
+   "id": "food-23",
+   "deck": "food",
+   "text": "Mint and chocolate is a terrible combination.",
+   "crowd": 32
+  },
+  {
+   "id": "food-24",
+   "deck": "food",
+   "text": "Cheese ruins a good burger.",
+   "crowd": 10
+  },
+  {
+   "id": "food-25",
+   "deck": "food",
+   "text": "Tomato has no place on a burger.",
+   "crowd": 34
+  },
+  {
+   "id": "food-26",
+   "deck": "food",
+   "text": "Orange juice with pulp is the superior juice.",
+   "crowd": 36
+  },
+  {
+   "id": "food-27",
+   "deck": "food",
+   "text": "Fish is meat. End of discussion.",
+   "crowd": 57
+  },
+  {
+   "id": "food-28",
+   "deck": "food",
+   "text": "Croutons are a perfectly good snack straight from the bag.",
+   "crowd": 39
+  },
+  {
+   "id": "food-29",
+   "deck": "food",
+   "text": "Soup should be a normal everyday drink.",
+   "crowd": 16
+  },
+  {
+   "id": "food-30",
+   "deck": "food",
+   "text": "Lobster is overrated and kind of gross.",
+   "crowd": 30
+  },
+  {
+   "id": "food-31",
+   "deck": "food",
+   "text": "New York pizza isn't special.",
+   "crowd": 29
+  },
+  {
+   "id": "food-32",
+   "deck": "food",
+   "text": "Hard-shell tacos are the worst kind of taco.",
+   "crowd": 33
+  },
+  {
+   "id": "food-33",
+   "deck": "food",
+   "text": "Ketchup would be a fancy sauce if it weren't everywhere.",
+   "crowd": 31
+  },
+  {
+   "id": "food-34",
+   "deck": "food",
+   "text": "Every drink is better cold.",
+   "crowd": 45
+  },
+  {
+   "id": "food-35",
+   "deck": "food",
+   "text": "Salt has no business on chocolate.",
+   "crowd": 35
+  },
+  {
+   "id": "food-36",
+   "deck": "food",
+   "text": "Leftovers are better than the original meal.",
+   "crowd": 43
+  },
+  {
+   "id": "food-37",
+   "deck": "food",
+   "text": "Washing 20 plates beats washing 3 oily containers.",
+   "crowd": 62
+  },
+  {
+   "id": "food-38",
+   "deck": "food",
+   "text": "Cupcake frosting taller than the cake is too much frosting.",
+   "crowd": 53
+  },
+  {
+   "id": "food-39",
+   "deck": "food",
+   "text": "Thanksgiving lunch beats Thanksgiving dinner.",
+   "crowd": 38
+  },
+  {
+   "id": "food-40",
+   "deck": "food",
+   "text": "Iced coffee tastes better in winter.",
+   "crowd": 27
   },
   {
    "id": "pop-01",
@@ -323,6 +611,150 @@
    "crowd": 11
   },
   {
+   "id": "pop-17",
+   "deck": "pop",
+   "text": "Car touchscreens should go back to real buttons.",
+   "crowd": 72
+  },
+  {
+   "id": "pop-18",
+   "deck": "pop",
+   "text": "Movies should let the villain win more often.",
+   "crowd": 41
+  },
+  {
+   "id": "pop-19",
+   "deck": "pop",
+   "text": "Animated movies should cast voice actors, not movie stars.",
+   "crowd": 58
+  },
+  {
+   "id": "pop-20",
+   "deck": "pop",
+   "text": "Video game music is the most underrated music there is.",
+   "crowd": 49
+  },
+  {
+   "id": "pop-21",
+   "deck": "pop",
+   "text": "Streaming was better before every service had its own show.",
+   "crowd": 66
+  },
+  {
+   "id": "pop-22",
+   "deck": "pop",
+   "text": "Bad movies should be remade instead of good ones.",
+   "crowd": 61
+  },
+  {
+   "id": "pop-23",
+   "deck": "pop",
+   "text": "Most movies should be 90 minutes.",
+   "crowd": 57
+  },
+  {
+   "id": "pop-24",
+   "deck": "pop",
+   "text": "A lot of movies are fine as a trailer plus a plot summary.",
+   "crowd": 33
+  },
+  {
+   "id": "pop-25",
+   "deck": "pop",
+   "text": "Long movies should bring back the intermission.",
+   "crowd": 60
+  },
+  {
+   "id": "pop-26",
+   "deck": "pop",
+   "text": "Reserved seats ruined going to the movies.",
+   "crowd": 37
+  },
+  {
+   "id": "pop-27",
+   "deck": "pop",
+   "text": "Going to the movies alone beats going with friends.",
+   "crowd": 35
+  },
+  {
+   "id": "pop-28",
+   "deck": "pop",
+   "text": "Podcasts should go back to audio only.",
+   "crowd": 39
+  },
+  {
+   "id": "pop-29",
+   "deck": "pop",
+   "text": "Audiobooks count as reading.",
+   "crowd": 55
+  },
+  {
+   "id": "pop-30",
+   "deck": "pop",
+   "text": "Online videos were better when they were a hobby, not a job.",
+   "crowd": 63
+  },
+  {
+   "id": "pop-31",
+   "deck": "pop",
+   "text": "Every game company should only announce games that are months away.",
+   "crowd": 59
+  },
+  {
+   "id": "pop-32",
+   "deck": "pop",
+   "text": "Breakable weapons make video games better.",
+   "crowd": 28
+  },
+  {
+   "id": "pop-33",
+   "deck": "pop",
+   "text": "Escort missions are fine, actually.",
+   "crowd": 14
+  },
+  {
+   "id": "pop-34",
+   "deck": "pop",
+   "text": "Laugh tracks don't decide whether a show is funny.",
+   "crowd": 47
+  },
+  {
+   "id": "pop-35",
+   "deck": "pop",
+   "text": "Rewatching comfort shows beats chasing the new hit show.",
+   "crowd": 52
+  },
+  {
+   "id": "pop-36",
+   "deck": "pop",
+   "text": "Old phones were better than new ones.",
+   "crowd": 30
+  },
+  {
+   "id": "pop-37",
+   "deck": "pop",
+   "text": "Cameras on phones did more harm than good.",
+   "crowd": 18
+  },
+  {
+   "id": "pop-38",
+   "deck": "pop",
+   "text": "The internet was more fun before everyone was on it.",
+   "crowd": 54
+  },
+  {
+   "id": "pop-39",
+   "deck": "pop",
+   "text": "Physical tickets should always be an option.",
+   "crowd": 64
+  },
+  {
+   "id": "pop-40",
+   "deck": "pop",
+   "text": "Tier lists are always wrong.",
+   "crowd": 44
+  },
+  {
    "id": "life-01",
    "deck": "life",
    "text": "Working from home is less productive than the office.",
@@ -419,6 +851,150 @@
    "crowd": 77
   },
   {
+   "id": "life-17",
+   "deck": "life",
+   "text": "You don't need to love your job. You just need to tolerate it.",
+   "crowd": 56
+  },
+  {
+   "id": "life-18",
+   "deck": "life",
+   "text": "It's fine to pick a career only for the money.",
+   "crowd": 51
+  },
+  {
+   "id": "life-19",
+   "deck": "life",
+   "text": "Working 2 p.m. to 10 p.m. beats 9 to 5.",
+   "crowd": 32
+  },
+  {
+   "id": "life-20",
+   "deck": "life",
+   "text": "Commute time should be paid time.",
+   "crowd": 58
+  },
+  {
+   "id": "life-21",
+   "deck": "life",
+   "text": "Everyone should get their birthday off work.",
+   "crowd": 67
+  },
+  {
+   "id": "life-22",
+   "deck": "life",
+   "text": "Open-plan offices were worse than cubicles.",
+   "crowd": 61
+  },
+  {
+   "id": "life-23",
+   "deck": "life",
+   "text": "Job interviews should be the company impressing you.",
+   "crowd": 63
+  },
+  {
+   "id": "life-24",
+   "deck": "life",
+   "text": "Having to explain a resume gap is ridiculous.",
+   "crowd": 66
+  },
+  {
+   "id": "life-25",
+   "deck": "life",
+   "text": "Quitting without another job lined up is fine.",
+   "crowd": 34
+  },
+  {
+   "id": "life-26",
+   "deck": "life",
+   "text": "Charm gets you further at work than skill.",
+   "crowd": 57
+  },
+  {
+   "id": "life-27",
+   "deck": "life",
+   "text": "People who aren't passionate about their job are often the best at it.",
+   "crowd": 38
+  },
+  {
+   "id": "life-28",
+   "deck": "life",
+   "text": "Office parties need to make a comeback.",
+   "crowd": 41
+  },
+  {
+   "id": "life-29",
+   "deck": "life",
+   "text": "Cafes shouldn't double as offices.",
+   "crowd": 42
+  },
+  {
+   "id": "life-30",
+   "deck": "life",
+   "text": "Asking what someone does for work is a bad icebreaker.",
+   "crowd": 48
+  },
+  {
+   "id": "life-31",
+   "deck": "life",
+   "text": "Being content with an ordinary life is a win.",
+   "crowd": 60
+  },
+  {
+   "id": "life-32",
+   "deck": "life",
+   "text": "Most people like having traveled more than traveling.",
+   "crowd": 50
+  },
+  {
+   "id": "life-33",
+   "deck": "life",
+   "text": "Vacations are fun, but they're not relaxing.",
+   "crowd": 53
+  },
+  {
+   "id": "life-34",
+   "deck": "life",
+   "text": "Road trips are overrated.",
+   "crowd": 31
+  },
+  {
+   "id": "life-35",
+   "deck": "life",
+   "text": "Cash is still the best gift.",
+   "crowd": 47
+  },
+  {
+   "id": "life-36",
+   "deck": "life",
+   "text": "Mugs are terrible gifts.",
+   "crowd": 44
+  },
+  {
+   "id": "life-37",
+   "deck": "life",
+   "text": "Unless you're very close, clothes are a bad gift.",
+   "crowd": 52
+  },
+  {
+   "id": "life-38",
+   "deck": "life",
+   "text": "Everyone should keep a gift wish list.",
+   "crowd": 36
+  },
+  {
+   "id": "life-39",
+   "deck": "life",
+   "text": "Hotels beat vacation rentals.",
+   "crowd": 55
+  },
+  {
+   "id": "life-40",
+   "deck": "life",
+   "text": "Your 20s should be for fun, not stress.",
+   "crowd": 46
+  },
+  {
    "id": "spicy-01",
    "deck": "spicy",
    "text": "Most people's pets are not as cute as they think.",
@@ -513,6 +1089,150 @@
    "deck": "spicy",
    "text": "Gift cards are a lazy present.",
    "crowd": 44
+  },
+  {
+   "id": "spicy-17",
+   "deck": "spicy",
+   "text": "Once someone admits they're wrong, stop talking.",
+   "crowd": 64
+  },
+  {
+   "id": "spicy-18",
+   "deck": "spicy",
+   "text": "Dogs belong on a leash, no matter how good they are.",
+   "crowd": 59
+  },
+  {
+   "id": "spicy-19",
+   "deck": "spicy",
+   "text": "Chihuahuas are the worst dog breed.",
+   "crowd": 33
+  },
+  {
+   "id": "spicy-20",
+   "deck": "spicy",
+   "text": "Most people shouldn't own a dog.",
+   "crowd": 27
+  },
+  {
+   "id": "spicy-21",
+   "deck": "spicy",
+   "text": "Sharing a bed with your dog is gross.",
+   "crowd": 41
+  },
+  {
+   "id": "spicy-22",
+   "deck": "spicy",
+   "text": "Pets are treated too much like people.",
+   "crowd": 37
+  },
+  {
+   "id": "spicy-23",
+   "deck": "spicy",
+   "text": "Keeping birds as pets is cruel.",
+   "crowd": 24
+  },
+  {
+   "id": "spicy-24",
+   "deck": "spicy",
+   "text": "Owning a pet rat beats most pets.",
+   "crowd": 11
+  },
+  {
+   "id": "spicy-25",
+   "deck": "spicy",
+   "text": "People who hate cats are bad at reading the room.",
+   "crowd": 28
+  },
+  {
+   "id": "spicy-26",
+   "deck": "spicy",
+   "text": "No one wants a wedding favor.",
+   "crowd": 56
+  },
+  {
+   "id": "spicy-27",
+   "deck": "spicy",
+   "text": "Showing up 30 minutes late to a party isn't polite, it's late.",
+   "crowd": 46
+  },
+  {
+   "id": "spicy-28",
+   "deck": "spicy",
+   "text": "Dropping by unannounced is rude now.",
+   "crowd": 54
+  },
+  {
+   "id": "spicy-29",
+   "deck": "spicy",
+   "text": "Going to a friend's birthday party is not optional.",
+   "crowd": 43
+  },
+  {
+   "id": "spicy-30",
+   "deck": "spicy",
+   "text": "People cancel plans way too easily now.",
+   "crowd": 58
+  },
+  {
+   "id": "spicy-31",
+   "deck": "spicy",
+   "text": "Most people don't want to make plans; they want to be invited.",
+   "crowd": 61
+  },
+  {
+   "id": "spicy-32",
+   "deck": "spicy",
+   "text": "A week is a fine amount of time to reply to a text.",
+   "crowd": 9
+  },
+  {
+   "id": "spicy-33",
+   "deck": "spicy",
+   "text": "Not replying to one text isn't ghosting.",
+   "crowd": 50
+  },
+  {
+   "id": "spicy-34",
+   "deck": "spicy",
+   "text": "Staying friends with an ex is a red flag.",
+   "crowd": 40
+  },
+  {
+   "id": "spicy-35",
+   "deck": "spicy",
+   "text": "Huge friend groups are usually the fakest.",
+   "crowd": 29
+  },
+  {
+   "id": "spicy-36",
+   "deck": "spicy",
+   "text": "Gossip is one of life's little pleasures.",
+   "crowd": 38
+  },
+  {
+   "id": "spicy-37",
+   "deck": "spicy",
+   "text": "Being a little bit of a burden is good for friendships.",
+   "crowd": 26
+  },
+  {
+   "id": "spicy-38",
+   "deck": "spicy",
+   "text": "Changing your mind isn't weakness.",
+   "crowd": 70
+  },
+  {
+   "id": "spicy-39",
+   "deck": "spicy",
+   "text": "Every beach should be clothing-optional.",
+   "crowd": 7
+  },
+  {
+   "id": "spicy-40",
+   "deck": "spicy",
+   "text": "Cemeteries are a strange way to remember people.",
+   "crowd": 32
   }
  ]
 }
