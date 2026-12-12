@@ -29,8 +29,15 @@
           font-family: PopB; font-size: 30px; border: 0; color: var(--text); cursor: pointer; animation: pop .35s ease-out; }
   .chip.off { opacity: .4; } .chip.done { box-shadow: 0 0 0 4px var(--agree); }
   @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+  .lobbywrap { display: flex; gap: 40px; margin: 0 -70px; align-items: flex-start; }
+  .lobbyleft .join .kicker, .lobbyleft .join .muted { white-space: nowrap; } .lobbyleft .code { font-size: 104px; letter-spacing: .04em; } .lobbyleft .join .row { gap: 20px; } .lobbyleft .join .kicker { font-size: 24px; }
+  .lobbyleft { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 44px; }
   .opts { display: grid; gap: 14px; font-size: 26px; padding: 26px 30px; }
   .opts .row { gap: 14px; flex-wrap: wrap; }
+  .opts .moderow { flex-wrap: nowrap; gap: 10px; } .opts .moderow .tog { padding-left: 18px; padding-right: 18px; white-space: nowrap; }
+  .opts .modeinfo { font-size: 22px; line-height: 1.35; margin-top: -4px; }
+  /* Last resort when the lobby still doesn't fit: let it scroll (mouse wheel / trackpad), Start stays reachable. */
+  .scr.scroll { overflow-y: auto; overscroll-behavior: contain; }
   .tog { border: 3px solid var(--surface2); background: transparent; border-radius: 999px; padding: 10px 22px; font-family: PopB; font-size: 24px; cursor: pointer; color: var(--muted); }
   .tog[aria-pressed="true"] { background: var(--text); color: var(--ink); border-color: var(--text); }
   .scr.tight { padding-top: 44px; padding-bottom: 36px; gap: 20px; }
@@ -100,7 +107,7 @@ function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stag
 addEventListener("resize", fit); fit();
 
 let conn, state, offset = 0, room, decks = [], lastKey = "";
-const show = (...k) => { scr.classList.remove("tight", "tighter"); scr.replaceChildren(...k.filter((x) => x != null && x !== false)); };
+const show = (...k) => { scr.classList.remove("tight", "tighter", "scroll"); scr.replaceChildren(...k.filter((x) => x != null && x !== false)); };
 const primary = (label, fn, extra = {}) => h("button", { class: "btn primary", onclick: fn, ...extra }, label);
 async function act(a) { const r = await conn.act(a); if (r.error) toast(r.error); return r; }
 function next() { if (state && ["question", "write", "reveal", "leaderboard", "story", "question2", ...PITCH_PHASES].includes(state.phase)) act({ type: "next" }); }
@@ -222,9 +229,9 @@ function lobby() {
     ["vote", "🗳 Only Voting", "Vote Agree or Disagree on each take, then guess how many people agree. Closest guess scores most.", { story: false, pitch: { on: false } }],
     ...(s.story && s.story.available ? [["story", "🎬 Story Rounds", `Vote, watch a 2-minute animated story defending the take, then vote again. See who changed their mind. About 3 minutes per take.`, { story: true, pitch: { on: false } }]] : []),
     ["pitch", "🎤 Pitch Rounds", "Players take turns defending a take with slides. The room votes before and after; you score by changing minds. Needs 3+ players.", { story: false, writeRound: false, pitch: { on: true } }]];
-  const modeRow = h("div", { class: "row" }, h("span", { class: "muted" }, "Mode"),
+  const modeRow = h("div", { class: "row moderow" }, h("span", { class: "muted" }, "Mode"),
     MODES.map(([id, label, , set]) => h("button", { class: "tog", "aria-pressed": mode === id, onclick: () => mode === id ? null : act({ type: "settings", settings: set }) }, label)));
-  const modeInfo = h("div", { class: "muted", style: "font-size:22px" }, MODES.find((m) => m[0] === mode)[2]);
+  const modeInfo = h("div", { class: "muted modeinfo" }, MODES.find((m) => m[0] === mode)[2]);
   const pitchRow = ps.on && h("div", { class: "row" },
     ps.on ? [psel("Presenters", ps.maxPresenters, [1, 2, 3, 4, 5, 6], "maxPresenters"),
       ps.hotseat ? null : psel("Prep", ps.prep, [60, 120, 180, 300], "prep", mins),
@@ -240,7 +247,7 @@ function lobby() {
   const sel = (label, val, opts, key) => h("label", { class: "row" }, h("span", { class: "muted" }, label),
     h("select", { class: "field", onchange: (e) => act({ type: "settings", settings: { [key]: Number(e.target.value) } }) },
       opts.map((o) => h("option", { value: o, selected: o === val }, key === "timer" ? `${o}s` : o))));
-  show(
+  show(h("div", { class: "lobbywrap" }, h("div", { class: "lobbyleft" },
     h("div", { class: "join" },
       h("div", { class: "qrwrap" }, h("img", { class: "frame", src: "/art/lobby/qr-frame.png", alt: "" }),
         h("img", { class: "qrimg", src: s.qrUrl, alt: "QR code to join" }), h("img", { class: "scan", src: "/art/lobby/scan-me.png", alt: "" })),
@@ -250,9 +257,8 @@ function lobby() {
         h("div", { class: "kicker" }, "Join on your phone or computer"),
         h("div", { class: "url" }, s.joinHost),
         h("div", { class: "row" }, h("span", { class: "muted", style: "font-size:30px" }, "Game code"), h("span", { class: "code" }, s.code)))),
-    h("div", { class: "row", style: "align-items:flex-start;gap:36px" },
-      h("div", { class: "grow" }, h("div", { class: "kicker", id: "pcount", style: "margin-bottom:14px" }, `${s.players.length} player${s.players.length === 1 ? "" : "s"} · click a name to remove`), chips(false)),
-      h("div", { class: "card opts", style: "width:760px" },
+      h("div", {}, h("div", { class: "kicker", id: "pcount", style: "margin-bottom:14px" }, `${s.players.length} player${s.players.length === 1 ? "" : "s"} · click a name to remove`), chips(false))),
+      h("div", { class: "card opts", style: "width:840px;align-self:flex-start" },
         modeRow, modeInfo,
         mode === "vote" ? h("div", { class: "row" }, h("button", { class: "tog", "aria-pressed": !!st.writeRound, title: "Before the game, everyone writes takes that get mixed in", onclick: () => act({ type: "settings", settings: { writeRound: !st.writeRound } }) }, "✍️ Players write takes")) : null,
         pitchRow || null,
@@ -260,8 +266,6 @@ function lobby() {
         mine.length ? h("div", { class: "row" }, h("span", { class: "muted" }, "Your decks"), ...mine) : null,
         h("div", { class: "row" }, codeIn, h("button", { class: "tog", onclick: async () => { const r = await act({ type: "addDeck", code: codeIn.value }); if (r.ok) toast(`Added “${r.title}”`); } }, "Add deck")),
         h("div", { class: "row" }, sel("Takes", st.rounds, [5, 8, 10, 12, 15], "rounds"), sel("Timer", st.timer, [15, 20, 30, 45, 60], "timer"),
-          null),
-        h("div", { class: "row" },
           h("button", { class: "tog", title: "AI players vote and guess like everyone else. They only see the take.", disabled: s.players.filter((p) => p.bot).length >= 4,
             onclick: () => act({ type: "addBot" }) }, "🤖 + AI player"),
           s.players.some((p) => p.bot) ? h("label", { class: "row" }, h("span", { class: "muted" }, "AI skill"),
@@ -272,9 +276,10 @@ function lobby() {
 }
 // The lobby grows with a scheduled title, extra decks and pitch settings; shrink it so Start never falls off the 1080 stage.
 function fitLobby() {
-  scr.classList.remove("tight", "tighter");
+  scr.classList.remove("tight", "tighter", "scroll");
   if (scr.scrollHeight > 1080) scr.classList.add("tight");
   if (scr.scrollHeight > 1080) scr.classList.add("tighter");
+  if (scr.scrollHeight > 1080) scr.classList.add("scroll");
 }
 
 function writeScreen() {
