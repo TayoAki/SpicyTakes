@@ -145,7 +145,8 @@ function render() {
     return screen(header(), h("div", { class: "card center" },
       h("img", { class: "hero-art pop", src: "/art/phone/waiting.png", alt: "" }),
       h("h2", {}, "You're in!"), h("p", { class: "muted" }, "Look for your name on the big screen. The game starts when the host is ready."),
-      h("p", { class: "dim" }, `${s.playerCount} player${s.playerCount === 1 ? "" : "s"} in the room`)), pitchLobbyBits(s));
+      h("p", { class: "dim" }, `${s.playerCount} player${s.playerCount === 1 ? "" : "s"} in the room`),
+      h("a", { href: "/rules", target: "_blank", rel: "noopener", style: "color:var(--gold);font-family:PopB" }, "How to play")), pitchLobbyBits(s));
   }
   if (s.phase === "write") return renderWrite();
   if (s.phase === "question") return renderQuestion();

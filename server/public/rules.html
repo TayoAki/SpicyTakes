@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to play · Spicy Takes</title>
+<meta name="description" content="The rules of Spicy Takes: how to join, vote, guess the split and score, plus pitch rounds, story rounds, AI players, custom decks and the Roku modes.">
+<meta property="og:title" content="How to play Spicy Takes">
+<meta property="og:description" content="Vote on spicy takes, guess how the room split, and score for reading the room. Every mode and rule in one place.">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="theme-color" content="#240C20">
+<link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/site.css">
+<style>
+  .rules { display: grid; grid-template-columns: 230px 1fr; gap: 34px; align-items: start; }
+  .toc { position: sticky; top: 86px; display: grid; gap: 2px; font-family: PopB; font-size: 15px; }
+  .toc a { color: var(--muted); text-decoration: none; padding: 7px 12px; border-radius: 10px; }
+  .toc a:hover, .toc a.on { background: var(--surface); color: var(--text); }
+  .toc .sub { padding-left: 22px; font-size: 14px; font-family: Pop, sans-serif; }
+  .doc { display: grid; gap: 22px; min-width: 0; }
+  .doc section { scroll-margin-top: 90px; }
+  .doc .card { display: grid; gap: 12px; line-height: 1.55; }
+  .doc h1 { font-size: 52px; margin: 0; } .doc h2 { font-size: 32px; margin: 0; } .doc h3 { font-size: 21px; margin: 6px 0 0; }
+  .doc p, .doc li { color: var(--muted); font-size: 17px; margin: 0; } .doc b { color: var(--text); }
+  .doc ul, .doc ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+  .doc table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  .doc th, .doc td { text-align: left; padding: 9px 10px; border-bottom: 1px solid rgba(255,241,214,.1); vertical-align: top; color: var(--muted); }
+  .doc th { color: var(--text); font-family: PopB; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
+  .doc td b { white-space: nowrap; }
+  .tag { display: inline-block; font-family: PopB; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 3px 10px; color: var(--ink); background: var(--gold); vertical-align: middle; margin-left: 6px; }
+  .formula { font-family: Archivo; font-size: 22px; color: var(--gold); background: rgba(20,6,18,.45); border-radius: 14px; padding: 12px 16px; }
+  .steps { counter-reset: s; list-style: none; padding: 0 !important; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: start; }
+  .steps li::before { content: counter(s); font-family: Archivo; color: var(--ink); background: var(--primary); border-radius: 50%; width: 32px; height: 32px; display: grid; place-items: center; }
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .mode { background: rgba(20,6,18,.4); border-radius: 16px; padding: 14px; display: grid; gap: 6px; text-decoration: none; }
+  .mode b { font-size: 17px; } .mode span { color: var(--muted); font-size: 14px; line-height: 1.4; }
+  .mode:hover { outline: 2px solid var(--gold); }
+  kbd { font-family: PopB; font-size: 14px; background: var(--surface2); color: var(--text); border-radius: 6px; padding: 2px 8px; }
+  .tip { border-left: 4px solid var(--agree); padding: 6px 0 6px 14px; }
+  @media (max-width: 860px) { .rules { grid-template-columns: 1fr; } .toc { position: static; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .toc .sub { display: none; } .doc h1 { font-size: 38px; } }
+</style>
+</head>
+<body class="site">
+<main class="site-main">
+<div class="rules">
+  <nav class="toc" aria-label="On this page">
+    <a href="#start">Quick start</a>
+    <a href="#phones">Play with Phones</a>
+    <a class="sub" href="#scoring">Scoring</a>
+    <a class="sub" href="#verdicts">Verdicts &amp; awards</a>
+    <a href="#write">Write your own takes</a>
+    <a href="#pitch">Pitch rounds</a>
+    <a href="#story">Story rounds</a>
+    <a href="#bots">AI players</a>
+    <a href="#decks">Decks &amp; slides</a>
+    <a href="#schedule">Game nights</a>
+    <a href="#roku">Roku: Remote &amp; Solo</a>
+    <a href="#controls">Controls</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+
+  <div class="doc">
+    <section id="start" class="card">
+      <div class="kicker">How to play</div>
+      <h1>Pick a side. Guess the split.</h1>
+      <p>Spicy Takes is a party game about opinions. Everyone votes <b>Agree</b> or <b>Disagree</b> on a take, then guesses what share of the room agreed. You don't score for your opinion. You score for <b>reading the room</b>.</p>
+      <ol class="steps">
+        <li><p><b>Open a game on a big screen.</b> On a computer, go to <a href="/host">Host a game</a>; on a Roku, open Spicy Takes and choose <b>Play with Phones</b>. The screen shows a 4-letter code and a QR code.</p></li>
+        <li><p><b>Everyone joins.</b> Scan the QR code, or go to this site and type the code. Pick a name and an avatar. No app, no account. 2 to 12 players.</p></li>
+        <li><p><b>Choose your setup and press Start.</b> Pick decks, how many takes (5 to 15) and the timer (15 to 60 seconds). Optional: a writing round, pitch rounds, story rounds or AI players.</p></li>
+        <li><p><b>Vote, guess, reveal, repeat.</b> After the last take: the podium, awards, and an animated recap anyone can replay.</p></li>
+      </ol>
+      <div class="modes">
+        <a class="mode" href="#phones"><b>📱 Play with Phones</b><span>The main game. Vote and predict the room.</span></a>
+        <a class="mode" href="#pitch"><b>🎤 Pitch rounds</b><span>Defend a take with slides. Score by changing minds.</span></a>
+        <a class="mode" href="#story"><b>🎬 Story rounds</b><span>Vote, watch a 2-minute story, vote again.</span></a>
+        <a class="mode" href="#roku"><b>📺 Pass the Remote</b><span>Roku only, no phones. The smaller side scores.</span></a>
+      </div>
+    </section>
+
+    <section id="phones" class="card">
+      <h2>📱 Play with Phones</h2>
+      <p>Each round, the big screen shows a take and a countdown. On your phone:</p>
+      <ol>
+        <li><b>Vote</b> what you really think: Agree or Disagree.</li>
+        <li><b>Predict the room:</b> slide to the percentage of players you think agree (steps of 5).</li>
+        <li><b>Lock it in.</b> Votes stay secret: the screen only shows who has locked in.</li>
+      </ol>
+      <p>The round ends when everyone locks in, the timer runs out, or the host moves on. Then the reveal: the split, a verdict, who voted what, each guess and the points.</p>
+      <p class="tip">Your own vote never changes your score, so there's never a reason to lie. Vote honestly, then guess what everyone else did.</p>
+    </section>
+
+    <section id="scoring" class="card">
+      <h2>Scoring</h2>
+      <div class="formula">Points = 1,000 × (1 − how far off you were ÷ 50)</div>
+      <table>
+        <tr><th>How close</th><th>Points</th></tr>
+        <tr><td>Exact (you guessed 40%, the room was 40%)</td><td><b>1,000</b></td></tr>
+        <tr><td>10 points off</td><td><b>800</b></td></tr>
+        <tr><td>25 points off</td><td><b>500</b></td></tr>
+        <tr><td>50 or more off</td><td><b>0</b></td></tr>
+        <tr><td>Speed bonus (only if you scored)</td><td><b>up to +200</b> for answering early</td></tr>
+      </table>
+      <p>Every round scores, even ties and unanimous votes, because a unanimous room is something you can predict. Ties on the final scoreboard share a place.</p>
+    </section>
+
+    <section id="verdicts" class="card">
+      <h2>Verdicts &amp; awards</h2>
+      <table>
+        <tr><th>Verdict</th><th>When</th></tr>
+        <tr><td><b>Hive Mind</b></td><td>Everyone voted the same way.</td></tr>
+        <tr><td><b>Lone Wolf</b></td><td>Exactly one person stood alone (3+ players).</td></tr>
+        <tr><td><b>Unpopular Take</b></td><td>A smaller side, with more than one person on it.</td></tr>
+        <tr><td><b>Split Decision</b></td><td>A perfect tie.</td></tr>
+      </table>
+      <p>Being on the smaller side earns no points, but it counts toward awards. At the end:</p>
+      <ul>
+        <li><b>Mind Reader:</b> the most exact guesses (or the closest best guess).</li>
+        <li><b>Most Unpopular:</b> stood on the smaller side most often.</li>
+        <li><b>Quick Draw:</b> fastest average answer.</li>
+        <li><b>Mainstream Machine:</b> sided with the majority most often.</li>
+      </ul>
+    </section>
+
+    <section id="write" class="card">
+      <h2>✍️ Write your own takes <span class="tag">optional</span></h2>
+      <p>Turn on <b>Players write takes</b> in the lobby. Before the first take, every phone becomes a writing pad: each player writes up to 2 takes (up to 120 characters) in 75 seconds.</p>
+      <ul>
+        <li>Room takes are mixed in with the deck's takes, about every other round, and marked <b>Written in this room</b>.</li>
+        <li>The author stays anonymous, and room takes are never saved anywhere after the game.</li>
+        <li>A word filter keeps it friendly.</li>
+      </ul>
+    </section>
+
+    <section id="pitch" class="card">
+      <h2>🎤 Pitch rounds <span class="tag">3+ players</span></h2>
+      <p>Some players are dealt a take most people disagree with, and have to defend it with slides. The host picks how many presenters (1 to 6), prep time (1 to 5 minutes), pitch length (1 to 5 minutes) and Q&amp;A time (up to 3 minutes). <b>Hot seat</b> skips prep entirely. Anyone can tap <b>I'd rather not pitch</b>.</p>
+      <h3>How a pitch round goes</h3>
+      <ol class="steps">
+        <li><p><b>The deal.</b> Presenters see their take. Don't like it? Swap once, in the first 20 seconds.</p></li>
+        <li><p><b>Prep.</b> Use the ready-made 6-slide deck, or tap <b>Make it mine</b>: give your best reason, a story and a tone, and get personal slides. Everyone else keeps playing normal rounds meanwhile.</p></li>
+        <li><p><b>Vote before.</b> The audience votes on the take and predicts how the room will vote after the pitch.</p></li>
+        <li><p><b>The pitch.</b> The presenter's phone becomes the clicker, with a speaker note for each slide. The audience sends emoji reactions and questions, and upvotes the best ones.</p></li>
+        <li><p><b>Q&amp;A.</b> The presenter picks questions to put on the big screen and answers them out loud.</p></li>
+        <li><p><b>Vote again.</b> The reveal shows before and after: <b>Mind Changer</b>, <b>Room Held</b> or <b>Backfired</b>.</p></li>
+      </ol>
+      <h3>Scoring</h3>
+      <table>
+        <tr><th>Who</th><th>Points</th></tr>
+        <tr><td><b>Presenter</b>, fewer than 6 voters</td><td>400 for each voter who switched toward the take (minus any who switched away)</td></tr>
+        <tr><td><b>Presenter</b>, 6+ voters</td><td>50 for each percentage point the room swung toward the take</td></tr>
+        <tr><td><b>Audience</b></td><td>Up to 1,000 for predicting the after-vote, same formula as the main game</td></tr>
+      </table>
+      <p>Fair play: a voter who switches toward every presenter counts half, so friends can't farm points. Pitch awards include <b>Silver Tongue</b> (most minds changed), <b>Devil's Advocate</b> (defended the least popular take), <b>Open Mind</b> (switched most), <b>Brick Wall</b> (never budged), <b>Fortune Teller</b> (best swing guesses) and <b>Hot Seat</b> (faced the most-upvoted questions).</p>
+    </section>
+
+    <section id="story" class="card">
+      <h2>🎬 Story rounds</h2>
+      <p>Turn on <b>Story rounds</b> in the lobby. Each take plays out like this:</p>
+      <ol class="steps">
+        <li><p><b>Vote</b> Agree or Disagree, and predict what % will agree <b>after the story</b>.</p></li>
+        <li><p><b>Watch.</b> A narrated, animated story of about 2 minutes defends the take on the big screen. The host can press <kbd>Enter</kbd> to skip.</p></li>
+        <li><p><b>Vote again</b> (20 seconds). Same buttons, one tap.</p></li>
+        <li><p><b>Reveal:</b> before → after, Mind Changer / Room Held / Backfired, and who switched.</p></li>
+      </ol>
+      <p>Your guess is scored against the vote after the story, so the game is predicting how persuasive it will be. Facts in the stories come with their sources on screen, labelled by how sure they are. Story rounds use built-in takes that have a story (8 so far, about 3 minutes per take), and replace pitch rounds and the writing round for that game. <a href="/story/food-02">Watch an example</a>.</p>
+    </section>
+
+    <section id="bots" class="card">
+      <h2>🤖 AI players</h2>
+      <p>Short on people? The host can add up to <b>4 AI players</b> from the lobby and set their skill: <b>Easy</b>, <b>Medium</b> or <b>Sharp</b>.</p>
+      <ul>
+        <li>They only see the take, never anyone's votes. Their guesses come from how people generally feel about the take, with more wobble on Easy.</li>
+        <li>They vote in story and pitch rounds, and sometimes change their minds. They never present, ask questions or write takes.</li>
+        <li>To remove one, click its name in the lobby.</li>
+      </ul>
+    </section>
+
+    <section id="decks" class="card">
+      <h2>🃏 Decks &amp; slides</h2>
+      <p>Five built-in decks with 40 takes each: <b>Everyday Takes</b>, <b>Food Fights</b>, <b>Pop Culture &amp; Tech</b>, <b>Life &amp; Work</b> and <b>Extra Spicy</b>.</p>
+      <h3>Make your own deck</h3>
+      <ul>
+        <li>Go to <a href="/create">Make a deck</a>: a title and 3 to 100 takes, up to 120 characters each. Saving gives you a 6-letter deck code.</li>
+        <li>In the TV lobby, type the code and press <b>Add deck</b>. Signed-in hosts see their saved decks there automatically.</li>
+        <li>Without an account, keep your private edit link: it's the only way to edit the deck later.</li>
+      </ul>
+      <h3>Slides for pitch rounds</h3>
+      <p>Press <b>🎞 Slides</b> next to any take to open the slide editor: layouts, GIFs and pictures (upload, paste a Giphy/Tenor/Imgur link, or search free photos), stickers, text boxes, themes, transitions and speaker notes. Takes with slides get dealt to presenters first when the deck is in a pitch game.</p>
+      <p><b>Make it with AI</b> (free account needed): answer a few questions, review the research (each fact shows its source and how sure it is), approve an outline, and get finished slides to edit.</p>
+    </section>
+
+    <section id="schedule" class="card">
+      <h2>📅 Game nights</h2>
+      <p>With a free host account (email and password), you can <a href="/schedule">schedule a game</a>: title, date and time, decks, number of takes, and a note for guests. You get an invite page to share with a countdown, calendar links and, if you choose, a preview of the takes. At game time, press <b>Open the room</b> on the invite page. Your past games and their recaps live on your dashboard.</p>
+    </section>
+
+    <section id="roku" class="card">
+      <h2>📺 On Roku: Pass the Remote &amp; Solo</h2>
+      <h3>Pass the Remote <span class="tag">2–8 players, no phones</span></h3>
+      <p>Add players by name, pick decks, and pass one remote around. Someone reads the take aloud; then each player, in turn, votes in secret while everyone else looks away, and guesses <b>how many</b> players agree. In this mode, being unpopular is the point:</p>
+      <table>
+        <tr><th>Result</th><th>Points</th></tr>
+        <tr><td>You voted with the smaller side</td><td><b>+2</b></td></tr>
+        <tr><td>You were the only one on it (3+ players)</td><td><b>+1</b> more</td></tr>
+        <tr><td>Your count guess was exactly right (Mind Reader)</td><td><b>+1</b></td></tr>
+        <tr><td>Tie or everyone agreed</td><td>No unpopular bonus</td></tr>
+      </table>
+      <p>Mind Reader guesses and the number of takes (8 by default) can be changed in Settings.</p>
+      <h3>Solo: You vs. the Crowd</h3>
+      <p>One player votes on each take and sees how a crowd estimate voted. At the end you get an unpopularity score and a title, from <b>Mainstream Machine</b> to <b>Chaos Agent</b>.</p>
+    </section>
+
+    <section id="controls" class="card">
+      <h2>⌨️ Controls</h2>
+      <table>
+        <tr><th>Where</th><th>Keys</th></tr>
+        <tr><td><b>Playing on a computer</b></td><td><kbd>A</kbd>/<kbd>←</kbd> Disagree · <kbd>D</kbd>/<kbd>→</kbd> Agree · <kbd>↑</kbd><kbd>↓</kbd> or <kbd>0</kbd>–<kbd>9</kbd> set your guess · <kbd>Enter</kbd> lock in</td></tr>
+        <tr><td><b>Host screen</b></td><td><kbd>Enter</kbd> or <kbd>Space</kbd>: start, end voting, next screen, skip a story, play again · <kbd>←</kbd><kbd>→</kbd> move pitch slides</td></tr>
+        <tr><td><b>Roku remote</b></td><td>Arrows to move, <b>OK</b> to choose, <b>Back</b> to go back (asks before quitting a game)</td></tr>
+      </table>
+    </section>
+
+    <section id="faq" class="card">
+      <h2>FAQ</h2>
+      <h3>Do players need an account or an app?</h3><p>No. Players just need the game code. Only hosts who want saved decks, scheduled games or AI decks need a free account.</p>
+      <h3>How many people can play?</h3><p>2 to 12 in a phone game (pitch rounds need 3). Pass the Remote takes 2 to 8.</p>
+      <h3>Someone's phone died or they closed the tab.</h3><p>Open the game link again on the same phone; it remembers them. Or join again with the code.</p>
+      <h3>Can we play over a video call?</h3><p>Yes. Host from a browser and share your screen; everyone joins from their own phone or computer.</p>
+      <h3>Can the host play too?</h3><p>Yes: join from your phone like everyone else, while the big screen runs the game.</p>
+      <h3>Are votes really secret?</h3><p>Yes. Nobody sees anyone's vote until the reveal, and the AI players can't see them either.</p>
+      <h3>Is it family-friendly?</h3><p>The built-in decks are, apart from <b>Extra Spicy</b>, which has bolder takes for brave rooms. A word filter checks everything players write.</p>
+    </section>
+    <p class="foot">Ready? <a href="/host">Host a game</a> · <a href="/">Join with a code</a></p>
+  </div>
+</div>
+</main>
+<script src="/common.js"></script>
+<script src="/site-nav.js"></script>
+<script>
+  SITE.mount();
+  // highlight the section in view
+  const links = [...document.querySelectorAll(".toc a")];
+  const obs = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) links.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+  }), { rootMargin: "-40% 0px -55% 0px" });
+  document.querySelectorAll(".doc section").forEach((s) => obs.observe(s));
+</script>
+</body>
+</html>

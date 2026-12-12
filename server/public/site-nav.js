@@ -11,7 +11,8 @@ const SITE = (() => {
     const links = h("div", { class: "links" },
       h("a", { href: "/play", class: "keep" }, "Join a game"),
       h("a", { href: "/host" }, "Host now"),
-      h("a", { href: "/create" }, "Make a deck"));
+      h("a", { href: "/create" }, "Make a deck"),
+      h("a", { href: "/rules" }, "How to play"));
     const nav = h("nav", { class: "site-nav", "aria-label": "Main" },
       h("div", { class: "in" }, h("a", { class: "brand", href: "/" }, h("img", { src: "/img/brand.png", alt: "Spicy Takes home" })), links));
     document.body.prepend(nav);
