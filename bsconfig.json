@@ -1,6 +1,14 @@
 {
   "rootDir": "./",
-  "files": ["manifest", "source/**/*", "components/**/*", "images/**/*", "fonts/**/*.ttf", "data/**/*"],
+  "files": [
+    "manifest",
+    "source/**/*",
+    "components/**/*",
+    "images/**/*",
+    "fonts/**/*.ttf",
+    "data/**/*",
+    "sounds/**/*"
+  ],
   "createPackage": false,
-  "stagingDir": "/tmp/bsc-staging"
+  "stagingDir": ".roku-staging"
 }

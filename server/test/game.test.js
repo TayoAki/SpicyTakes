@@ -162,3 +162,15 @@ test("recap: rounds, votes and final standings at the podium only", () => {
   assert.equal(rc.players[0].rank, 1);
   assert.ok(rc.players.every((p) => p.avatar));
 });
+
+test('Roku hosts cannot enable browser-only Story or Pitch rounds', () => {
+  const room = new Room({ hostType: 'roku', settings: { story: true, pitch: { on: true } } });
+  assert.equal(room.settings.story, false);
+  assert.equal(room.settings.pitch.on, false);
+  assert.match(room.updateSettings({ story: true }).error, /browser host/);
+  assert.match(room.updateSettings({ pitch: { on: true } }).error, /browser host/);
+  assert.equal(room.settings.story, false);
+  assert.equal(room.settings.pitch.on, false);
+  assert.equal(room.updateSettings({ writeRound: true }).ok, true);
+  assert.equal(room.settings.writeRound, true);
+});

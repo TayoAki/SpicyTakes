@@ -14,8 +14,8 @@ sub onData()
     m.s = m.top.data.settings
     defs = [
         { key: "rounds", title: "Takes per game", help: "How many opinions you'll argue about." }
-        { key: "mindReader", title: "Mind Reader bonus", help: "After voting, guess how many players agree. Exact guess = +1." }
-        { key: "crowdInParty", title: "Show crowd estimate in party mode", help: "Reveal how the wider crowd voted after each round." }
+        { key: "mindReader", title: "Mind Reader bonus", help: "Exact count guess = +1. Always on for two players." }
+        { key: "crowdInParty", title: "Show crowd estimate in party mode", help: "Reveal estimates blended from seed values and votes on this TV." }
         { key: "reset", title: "Reset crowd history", help: "Forget votes cast on this TV. Seed estimates stay." }
     ]
     for i = 0 to defs.count() - 1

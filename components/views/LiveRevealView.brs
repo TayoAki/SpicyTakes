@@ -117,13 +117,14 @@ sub finishReveal(d as Object, r as Object)
         sorted[j + 1] = cur
     end for
     for i = 0 to sorted.count() - 1
-        if i < 6
+        if i < 12
             p = sorted[i]
-            ry = 600 + i * 56
+            ry = 670 + (i mod 6) * 38
+            rx = 150 + Int(i / 6) * 840
             av = ""
             if p.avatar <> invalid then av = p.avatar
-            UO_Chip(m.top, p.name, UO_Hex(p.color), 150, ry, 44, false, av)
-            UO_Label(m.top, p.name, 30, t.text, 210, ry + 2, 260, 0, "left", "bold")
+            UO_Chip(m.top, p.name, UO_Hex(p.color), rx, ry, 32, false, av)
+            UO_Label(m.top, p.name, 22, t.text, rx + 44, ry, 220, 0, "left", "bold")
             vt = "no answer"
             vc = t.dim
             if p.vote = "agree"
@@ -133,9 +134,9 @@ sub finishReveal(d as Object, r as Object)
                 vt = "DISAGREE"
                 vc = t.disagree
             end if
-            UO_Label(m.top, vt, 28, vc, 480, ry + 4, 220, 0, "left", "bold")
-            if p.vote <> invalid then UO_Label(m.top, "guessed " + p.predict.ToStr() + "%", 28, t.muted, 700, ry + 4, 240, 0, "left", "medium")
-            if p.points > 0 then UO_Label(m.top, "+" + UO_Num(p.points), 30, t.gold, 900, ry + 2, 200, 0, "right", "display")
+            UO_Label(m.top, vt, 20, vc, rx + 280, ry, 140, 0, "left", "bold")
+            if p.vote <> invalid then UO_Label(m.top, "guess " + p.predict.ToStr() + "%", 20, t.muted, rx + 430, ry, 150, 0, "left", "medium")
+            if p.points > 0 then UO_Label(m.top, "+" + UO_Num(p.points), 22, t.gold, rx + 600, ry, 180, 0, "right", "display")
         end if
     end for
     label = "Leaderboard"

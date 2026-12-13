@@ -10,7 +10,10 @@
   },
   "scripts": {
     "start": "node server/index.js",
-    "test": "node --test --test-force-exit server/test/*.test.js"
+    "test": "node --test --test-force-exit server/test/*.test.js",
+    "validate:roku": "bsc --project bsconfig.json",
+    "test:roku": "node --test test/roku.test.js",
+    "package:roku": "npm run validate:roku && python3 tools/package_roku.py"
   },
   "dependencies": {
     "better-auth": "^1.7.30",
@@ -19,5 +22,12 @@
     "pg": "^8.13.1",
     "qrcode": "^1.5.4",
     "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@rokucommunity/brs": "0.47.6",
+    "brighterscript": "0.73.9"
+  },
+  "overrides": {
+    "decode-uri-component": "^0.5.1"
   }
 }
