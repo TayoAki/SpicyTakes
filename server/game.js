@@ -57,6 +57,7 @@ class Room {
       pitch: pitchgame.applySettings(pitchgame.defaultSettings(), settings.pitch),
       story: !!settings.story,
     };
+    if (this.hostType === "roku") { this.settings.story = false; this.settings.pitch.on = false; }
     if (this.settings.story) { this.settings.pitch.on = false; this.settings.writeRound = false; }
     this.pitch = null;
     this.customDecks = decks; // code -> {title, takes[]}
@@ -120,6 +121,7 @@ class Room {
   // ---------- host settings ----------
   updateSettings(s) {
     if (this.phase !== "lobby") return { error: "Settings can only change in the lobby." };
+    if (this.hostType === "roku" && (s.story || (s.pitch && s.pitch.on))) return { error: "Story and Pitch rounds require a browser host." };
     if (s.rounds !== undefined) this.settings.rounds = clampInt(s.rounds, 3, 20, this.settings.rounds);
     if (s.timer !== undefined) this.settings.timer = clampInt(s.timer, 10, 90, this.settings.timer);
     if (Array.isArray(s.decks)) {

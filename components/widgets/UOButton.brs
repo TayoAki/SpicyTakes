@@ -52,4 +52,14 @@ sub render()
     m.top.scaleRotateCenter = [w / 2, h / 2]
     if focused then m.top.scale = [1.05, 1.05] else m.top.scale = [1.0, 1.0]
     if m.top.isEnabled then m.top.opacity = 1.0 else m.top.opacity = 0.35
+    if focused and m.top.text <> ""
+        speech = m.top.text
+        if not m.top.isEnabled then speech = speech + ", unavailable"
+        if m.lastSpeech <> speech
+            UO_Speak(speech)
+            m.lastSpeech = speech
+        end if
+    else
+        m.lastSpeech = ""
+    end if
 end sub

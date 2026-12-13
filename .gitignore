@@ -3,3 +3,6 @@ node_modules/
 server/.data/
 dist/
 tools/stories/.voices/
+.roku-staging/
+artifacts/
+__pycache__/

@@ -5,8 +5,6 @@ sub Main(args as Dynamic)
     screen.setMessagePort(port)
     scene = screen.CreateScene("MainScene")
     screen.show()
-    ' Roku certification: signal launch complete once the first view is up
-    scene.signalBeacon("AppLaunchComplete")
 
     while true
         msg = wait(0, port)

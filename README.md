@@ -7,8 +7,8 @@ A party game where **hot takes meet the room**. It plays three ways:
 - **Solo**: you against the crowd estimate.
 
 - Built with Roku SceneGraph + BrightScript, FHD (1920×1080)
-- 1 to 8 players, one remote, no phones needed
-- 5 decks, 80 original takes (`data/opinions.json`)
+- 1 solo player, 2 to 8 players sharing the remote, or up to 12 players on phones
+- 5 decks, 200 original takes (`data/opinions.json`)
 - Full UI and flow specs with Mobbin references: **[docs/README.md](docs/README.md)**
 - Illustrated edition: pepper-host brand, stage background and sticker art for decks, votes, ballot and trophy (`images/`, masters in `art/`)
 
@@ -30,13 +30,15 @@ Deployed on Railway with Postgres (`DATABASE_URL`). Set `apiBase` in `data/confi
 To rebuild the zip after changes (from this folder):
 
 ```bash
-zip -qr dist/SpicyTakes.zip manifest source components images fonts data sounds
+npm ci
+npm run test:roku
+npm run package:roku
 ```
 
 To validate the BrightScript before sideloading (optional):
 
 ```bash
-npm i -g brighterscript && bsc     # uses bsconfig.json, no package created
+npm run validate:roku     # uses bsconfig.json, no package created
 ```
 
 ## Project layout
@@ -86,9 +88,11 @@ Add takes to `tools/make_data.py` and run `python3 tools/make_data.py`, or edit 
 
 ## Before submitting to the Roku Channel Store
 
-- Test on a low-end device (Roku Express) and an FHD/4K device. Check for text clipping with long player names.
-- Add store artwork (poster images at Roku's current required sizes) and a privacy note. The channel stores names and votes only on the device.
-- The channel uses `StandardMessageDialog` / `StandardKeyboardDialog`, which need Roku OS 10 or later.
+See [the release checklist](docs/roku-store/RELEASE-CHECKLIST.md). Build `1.0.00002` removes the unsupported input-launch flag, waits for Home rendering before signaling launch, and fixes 12-player results and shared ranks.
+
+`npm run package:roku` validates BrightScript, creates a fresh deterministic ZIP, verifies every payload file, and enforces the 4 MB limit. It writes `dist/SpicyTakes.zip` and `dist/SpicyTakes-build.json`. The ZIP is a sideload artifact; it is not an encrypted `.pkg`. Use the Roku Development Application Installer with your signing key when the submission workflow requires a signed package.
+
+The privacy/support updates are server pages and require deployment of the server changes. They are not deployed by installing the Roku ZIP.
 
 ## Simulated playtests
 

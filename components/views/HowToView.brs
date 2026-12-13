@@ -18,9 +18,10 @@ sub init()
         lbl = UO_Label(m.top, s.body, 30, t.muted, x + 48, 486, 410, 170, "left", "medium")
         lbl.wrap = true
     end for
-    UO_Panel(m.top, 170, 710, 1580, 150, t.surface2)
-    UO_Label(m.top, "SCORING", 26, t.gold, 220, 740, 0, 0, "left", "bold")
+    UO_Panel(m.top, 170, 710, 1580, 190, t.surface2)
+    UO_Label(m.top, "PASS THE REMOTE SCORING", 26, t.gold, 220, 740, 0, 0, "left", "bold")
     UO_Label(m.top, "+2  Unpopular take    +1  Lone wolf (only one on the small side)    +1  Mind reader (exact guess)", 32, t.text, 220, 788, 1500, 0, "left", "bold")
+    UO_Label(m.top, "Two players: Mind Reader stays on; exact guesses are the only points.", 26, t.muted, 220, 850, 1500, 40)
     b = UO_Button(m.top, "Got it", 170, 920, 360, 92, "primary")
     b.isFocused = true
 end sub

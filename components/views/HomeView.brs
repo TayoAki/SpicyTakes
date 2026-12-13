@@ -45,6 +45,12 @@ sub init()
     m.timer.observeField("fire", "nextSample")
     updateFocus()
     UO_Enter(m.top, "hero", 190, 150, 870, 0.1)
+    m.top.enableRenderTracking = true
+    m.top.observeField("renderTracking", "onHomeRendered")
+    m.readyTimer = m.top.createChild("Timer")
+    m.readyTimer.duration = 0.6
+    m.readyTimer.observeField("fire", "onHomeAnimationDone")
+    m.readyTimer.control = "start"
 end sub
 
 sub onData()
@@ -96,4 +102,31 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         return true
     end if
     return false
+end function
+
+sub onHomeAnimationDone()
+    m.animationDone = true
+    m.readyTimer.duration = 0.1
+    m.readyTimer.repeat = true
+    m.readyTimer.control = "start"
+    onHomeRendered()
+end sub
+
+sub onHomeRendered()
+    if m.animationDone = true and m.top.renderTracking = "full"
+        if homeImagesReady(m.top)
+            m.readyTimer.control = "stop"
+            m.top.ready = true
+        end if
+    end if
+end sub
+
+function homeImagesReady(node as Object) as Boolean
+    if node.isSubtype("Poster")
+        if node.uri <> "" and node.loadStatus <> "ready" then return false
+    end if
+    for each child in node.getChildren(-1, 0)
+        if not homeImagesReady(child) then return false
+    end for
+    return true
 end function

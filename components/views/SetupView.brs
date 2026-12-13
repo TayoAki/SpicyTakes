@@ -48,7 +48,7 @@ sub render()
         if focused then UO_Panel(m.gridLayer, x - 12, y - 12, 364, 284, m.t.text, "pkg:/images/ring_card.9.png")
         if i < m.players.count()
             UO_Panel(m.gridLayer, x, y, 340, 260, m.t.surface)
-            badge = UO_Chip(m.gridLayer, m.players[i], colors[i mod 8], x + 110, y + 36, 120, true)
+            badge = UO_Chip(m.gridLayer, m.players[i].name, colors[m.players[i].colorIndex], x + 110, y + 36, 120, true)
             if i = m.newBadge
                 badge.id = "joinedBadge"
                 UO_Pop(m.gridLayer, badge, 120)
@@ -71,6 +71,7 @@ sub render()
         m.hint.text = "Add at least 2 players to continue."
     else if m.zone = "grid" and m.idx < m.players.count()
         m.hint.text = "OK on a player to rename or remove them."
+        if m.players.count() = 2 then m.hint.text = "Two players: exact Mind Reader guesses score +1."
     else
         m.hint.text = ""
     end if
@@ -84,8 +85,12 @@ end sub
 sub openKeyboard(title as String, initial as String)
     dlg = CreateObject("roSGNode", "StandardKeyboardDialog")
     dlg.title = title
-    dlg.message = ["Up to 12 characters."]
-    dlg.text = initial
+    message = "Up to 12 characters."
+    if initial <> "" then message = "Replacing " + initial + ". Up to 12 characters."
+    dlg.message = [message]
+    dlg.text = ""
+    dlg.textEditBox.maxTextLength = 12
+    dlg.textEditBox.cursorPosition = 0
     dlg.buttons = ["Save", "Cancel"]
     dlg.observeField("buttonSelected", "onKeyboardButton")
     dlg.observeField("wasClosed", "onDialogClosed")
@@ -98,12 +103,12 @@ sub onKeyboardButton(evt as Object)
     name = dlg.text.Trim()
     dlg.close = true
     if idx <> 0 or name = "" then return
-    if Len(name) > 12 then name = Left(name, 12)
+    name = UO_UniquePlayerName(name, m.players, m.editIdx)
     if m.editIdx >= 0
-        m.players[m.editIdx] = name
+        m.players[m.editIdx].name = name
     else
         m.newBadge = m.players.count()
-        m.players.push(uniqueName(name))
+        m.players.push({ name: name, colorIndex: UO_FreePlayerColor(m.players) })
         m.idx = m.players.count()
         if m.players.count() = 8 then m.idx = 7
     end if
@@ -111,27 +116,10 @@ sub onKeyboardButton(evt as Object)
     emitPlayers()
 end sub
 
-function uniqueName(name as String) as String
-    candidate = name
-    n = 2
-    taken = true
-    while taken
-        taken = false
-        for each p in m.players
-            if LCase(p) = LCase(candidate) then taken = true
-        end for
-        if taken
-            candidate = name + " " + n.ToStr()
-            n = n + 1
-        end if
-    end while
-    return candidate
-end function
-
 sub openPlayerMenu(i as Integer)
     m.editIdx = i
     dlg = CreateObject("roSGNode", "StandardMessageDialog")
-    dlg.title = m.players[i]
+    dlg.title = m.players[i].name
     dlg.message = ["What do you want to do?"]
     dlg.buttons = ["Rename", "Remove", "Cancel"]
     dlg.observeField("buttonSelected", "onPlayerMenuButton")
@@ -144,7 +132,7 @@ sub onPlayerMenuButton(evt as Object)
     idx = evt.getData()
     dlg.close = true
     if idx = 0
-        openKeyboard("Rename player", m.players[m.editIdx])
+        openKeyboard("Rename player", m.players[m.editIdx].name)
     else if idx = 1
         m.players.delete(m.editIdx)
         m.editIdx = -1

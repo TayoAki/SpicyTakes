@@ -223,3 +223,146 @@ function UO_AwardArt(title as String) as String
     if t = "mainstream machine" then return "pkg:/images/awards/mainstream-machine.png"
     return "pkg:/images/awards/most-unpopular.png"
 end function
+
+' Competition ranks (1, 2, 2, 4). Copy rows so display fields do not mutate game state.
+function UO_RankedRows(rows as Object) as Object
+    out = []
+    for each row in rows
+        copy = {}
+        copy.Append(row)
+        out.push(copy)
+    end for
+    for i = 1 to out.count() - 1
+        current = out[i]
+        j = i - 1
+        while j >= 0
+            if out[j].score >= current.score then exit while
+            out[j + 1] = out[j]
+            j = j - 1
+        end while
+        out[j + 1] = current
+    end for
+    rank = 1
+    for i = 0 to out.count() - 1
+        if i > 0
+            if out[i].score <> out[i - 1].score then rank = i + 1
+        end if
+        out[i].rank = rank
+    end for
+    return out
+end function
+
+function UO_WinnerHeadline(rows as Object, live = false as Boolean) as String
+    if rows.count() = 0 then return "Game over"
+    names = []
+    for each row in rows
+        if row.score = rows[0].score then names.push(row.name)
+    end for
+    if names.count() > 2 then return names.count().ToStr() + " players tie for the win!"
+    if names.count() = 2 then return UO_JoinNames(names) + " tie for the win!"
+    if live then return names[0] + " reads the room best!"
+    return names[0] + " wins!"
+end function
+
+function UO_ScoreLayout(count as Integer) as Object
+    if count > 8 then return { height: 58, gap: 6, chip: 42, font: 28 }
+    return { height: 84, gap: 10, chip: 60, font: 38 }
+end function
+
+function UO_MindReaderEnabled(count as Integer, requested as Boolean) as Boolean
+    ' With two voters there can be no minority, so exact guesses are the scoring rule.
+    return count = 2 or requested
+end function
+
+function UO_FreePlayerColor(players as Object) as Integer
+    used = {}
+    for each player in players
+        used[player.colorIndex.ToStr()] = true
+    end for
+    for i = 0 to 7
+        if not used.DoesExist(i.ToStr()) then return i
+    end for
+    return 0
+end function
+
+' Migrate the original array of names without discarding saved rosters.
+function UO_NormalizePlayers(saved as Object) as Object
+    players = []
+    for each entry in saved
+        name = ""
+        ci = -1
+        if type(entry) = "String" or type(entry) = "roString"
+            name = entry
+        else if type(entry) = "roAssociativeArray"
+            if entry.name <> invalid then name = entry.name
+            if entry.colorIndex <> invalid then ci = entry.colorIndex
+        end if
+        name = Left(name.Trim(), 12)
+        if name <> "" and players.count() < 8
+            for each player in players
+                if player.colorIndex = ci then ci = -1
+            end for
+            if ci < 0 or ci > 7 then ci = UO_FreePlayerColor(players)
+            players.push({ name: name, colorIndex: ci })
+        end if
+    end for
+    return players
+end function
+
+function UO_UniquePlayerName(name as String, players as Object, exceptIndex = -1 as Integer) as String
+    base = Left(name.Trim(), 12)
+    candidate = base
+    suffixNumber = 2
+    while true
+        taken = false
+        for i = 0 to players.count() - 1
+            if i <> exceptIndex
+                if LCase(players[i].name) = LCase(candidate) then taken = true
+            end if
+        end for
+        if not taken then return candidate
+        suffix = " " + suffixNumber.ToStr()
+        candidate = Left(base, 12 - Len(suffix)) + suffix
+        suffixNumber = suffixNumber + 1
+    end while
+end function
+
+' Unseen takes first, then least-recently-seen takes when a deck is exhausted.
+' Input pool is already shuffled. History stores only takes actually displayed.
+function UO_TakeQueue(pool as Object, history as Object) as Object
+    known = {}
+    byId = {}
+    for each id in history
+        known[id] = true
+    end for
+    queue = []
+    for each take in pool
+        byId[take.id] = take
+        if not known.DoesExist(take.id) then queue.push(take)
+    end for
+    for each id in history
+        if byId.DoesExist(id)
+            queue.push(byId[id])
+            byId.Delete(id)
+        end if
+    end for
+    return queue
+end function
+
+function UO_RememberTake(history as Object, id as String, limit as Integer) as Object
+    out = []
+    for each oldId in history
+        if oldId <> id then out.push(oldId)
+    end for
+    out.push(id)
+    while out.count() > limit
+        out.shift()
+    end while
+    return out
+end function
+
+' roAudioGuide respects the user's global Screen Reader setting.
+sub UO_Speak(text as String)
+    if m.audioGuide = invalid then m.audioGuide = CreateObject("roAudioGuide")
+    if m.audioGuide <> invalid then m.audioGuide.Say(text, true, true)
+end sub

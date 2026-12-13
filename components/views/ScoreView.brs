@@ -12,9 +12,10 @@ sub onData()
     d = m.top.data
     m.subLbl.text = "After round " + d.round.ToStr() + " of " + d.total.ToStr()
     if d.isLast then m.btn.text = "Final results"
-    rows = d.rows
-    rowH = 84
-    gap = 10
+    rows = UO_RankedRows(d.rows)
+    layout = UO_ScoreLayout(rows.count())
+    rowH = layout.height
+    gap = layout.gap
     for i = 0 to rows.count() - 1
         r = rows[i]
         g = m.top.createChild("Group")
@@ -22,22 +23,22 @@ sub onData()
         y = 240 + i * (rowH + gap)
         g.translation = [260, y]
         bgc = m.t.surface
-        if i = 0 and r.score > 0 then bgc = m.t.surface2
+        if r.rank = 1 and r.score > 0 then bgc = m.t.surface2
         UO_Panel(g, 0, 0, 1400, rowH, bgc, "pkg:/images/rr16.9.png")
-        if i = 0 and r.score > 0 then UO_Panel(g, 0, 0, 1400, rowH, m.t.gold, "pkg:/images/ring_sel.9.png")
-        rank = UO_Label(g, (i + 1).ToStr(), 40, m.t.muted, 30, 0, 60, rowH, "center", "display")
+        if r.rank = 1 and r.score > 0 then UO_Panel(g, 0, 0, 1400, rowH, m.t.gold, "pkg:/images/ring_sel.9.png")
+        rank = UO_Label(g, r.rank.ToStr(), layout.font, m.t.muted, 30, 0, 60, rowH, "center", "display")
         rank.vertAlign = "center"
         av = ""
         if r.avatar <> invalid then av = r.avatar
-        UO_Chip(g, r.name, r.color, 120, 12, 60, false, av)
-        nm = UO_Label(g, r.name, 38, m.t.text, 210, 0, 700, rowH, "left", "bold")
+        UO_Chip(g, r.name, r.color, 120, (rowH - layout.chip) / 2, layout.chip, false, av)
+        nm = UO_Label(g, r.name, layout.font, m.t.text, 210, 0, 700, rowH, "left", "bold")
         nm.vertAlign = "center"
         if r.delta > 0
-            UO_Panel(g, 960, 18, 160, 48, m.t.gold, "pkg:/images/rr16.9.png")
-            dl = UO_Label(g, "+" + UO_Num(r.delta), 28, m.t.ink, 960, 18, 160, 48, "center", "bold")
+            UO_Panel(g, 960, 6, 160, rowH - 12, m.t.gold, "pkg:/images/rr16.9.png")
+            dl = UO_Label(g, "+" + UO_Num(r.delta), 28, m.t.ink, 960, 6, 160, rowH - 12, "center", "bold")
             dl.vertAlign = "center"
         end if
-        sc = UO_Label(g, UO_Num(r.score), 48, m.t.text, 1140, 0, 220, rowH, "right", "display")
+        sc = UO_Label(g, UO_Num(r.score), layout.font + 6, m.t.text, 1140, 0, 220, rowH, "right", "display")
         sc.vertAlign = "center"
         if r.previousRank <> invalid
             startY = 240 + r.previousRank * (rowH + gap)

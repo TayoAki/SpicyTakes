@@ -4,10 +4,10 @@
 sub init()
     m.top.backgroundURI = ""
     m.top.backgroundColor = UO_Theme().bg
-    bg = m.top.createChild("Poster")
-    bg.uri = "pkg:/images/bg.jpg"
-    bg.width = 1920
-    bg.height = 1080
+    m.bg = m.top.createChild("Poster")
+    m.bg.uri = "pkg:/images/bg.jpg"
+    m.bg.width = 1920
+    m.bg.height = 1080
     m.layer = m.top.createChild("Group")
     m.current = invalid
     m.currentName = ""
@@ -18,7 +18,10 @@ sub init()
     loadContent()
     m.reg = CreateObject("roRegistrySection", "SpicyTakes")
     m.settings = loadJson("settings", { rounds: 8, mindReader: true, crowdInParty: false })
-    m.playerNames = loadJson("players", [])
+    m.players = UO_NormalizePlayers(loadJson("players", []))
+    m.seenTakes = loadJson("seenTakes", [])
+    m.launchComplete = false
+    m.bg.observeField("loadStatus", "onHomeReady")
     m.localVotes = loadJson("votes", {})
     m.selectedDecks = loadJson("decks", ["classic", "food"])
     m.config = ParseJson(ReadAsciiFile("pkg:/data/config.json"))
@@ -124,6 +127,18 @@ sub go(name as String, data as Object)
     fadeInterp.key = [0.0, 1.0]
     fadeInterp.keyValue = [0.0, 1.0]
     m.fade.control = "start"
+    if name = "HomeView" and not m.launchComplete
+        view.observeField("ready", "onHomeReady")
+    end if
+end sub
+
+sub onHomeReady()
+    if m.launchComplete then return
+    if m.current = invalid then return
+    if m.currentName <> "HomeView" then return
+    if m.current.ready <> true or m.bg.loadStatus <> "ready" then return
+    m.launchComplete = true
+    m.top.signalBeacon("AppLaunchComplete")
 end sub
 
 sub goHome()
@@ -138,7 +153,7 @@ sub goDecks()
         decks.push(d)
     end for
     sub1 = "Solo: you vs. the crowd"
-    if m.mode = "party" then sub1 = "Pass the remote: " + m.playerNames.count().ToStr() + " players"
+    if m.mode = "party" then sub1 = "Pass the remote: " + m.players.count().ToStr() + " players"
     if m.mode = "live" then sub1 = "Play with phones: players join on the next screen"
     go("DeckView", { mode: m.mode, modeLabel: sub1, decks: decks, selected: m.selectedDecks, rounds: m.settings.rounds })
 end sub
@@ -157,7 +172,8 @@ sub onAction(evt as Object)
         return
     end if
     if m.mode = "live" and name = "FinalView"
-        if t = "again" then liveAction({ type: "again" }) else goHome()
+        if t = "again" then liveAction({ type: "again" })
+        if t = "home" then goHome()
         return
     end if
     if name = "HomeView"
@@ -166,7 +182,7 @@ sub onAction(evt as Object)
             goDecks()
         else if t = "party"
             m.mode = "party"
-            go("SetupView", { players: m.playerNames })
+            go("SetupView", { players: m.players })
         else if t = "solo"
             m.mode = "solo"
             goDecks()
@@ -177,8 +193,8 @@ sub onAction(evt as Object)
         end if
     else if name = "SetupView"
         if t = "players"
-            m.playerNames = a.players
-            saveJson("players", m.playerNames)
+            m.players = a.players
+            saveJson("players", m.players)
         else if t = "next"
             goDecks()
         end if
@@ -235,22 +251,25 @@ sub startGame()
         if sel.DoesExist(op.deck) then pool.push(op)
     end for
     shuffle(pool)
+    pool = UO_TakeQueue(pool, m.seenTakes)
     total = m.settings.rounds
     if total > pool.count() then total = pool.count()
     players = []
     if m.mode = "party"
         colors = UO_PlayerColors()
-        for i = 0 to m.playerNames.count() - 1
-            players.push({ name: m.playerNames[i], color: colors[i mod 8], score: 0, delta: 0, minority: 0, mind: 0, majority: 0 })
+        for i = 0 to m.players.count() - 1
+            players.push({ name: m.players[i].name, color: colors[m.players[i].colorIndex], score: 0, delta: 0, minority: 0, mind: 0, majority: 0 })
         end for
     end if
-    m.game = { queue: pool, round: 0, total: total, players: players, idx: 0, votes: [], recapRounds: [], soloUnpop: 0, soloCount: 0, op: invalid }
+    m.game = { queue: pool, round: 0, total: total, players: players, idx: 0, votes: [], recapRounds: [], mindReader: UO_MindReaderEnabled(players.count(), m.settings.mindReader), soloUnpop: 0, soloCount: 0, op: invalid }
     startRound()
 end sub
 
 sub startRound()
     g = m.game
     g.op = g.queue[g.round]
+    m.seenTakes = UO_RememberTake(m.seenTakes, g.op.id, m.opinions.count())
+    saveJson("seenTakes", m.seenTakes)
     g.votes = []
     g.idx = 0
     deck = m.deckById[g.op.deck]
@@ -271,7 +290,7 @@ sub showVote()
     g = m.game
     p = g.players[g.idx]
     deck = m.deckById[g.op.deck]
-    go("VoteView", { mode: "party", text: g.op.text, round: g.round + 1, total: g.total, name: p.name, color: p.color, playerCount: g.players.count(), mindReader: m.settings.mindReader, deckName: deck.name, deckColor: deck.color })
+    go("VoteView", { mode: "party", text: g.op.text, round: g.round + 1, total: g.total, name: p.name, color: p.color, playerCount: g.players.count(), mindReader: g.mindReader, deckName: deck.name, deckColor: deck.color })
 end sub
 
 sub onVoteDone(a as Object)
@@ -358,7 +377,7 @@ sub showReveal()
         else if minority <> "" or agreeN = 0 or disN = 0
             p.majority = p.majority + 1
         end if
-        if m.settings.mindReader and v.guess = agreeN
+        if g.mindReader and v.guess = agreeN
             p.delta = p.delta + 1
             p.mind = p.mind + 1
             mindNames.push(p.name)
@@ -385,6 +404,9 @@ sub showReveal()
         headline = "SPLIT DECISION"
         sub1 = "A perfect tie. No unpopular bonus this round."
         tone = "violet"
+    end if
+    if n = 2
+        sub1 = "Two-player game: exact Mind Reader guesses score +1."
     end if
     mindLine = ""
     if mindNames.count() > 0 then mindLine = "Mind reader +1: " + UO_JoinNames(mindNames)
@@ -484,7 +506,7 @@ sub showFinal()
     if aw <> invalid then awards.push(aw)
     aw = awardFor("majority", "Mainstream Machine", "times with the majority")
     if aw <> invalid then awards.push(aw)
-    go("FinalView", { mode: "party", rows: rows, awards: awards })
+    go("FinalView", { mode: "party", rows: rows, awards: awards, headline: UO_WinnerHeadline(rows) })
 end sub
 
 ' ---------- back key + quit dialog ----------
@@ -497,7 +519,7 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
     else if name = "SetupView" or name = "SettingsView" or name = "HowToView" or name = "FinalView"
         goHome()
     else if name = "DeckView"
-        if m.mode = "party" then go("SetupView", { players: m.playerNames }) else goHome()
+        if m.mode = "party" then go("SetupView", { players: m.players }) else goHome()
     else if name = "LiveLobbyView"
         goHome()
     else
@@ -509,7 +531,9 @@ end function
 sub showQuitDialog()
     dlg = CreateObject("roSGNode", "StandardMessageDialog")
     dlg.title = "Quit this game?"
-    dlg.message = ["Scores for this game will be lost."]
+    message = "Scores for this game will be lost."
+    if m.mode = "solo" then message = "Your progress in this game will be lost."
+    dlg.message = [message]
     dlg.buttons = ["Keep playing", "Quit to home"]
     dlg.observeField("buttonSelected", "onQuitButton")
     dlg.observeField("wasClosed", "onDialogClosed")
@@ -617,17 +641,14 @@ sub onLiveState(evt as Object)
     else if phase = "podium"
         name = "FinalView"
         rows = []
-        winners = []
         for each p in s.players
             rows.push({ name: p.name, color: UO_Hex(p.color), score: p.score, avatar: avatarOf(p) })
-            if p.rank = 1 then winners.push(p.name)
         end for
         awards = []
         for each a in s.awards
             awards.push({ title: a.title, name: a.name, color: UO_Hex(a.color), detail: a.detail })
         end for
-        headline = winners[0] + " reads the room best!"
-        if winners.count() > 1 then headline = UO_JoinNames(winners) + " tie for the win!"
+        headline = UO_WinnerHeadline(rows, true)
         data = { mode: "party", rows: rows, awards: awards, headline: headline }
     else
         return
